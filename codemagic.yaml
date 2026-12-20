@@ -6,7 +6,7 @@ workflows:
   android-build-test:
     name: Android build and tests
     instance_type: mac_mini_m2
-    max_build_duration: 120
+    max_build_duration: 75
     environment:
       groups:
         - neuralkey_android
@@ -48,6 +48,7 @@ workflows:
         script: |
           set -x
           export PATH="$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+          emulator -list-avds
           AVD=$(emulator -list-avds | head -n 1)
           if [ -z "$AVD" ]; then
             ARCH=x86_64; [ "$(uname -m)" = "arm64" ] && ARCH=arm64-v8a
@@ -55,12 +56,16 @@ workflows:
             echo no | avdmanager create avd -n ci -k "system-images;android-34;google_apis;$ARCH" -d pixel_6
             AVD=ci
           fi
-          nohup emulator -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -no-snapshot > /tmp/emulator.log 2>&1 &
-          adb wait-for-device
-          for i in $(seq 1 120); do
-            [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+          nohup emulator -avd "$AVD" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+          BOOTED=0
+          for i in $(seq 1 90); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=1; break; fi
             sleep 5
           done
+          if [ "$BOOTED" != "1" ]; then
+            echo "Emulator did not boot in 7.5 minutes"; adb devices; tail -n 80 /tmp/emulator.log; exit 1
+          fi
+          adb devices
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
