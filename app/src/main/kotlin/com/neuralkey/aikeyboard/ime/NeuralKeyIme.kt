@@ -1,0 +1,488 @@
+package com.neuralkey.aikeyboard.ime
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.inputmethodservice.InputMethodService
+import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
+import android.util.Base64
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.neuralkey.aikeyboard.App
+import com.neuralkey.aikeyboard.BuildConfig
+import com.neuralkey.aikeyboard.data.KeyboardAppearance
+import com.neuralkey.aikeyboard.ui.MainActivity
+import com.neuralkey.core.keyboard.KeyboardLanguage
+import com.neuralkey.core.prediction.Suggestion
+import com.neuralkey.core.prediction.TextPredictionEngine
+import com.neuralkey.core.prediction.UserDictionary
+import com.neuralkey.core.rules.KeyboardBanner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.math.roundToInt
+
+/**
+ * The Neural Key keyboard. Its view: the top strip (toolbar or suggestions, Compose), the keys
+ * (Canvas), the panels over both (Compose), and the key previews over everything.
+ */
+class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, KeyListener, ImeActions {
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val store = ViewModelStore()
+    private val savedState = SavedStateRegistryController.create(this)
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = store
+    override val savedStateRegistry: SavedStateRegistry get() = savedState.savedStateRegistry
+
+    private val graph get() = App.graph
+    private val prefs get() = graph.prefs
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val ui = ImeUiState()
+    private lateinit var controller: KeyboardController
+    private lateinit var improve: ImproveSession
+    private lateinit var translate: TranslateSession
+    private lateinit var clipboardStore: ClipboardStore
+    private var voice: VoiceRecorder? = null
+    private var voiceTimer: Job? = null
+    private var transcribeJob: Job? = null
+
+    private var root: FrameLayout? = null
+    private var keys: KeysView? = null
+    private var stripView: ComposeView? = null
+    private var panelView: ComposeView? = null
+    private var popup: KeyPopupView? = null
+
+    private var lexiconJob: Job? = null
+    private var loadedLanguage: KeyboardLanguage? = null
+    private var clipboard: ClipboardManager? = null
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { onClipChanged() }
+
+    override fun onCreate() {
+        super.onCreate()
+        savedState.performAttach()
+        savedState.performRestore(null)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        controller = KeyboardController(prefs, { currentInputConnection }, ::applyLayout)
+        improve = ImproveSession(graph, scope) { ui.showRewritesEmpty = true }
+        translate = TranslateSession(graph, scope) { ui.showRewritesEmpty = true }
+        clipboardStore = ClipboardStore(graph)
+        clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
+        runCatching { clipboard?.addPrimaryClipChangedListener(clipListener) }
+        loadLexicon(controller.language)
+        scope.launch { runCatching { graph.remote.refresh(4_000) } }
+        // Settings changed in the app reach the keyboard at once.
+        scope.launch { prefs.changes.collectLatest { syncFromPrefs() } }
+    }
+
+    override fun onCreateInputView(): View {
+        val ctx = this
+        val decor = window?.window?.decorView
+        decor?.setViewTreeLifecycleOwner(this)
+        decor?.setViewTreeViewModelStoreOwner(this)
+        decor?.setViewTreeSavedStateRegistryOwner(this)
+
+        val popupView = KeyPopupView(ctx)
+        val keysView = KeysView(ctx, popupView).also { it.listener = this }
+        val strip = ComposeView(ctx).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+            setContent { Themed { TopStrip(controller, ui, this@NeuralKeyIme) } }
+        }
+        val panel = ComposeView(ctx).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+            visibility = View.GONE
+            setContent { Themed { PanelHost(controller, ui, improve, translate, clipboardStore, ui.languages, this@NeuralKeyIme) } }
+        }
+        val column = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(strip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, stripHeight()))
+            addView(keysView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        val frame = FrameLayout(ctx).apply {
+            addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(popupView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            setViewTreeLifecycleOwner(this@NeuralKeyIme)
+            setViewTreeViewModelStoreOwner(this@NeuralKeyIme)
+            setViewTreeSavedStateRegistryOwner(this@NeuralKeyIme)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            v.setPadding(0, 0, 0, bottom)
+            insets
+        }
+        root = frame; keys = keysView; stripView = strip; panelView = panel; popup = popupView
+        popupView.keysOffsetY = stripHeight().toFloat()
+        applyTheme()
+        applyLayout()
+        // Show the panel view only while a panel or dialog is open (so it never blocks the keys).
+        scope.launch {
+            snapshotFlow { ui.panel != Panel.NONE || ui.showRewritesEmpty }.collectLatest { open ->
+                panel.visibility = if (open) View.VISIBLE else View.GONE
+                if (open) keysView.cancelTouches()
+            }
+        }
+        return frame
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Themed(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val widthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
+        KbTheming(ui.theme, widthDp, content)
+    }
+
+    private fun stripHeight(): Int {
+        val d = resources.displayMetrics
+        val unit = minOf(d.widthPixels / 402f, d.density * 1.25f)
+        return (50f * unit).roundToInt()
+    }
+
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
+    /** Back closes an open panel first, then the keyboard. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK && isInputViewShown && (ui.panel != Panel.NONE || ui.showRewritesEmpty || ui.voice != VoiceState.Idle)) {
+            if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        if (lifecycleRegistry.currentState < Lifecycle.State.STARTED) lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        if (!restarting) closePanelState()
+        syncFromPrefs()
+        ui.suggestionsHidden = false
+        controller.startInput(info, restarting)
+        updateBanner()
+        clipboardStore.refresh()
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        super.onFinishInputView(finishingInput)
+        keys?.cancelTouches()
+        if (ui.voice != VoiceState.Idle) stopVoice(false)
+        saveDictionary()
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+    }
+
+    override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        controller.selectionChanged(newSelStart, newSelEnd)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyTheme()
+    }
+
+    override fun onDestroy() {
+        saveDictionary()
+        runCatching { clipboard?.removePrimaryClipChangedListener(clipListener) }
+        voice?.cancel()
+        scope.cancel()
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        store.clear()
+        super.onDestroy()
+    }
+
+    // ---------- State ----------
+
+    private fun syncFromPrefs() {
+        if (!::controller.isInitialized) return
+        keys?.hapticsEnabled = prefs.haptics
+        ui.selectedTones = prefs.selectedTones
+        val enabled = prefs.keyboardLanguages
+        ui.languages = enabled
+        val current = prefs.currentKeyboardLanguage.takeIf { it in enabled } ?: enabled.first()
+        if (current != controller.language) {
+            controller.changeLanguage(current)
+            loadLexicon(current)
+        }
+        applyTheme()
+        applyLayout()
+        updateBanner()
+    }
+
+    private fun applyTheme() {
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val dark = when (prefs.appearance) {
+            KeyboardAppearance.SYSTEM -> night
+            KeyboardAppearance.DARK -> true
+            KeyboardAppearance.LIGHT -> false
+        }
+        val theme = if (dark) KbTheme.DARK else KbTheme.LIGHT
+        ui.theme = theme
+        keys?.theme = theme
+        root?.setBackgroundColor(theme.panel)
+        window?.window?.navigationBarColor = theme.panel
+    }
+
+    private fun applyLayout() {
+        val k = keys ?: return
+        if (!::controller.isInitialized) return
+        val f = controller.field
+        val primary = f.returnKind != ReturnKind.RETURN
+        val config = LayoutConfig(controller.language, f.kind, f.returnKind, primary, showsGlobeBadge = true)
+        k.setLayout(controller.layer, config)
+        k.shift = controller.shift
+        k.spaceLabel = controller.language.nativeName
+        k.returnLabel = when (f.returnKind) {
+            ReturnKind.RETURN -> null
+            ReturnKind.GO -> "go"
+            ReturnKind.SEARCH -> "search"
+            ReturnKind.SEND -> "send"
+            ReturnKind.NEXT -> "next"
+            ReturnKind.DONE -> "done"
+            ReturnKind.PREVIOUS -> "previous"
+        }
+    }
+
+    private fun updateBanner() {
+        val r = graph.remote.current
+        ui.banner = KeyboardBanner.resolve(r.latestVersionCode, r.isForceUpdate, r.minimumRewrite, BuildConfig.VERSION_CODE, graph.balance.left, graph.balance.isUnlimited)
+    }
+
+    private fun loadLexicon(language: KeyboardLanguage) {
+        if (loadedLanguage == language && controller.engine.lexicon != null) return
+        saveDictionary()
+        loadedLanguage = language
+        val dictionary = UserDictionary.fromJson(prefs.userDictionaryJson(language.code))
+        controller.engine = TextPredictionEngine(null, dictionary, language.code)
+        lexiconJob?.cancel()
+        lexiconJob = scope.launch {
+            val lexicon = withContext(Dispatchers.IO) { runCatching { graph.packs.load(language) }.getOrNull() }
+            if (lexicon != null && loadedLanguage == language) {
+                controller.engine = TextPredictionEngine(lexicon, dictionary, language.code)
+                controller.refresh()
+            } else if (lexicon == null && language.packLocale != null) {
+                // Not downloaded yet: fetch it, then load.
+                val outcome = runCatching { graph.packs.sync() }.getOrNull()
+                if (outcome != null && loadedLanguage == language) {
+                    val again = withContext(Dispatchers.IO) { runCatching { graph.packs.load(language) }.getOrNull() }
+                    if (again != null) { controller.engine = TextPredictionEngine(again, dictionary, language.code); controller.refresh() }
+                }
+            }
+        }
+    }
+
+    private fun saveDictionary() {
+        if (!::controller.isInitialized || !controller.dictionaryChanged) return
+        val language = loadedLanguage ?: return
+        controller.dictionaryChanged = false
+        val json = runCatching { controller.engine.userDictionary.toJson() }.getOrNull() ?: return
+        prefs.setUserDictionaryJson(language.code, json)
+    }
+
+    private fun onClipChanged() {
+        // Never keep what was copied from a password or incognito field.
+        if (::controller.isInitialized && controller.field.isPrivate && isInputViewShown) return
+        val clip = runCatching { clipboard?.primaryClip }.getOrNull() ?: return
+        if (clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
+        val text = clip.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString() ?: return
+        clipboardStore.add(text)
+    }
+
+    // ---------- KeyListener ----------
+
+    override fun onKeyDown(key: Key) {
+        if (ui.suggestionsHidden && key.action is KeyAction.Text) ui.suggestionsHidden = false
+    }
+
+    override fun onText(text: String) { controller.onText(text); afterInput() }
+    override fun onBackspace(wholeWord: Boolean) { controller.onBackspace(wholeWord); afterInput() }
+    override fun onSpace() { controller.onSpace(); afterInput() }
+
+    override fun onShift() {
+        val k = keys ?: return
+        k.shift = controller.shift
+        controller.onShift(k.shiftTapped())
+    }
+
+    override fun onReturn() { controller.onReturn(); afterInput() }
+    override fun onLayer(layer: Layer) { controller.changeLayer(layer); applyLayout() }
+    override fun onEmoji() { ui.panel = Panel.EMOJI }
+    override fun onLanguages() { ui.panel = Panel.LANGUAGES }
+    override fun onCursorSlide(characters: Int) { controller.moveCursor(characters) }
+    override fun onCursorSlideEnd() { controller.refresh() }
+
+    private fun afterInput() {
+        keys?.shift = controller.shift
+        if (controller.dictionaryChanged && SystemClock.uptimeMillis() % 8 == 0L) saveDictionary()
+    }
+
+    // ---------- ImeActions ----------
+
+    override fun improve() {
+        if (!graph.balance.canSpend(com.neuralkey.core.rules.RewriteCost.IMPROVE)) { ui.showRewritesEmpty = true; return }
+        improve.start(controller.fieldText())
+        ui.panel = Panel.IMPROVE
+    }
+
+    override fun translate() {
+        if (!graph.balance.canSpend(com.neuralkey.core.rules.RewriteCost.TRANSLATE)) { ui.showRewritesEmpty = true; return }
+        translate.start(controller.fieldText())
+        ui.panel = Panel.TRANSLATE
+    }
+
+    override fun voice() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            runCatching { startActivity(Intent(this, MicPermissionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            return
+        }
+        val recorder = VoiceRecorder(this)
+        if (!recorder.start()) { toast("Microphone is busy. Please try again."); return }
+        voice = recorder
+        val started = SystemClock.elapsedRealtime()
+        ui.voice = VoiceState.Recording(started)
+        ui.voiceElapsed = 0
+        voiceTimer?.cancel()
+        voiceTimer = scope.launch {
+            while (isActive) {
+                ui.voiceElapsed = SystemClock.elapsedRealtime() - started
+                if (ui.voiceElapsed >= VoiceRecorder.MAX_MILLIS) { stopVoice(true); break }
+                delay(250)
+            }
+        }
+    }
+
+    override fun stopVoice(send: Boolean) {
+        voiceTimer?.cancel()
+        val recorder = voice ?: run { ui.voice = VoiceState.Idle; return }
+        voice = null
+        if (!send) { recorder.cancel(); transcribeJob?.cancel(); ui.voice = VoiceState.Idle; return }
+        val file: File? = recorder.stop()
+        if (file == null) { ui.voice = VoiceState.Idle; toast("Nothing was recorded."); return }
+        ui.voice = VoiceState.Transcribing
+        val languageName = controller.language.englishName
+        transcribeJob = scope.launch {
+            try {
+                val audio = withContext(Dispatchers.IO) { Base64.encodeToString(file.readBytes(), Base64.NO_WRAP) }
+                val text = graph.ai.transcribe(audio, "audio/mp4", languageName).trim()
+                if (text.isNotEmpty()) {
+                    val before = currentInputConnection?.getTextBeforeCursor(1, 0)?.toString().orEmpty()
+                    controller.insert(if (before.isNotEmpty() && !before.last().isWhitespace()) " $text" else text)
+                    graph.analytics.log("voice_typing")
+                } else toast("Nothing was heard. Please try again.")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                toast(e.message ?: "Voice typing failed. Please try again.")
+            } finally {
+                file.delete()
+                ui.voice = VoiceState.Idle
+            }
+        }
+    }
+
+    override fun clipboard() { clipboardStore.refresh(); ui.panel = Panel.CLIPBOARD }
+    override fun settings() { openApp(null) }
+
+    override fun closePanel() { closePanelState(); controller.refresh() }
+
+    private fun closePanelState() {
+        improve.cancel()
+        translate.cancel()
+        improve.choosingLanguage = false
+        translate.choosingLanguage = false
+        clipboardStore.selecting = false
+        clipboardStore.confirmClear = false
+        ui.panel = Panel.NONE
+        ui.showRewritesEmpty = false
+    }
+
+    override fun pick(s: Suggestion) { haptic(); controller.pick(s); afterInput() }
+    override fun hideSuggestions() { ui.suggestionsHidden = true }
+
+    override fun bannerAction() {
+        when (ui.banner) {
+            KeyboardBanner.Update -> openUrl(graph.remote.current.playStoreUrl)
+            is KeyboardBanner.LowRewrites -> openApp(MainActivity.OPEN_REWARD)
+            null -> {}
+        }
+    }
+
+    override fun applyText(text: String) {
+        controller.replaceFieldText(text)
+        closePanelState()
+        updateBanner()
+    }
+
+    override fun copy(text: String) {
+        runCatching { clipboard?.setPrimaryClip(ClipData.newPlainText("Neural Key", text)) }
+        // Android 13+ shows its own copied notice.
+        if (Build.VERSION.SDK_INT < 33) toast("Copied")
+    }
+
+    override fun insert(text: String) { haptic(); controller.insert(text) }
+    override fun backspace() { haptic(); controller.onBackspace(false) }
+
+    override fun switchLanguage(l: KeyboardLanguage) {
+        controller.changeLanguage(l)
+        loadLexicon(l)
+        applyLayout()
+        ui.panel = Panel.NONE
+        graph.analytics.log("keyboard_language_switch", "language" to l.code)
+    }
+
+    override fun addLanguages() { closePanelState(); openApp(MainActivity.OPEN_KEYBOARDS) }
+    override fun addTone() { closePanelState(); openApp(MainActivity.OPEN_TONES) }
+    override fun getMoreRewrites() { ui.showRewritesEmpty = false; closePanelState(); openApp(MainActivity.OPEN_REWARD) }
+    override fun dismissRewritesEmpty() { ui.showRewritesEmpty = false; if (ui.panel == Panel.IMPROVE || ui.panel == Panel.TRANSLATE) closePanelState() }
+
+    override fun haptic() {
+        if (prefs.haptics) root?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING)
+    }
+
+    private fun toast(text: String) { scope.launch { showToast(ui, text) } }
+
+    private fun openApp(open: String?) {
+        runCatching { startActivity(MainActivity.intent(this, open)) }
+        requestHideSelf(0)
+    }
+
+    private fun openUrl(url: String) {
+        if (url.isBlank()) return
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+}

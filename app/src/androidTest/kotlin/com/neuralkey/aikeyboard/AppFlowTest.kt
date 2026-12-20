@@ -1,0 +1,286 @@
+package com.neuralkey.aikeyboard
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.os.ParcelFileDescriptor
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+
+/**
+ * The iOS ScreenCaptureTests, on Android: each test walks a flow of the app or the keyboard,
+ * checks what must be on screen and saves a screenshot (files/screenshots, pulled by Codemagic).
+ */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class AppFlowTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val context: Context get() = instrumentation.targetContext
+    private val pkg = "com.neuralkey.aikeyboard"
+    private val ime = "$pkg/.ime.NeuralKeyIme"
+
+    @Before fun wake() {
+        device.wakeUp()
+        shell("input keyevent 82")
+    }
+
+    // ---------- helpers ----------
+
+    private fun shell(command: String): String {
+        val pfd: ParcelFileDescriptor = instrumentation.uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
+    }
+
+    private fun launch(clear: Boolean = false, open: String? = null) {
+        if (clear) {
+            context.getSharedPreferences("neuralkey", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+        val intent = context.packageManager.getLaunchIntentForPackage(pkg)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (open != null) intent.putExtra("open", open)
+        context.startActivity(intent)
+        device.wait(Until.hasObject(By.pkg(pkg).depth(0)), 10_000)
+    }
+
+    private fun waitFor(selector: BySelector, timeout: Long = 12_000): UiObject2 =
+        device.wait(Until.findObject(selector), timeout) ?: run {
+            screenshot("missing")
+            throw AssertionError("Not on screen: $selector")
+        }
+
+    private fun has(selector: BySelector, timeout: Long = 4_000) = device.wait(Until.hasObject(selector), timeout) == true
+
+    private fun screenshot(name: String) {
+        val dir = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
+        device.takeScreenshot(File(dir, "$name.png"))
+    }
+
+    private fun enableKeyboard() {
+        shell("ime enable $ime")
+        shell("ime set $ime")
+    }
+
+    /** Skips the first-run screens and lands on Home with Neural Key on. */
+    private fun goHome() {
+        enableKeyboard()
+        val prefs = context.getSharedPreferences("neuralkey", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("languageChosen", true).putBoolean("onboardingDone", true).putBoolean("notificationAsked", true).commit()
+        launch()
+        waitFor(By.text("TEST YOUR KEYBOARD"), 20_000)
+    }
+
+    private fun openKeyboard(): UiObject2 {
+        val field = waitFor(By.desc("Test your keyboard"))
+        field.click()
+        waitFor(By.desc("space"), 10_000)
+        return field
+    }
+
+    private fun key(desc: String) = waitFor(By.desc(desc), 5_000)
+
+    private fun typeKeys(text: String) {
+        for (c in text) {
+            when (c) {
+                ' ' -> key("space").click()
+                else -> key(c.toString()).click()
+            }
+            device.waitForIdle(200)
+        }
+    }
+
+    private fun fieldText(): String = waitFor(By.desc("Test your keyboard")).text.orEmpty()
+
+    // ---------- tests ----------
+
+    @Test fun test01SplashScreen() {
+        launch(clear = true)
+        assertTrue("The splash shows the app name", has(By.textContains("Neural Key"), 5_000))
+        screenshot("01_splash")
+    }
+
+    @Test fun test02LanguageSelection() {
+        launch(clear = true)
+        waitFor(By.text("English"), 15_000)
+        screenshot("02_language")
+        waitFor(By.text("English")).click()
+        waitFor(By.text("Done")).click()
+        assertTrue("Onboarding follows the language", has(By.textContains("Neural Key"), 8_000))
+        screenshot("02_onboarding_welcome")
+    }
+
+    @Test fun test03OnboardingToHomeFlow() {
+        shell("ime disable $ime")
+        launch(clear = true)
+        waitFor(By.text("Done"), 15_000).click()
+        waitFor(By.text("Set Up Keyboard"), 8_000)
+        screenshot("03_onboarding_welcome")
+        // Turn the keyboard on and pick it, as the user would in the phone's settings and picker.
+        enableKeyboard()
+        waitFor(By.text("Set Up Keyboard")).click()
+        assertTrue("Home after setup", has(By.text("TEST YOUR KEYBOARD"), 20_000))
+        screenshot("03_home")
+    }
+
+    @Test fun test04PremiumScreen() {
+        goHome()
+        launch(open = "premium")
+        waitFor(By.text("Upgrade to Premium"))
+        assertTrue(has(By.text("Unlimited AI Rewrites")))
+        assertTrue(has(By.textContains("Subscribe Now")) || has(By.textContains("Manage Subscription")))
+        assertTrue(has(By.text("Restore")))
+        screenshot("04_premium")
+        device.pressBack()
+        waitFor(By.text("TEST YOUR KEYBOARD"))
+    }
+
+    @Test fun test05SettingsAndAITones() {
+        goHome()
+        launch(open = "tones")
+        waitFor(By.text("AI Tones"))
+        assertTrue(has(By.text("Professional")))
+        screenshot("05_tones")
+        device.pressBack()
+        waitFor(By.text("Settings"))
+        assertTrue(has(By.text("Haptic Feedback")))
+        assertTrue(has(By.text("Privacy Policy")))
+        assertTrue(has(By.text("Keyboard Appearance")))
+        screenshot("05_settings")
+    }
+
+    @Test fun test06InAppKeyboard() {
+        goHome()
+        openKeyboard()
+        for (d in listOf("Improve", "Translate", "Voice typing", "Clipboard", "Settings", "emoji", "delete", "return")) {
+            assertTrue("Keyboard shows $d", has(By.desc(d), 3_000))
+        }
+        screenshot("06_keyboard")
+    }
+
+    @Test fun test13WordPrediction() {
+        goHome()
+        openKeyboard()
+        typeKeys("hello ")
+        val text = fieldText()
+        assertTrue("Typed text reached the field: '$text'", text.equals("hello ", ignoreCase = true))
+        typeKeys("th")
+        assertTrue("Suggestions show while typing", has(By.descStartsWith("suggestion"), 6_000))
+        screenshot("13_prediction")
+    }
+
+    @Test fun test17ImproveFlow() {
+        goHome()
+        openKeyboard()
+        typeKeys("hi there")
+        key("Improve").click()
+        assertTrue("Improve panel", has(By.text("Add Tone"), 6_000))
+        screenshot("17_improve")
+        device.pressBack()
+        assertTrue("Back closes the panel", has(By.desc("space"), 6_000))
+    }
+
+    @Test fun test21TranslateFlow() {
+        goHome()
+        openKeyboard()
+        typeKeys("good morning")
+        key("Translate").click()
+        assertTrue("Translate panel", has(By.text("Original"), 6_000))
+        screenshot("21_translate")
+        key("Back").click()
+    }
+
+    @Test fun test22KeyboardLanguages() {
+        goHome()
+        launch(open = "keyboards")
+        waitFor(By.text("Keyboard Languages"))
+        assertTrue(has(By.text("Always on")))
+        screenshot("22_keyboard_languages")
+    }
+
+    @Test fun test23ClipboardFlow() {
+        goHome()
+        openKeyboard()
+        instrumentation.runOnMainSync {
+            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("test", "Copied by the test"))
+        }
+        key("Clipboard").click()
+        assertTrue("Copied text is listed", has(By.text("Copied by the test"), 6_000))
+        screenshot("23_clipboard")
+        waitFor(By.text("Copied by the test")).click()
+        assertTrue(fieldText().contains("Copied by the test"))
+    }
+
+    @Test fun test43EmojiPanel() {
+        goHome()
+        openKeyboard()
+        key("emoji").click()
+        val abc = waitFor(By.desc("ABC"), 6_000)
+        screenshot("43_emoji")
+        waitFor(By.desc("😀"), 8_000).click()
+        assertTrue("Emoji typed", fieldText().contains("😀"))
+        abc.click()
+        assertTrue(has(By.desc("space"), 4_000))
+    }
+
+    @Test fun test44GlobeOpensKeyboardLanguages() {
+        goHome()
+        openKeyboard()
+        key("emoji").longClick()
+        assertTrue("Holding the globe key opens the languages", has(By.text("Add Languages"), 6_000))
+        screenshot("44_globe_languages")
+    }
+
+    @Test fun test56NumberPad() {
+        goHome()
+        openKeyboard()
+        key("123").click()
+        key("number pad").click()
+        for (d in listOf("1", "5", "9", "0", "+", "=")) assertTrue("Number pad has $d", has(By.desc(d), 3_000))
+        screenshot("56_number_pad")
+    }
+
+    @Test fun test60NumberPadCalculator() {
+        goHome()
+        openKeyboard()
+        key("123").click()
+        key("number pad").click()
+        for (d in listOf("1", "2", "+", "5", "6", "=")) { key(d).click(); device.waitForIdle(200) }
+        assertEquals("12+56=68 ", fieldText())
+        screenshot("60_calculator")
+    }
+
+    @Test fun test59SpaceBarShowsLanguage() {
+        goHome()
+        openKeyboard()
+        assertNotNull(key("space"))
+        assertTrue(has(By.desc("shift").clazz("android.widget.Button")) || has(By.desc("shift on")))
+        screenshot("59_space_bar")
+    }
+
+    @Test fun test25DarkMode() {
+        goHome()
+        launch(open = "tones")
+        waitFor(By.text("AI Tones"))
+        device.pressBack()
+        waitFor(By.text("Dark")).click()
+        device.pressBack()
+        waitFor(By.text("TEST YOUR KEYBOARD"))
+        openKeyboard()
+        screenshot("25_keyboard_dark")
+        context.getSharedPreferences("neuralkey", Context.MODE_PRIVATE).edit().putString("appearance", "system").commit()
+    }
+}

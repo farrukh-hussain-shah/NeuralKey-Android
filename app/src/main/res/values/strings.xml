@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Neural Key</string>
+    <string name="ime_name">Neural Key</string>
+    <string name="subtype_label">Neural Key</string>
+    <string name="process_text_label">Improve with Neural Key</string>
+    <string name="mic_permission_title">Microphone</string>
+</resources>

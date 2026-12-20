@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="19dp" android:height="19dp"
+    android:viewportWidth="19" android:viewportHeight="19">
+  <path android:pathData="M2.5 4.97058H16.5M6.95455 4.97058V3.73529C6.95455 3.40767 7.08864 3.09347 7.32732 2.86181C7.566 2.63015 7.88972 2.5 8.22727 2.5H10.7727C11.1103 2.5 11.434 2.63015 11.6727 2.86181C11.9114 3.09347 12.0455 3.40767 12.0455 3.73529V4.97058M8.01515 8.67646V12.7941M10.9848 8.67646V12.7941M4.19697 4.97058L4.91818 15.0176C4.96039 15.4253 5.15765 15.8031 5.47143 16.0772C5.78522 16.3513 6.193 16.502 6.61515 16.5H12.3848C12.807 16.502 13.2148 16.3513 13.5286 16.0772C13.8424 15.8031 14.0396 15.4253 14.0818 15.0176L14.803 4.97058H4.19697Z" android:strokeColor="#FF000000" android:strokeWidth="1.32102" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

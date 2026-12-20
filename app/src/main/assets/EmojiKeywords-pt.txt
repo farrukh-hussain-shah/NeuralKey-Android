@@ -1,0 +1,1970 @@
+{	abertura chave esquerda de
+‾	linha superior
+_	sublinhado traço baixo
+-	hífen menos traço
+‐	hífen traço união de
+–	meia-risca traço
+—	traço travessão
+―	barra horizontal linha traço
+・	intercalar katakana mediano ponto
+,	vírgula
+،	árabe vírgula
+、	ideográfica vírgula
+;	ponto e vírgula
+؛	árabe ponto e vírgula
+:	dois pontos
+!	atenção exclamação ponto de
+¡	atenção exclamação invertido ponto de
+?	interrogação pergunta ponto de
+¿	interrogação invertido ponto de
+؟	árabe interrogação ponto de
+‽	interrobangue
+.	final ponto
+…	omissão pontos reticências três
+。	final ideográfico ponto
+·	mediano médio ponto
+'	apóstrofo aspas escrever máquina simples da de
+‘	apóstrofo aspas esquerdo simples
+’	apóstrofo aspa direito simples única
+‚	apóstrofo aspas direito inferior inferiores
+“	aspas citação duplas esquerdas inteligente
+”	aspas citação direitas duplas inteligente
+„	aspas citação direitas duplas inferiores inteligente
+«	ângulo aspas chevron duplas esquerda francesas em linha para a
+»	ângulo aspas chevron direção direita francesas em linha para a
+)	colchete fechamento parêntese redondo de
+[	abertura colchete quadrado de
+]	colchete fechamento quadrado de
+}	chave direita fechamento de
+〈	abertura angular chevron colchete esquerdo seta de
+〉	angular chevron colchete direito fechamento seta de
+《	abertura angular chevron colchete duplo de
+》	angular chevron colchete duplo fechamento de
+「	abertura japonês kagikakko parêntese de
+」	fechamento japonês kagikakko parêntese de
+『	abertura duplo japonês kagikakko parêntese de
+』	duplo fechamento japonês kagikakko parêntese de
+【	abertura colchete lenticular preto de
+】	colchete fechamento lenticular preto de
+〔	abertura casco de tartaruga colchete
+〕	casco de tartaruga colchete fechamento
+〖	abertura branco colchete lenticular de
+〗	branco colchete fechamento lenticular de
+§	parágrafo parte seção símbolo
+¶	caldeirão parágrafo pé de mosca
+@	arobase arroba e-mail sinal
+*	asterisco curinga estrela
+/	barra oblíqua sólida
+\	barra inversa invertida
+&	ampersand e comercial sinal tironiano
+#	cerquilha hashtag número
+%	percentagem por cento porcentagem
+‰	a cada mil permilagem por
+†	adaga cruz obelisco óbelo
+‡	adaga duplo obelisco óbelo
+•	lista ponto
+‧	hífen hifenização ponto traço de
+′	plica
+″	plica dupla
+‴	plica tripla
+‸	circunflexo
+※	marca referência de
+⁂	asterismo
+`	acento acentuação grave tom
+´	acento agudo tom
+^	acento chapéu circunflexo cunha divisão potência seta sinal xor
+¨	diérese trema umlaut
+°	grau hora prova
+℗	autorais direitos fonograma símbolo som de
+←	direção esquerda seta apontando para a
+↚	esquerda seta traçado de para a
+→	direção direita seta apontando para a
+↛	direita seta traçado de para a
+↑	cima direção seta apontando para
+↓	baixo direção seta apontando para
+↜	esquerda ondulada seta para a
+↝	direita ondulada seta para a
+↞	duas dupla esquerda pontas seta de para a
+↟	cima duas dupla pontas seta de para
+↠	direita duas duplo pontas seta de para a
+↡	baixo duas dupla pontas seta de para
+↢	cauda esquerda flecha com para a
+↣	cauda direita flecha com para a
+↤	barra esquerda flecha com para a
+↥	barra cima flecha com para
+↦	barra direita flecha com para a
+↧	baixo barra flecha com para
+↨	baixo base cima seta para e com
+↫	esquerda laço seta para a com
+↬	direita laço seta para a com
+↭	bidirecional ondulada seta
+↯	baixo seta zigue-zague em para
+↰	cima esquerda ponta seta virada virar para com
+↱	cima direita ponta seta virada virar para com
+↲	baixo esquerda ponta seta virada virar para com
+↳	baixo direita ponta seta virada virar para com
+↴	baixo direita ponta seta virada virar para com
+↵	baixo canto curta curva esquerda pequena seta para com
+↶	180° anti-horário baixo cima semicírculo seta superior de no sentido
+↷	180° baixo cima horário semicírculo seta superior de no sentido
+↸	barra longa noroeste seta sob
+↹	barra direção direita esquerda sentido seta para a da sobre
+↺	360° aberto anti-horário atualizar círculo sentido seta de no
+↻	360° aberto atualizar círculo direção horário sentido seta de no
+↼	arpão cima esquerda farpa para a com
+↽	arpão baixo esquerda farpa para a com
+↾	arpão cima direita farpa para com a
+↿	arpão cima esquerda farpa para com a
+⇀	arpão cima direita farpa para a com
+⇁	arpão baixo direita farpa para a com
+⇂	arpão baixo direita farpa para com a
+⇃	arpão baixo esquerda farpa para com a
+⇄	cima direito dupla embaixo esquerda seta para a direita sobre
+⇅	apontar baixo cima indicar seta setas apontando para e
+⇆	apontar direita esquerda indicar seta setas apontando para a e
+⇇	esquerda paralela seta setas paralelas para a
+⇈	aumentando aumentar cima paralelas setas subindo subir para
+⇉	direita paralelas setas para a
+⇊	baixo cair descendo descer diminuindo diminuir paralelas setas para
+⇋	arpão direita duplo esquerda para a sobre
+⇌	arpão direita duplo esquerda para a sobre
+⇐	dupla esquerda seta para a
+⇍	dupla esquerda seta traço para a com
+⇑	cima dupla seta para
+⇒	direita dupla seta para a
+⇏	direita dupla seta traço para a com
+⇓	baixo dupla seta para
+⇔	bidirecional dupla seta
+⇎	bidirecional dupla seta traço com
+⇖	dupla noroeste seta para
+⇗	dupla nordeste seta para
+⇘	dupla seta sudeste para
+⇙	dupla seta sudoeste para
+⇚	esquerda seta tripla para a
+⇛	direita seta tripla para a
+⇜	esquerda rabisco seta de para a
+⇝	direita rabisco seta de para a
+⇞	cima duplo seta traço para com
+⇟	baixo duplo seta traço para com
+⇠	esquerda seta tracejada para a
+⇡	cima seta tracejada para
+⇢	direita seta tracejada para a
+⇣	baixo seta tracejada para
+⇤	barra esquerda seta para a da
+⇥	barra direita seta para a da
+⇦	branca esquerda seta para a
+⇧	branca cima seta para
+⇨	branca direita seta para a
+⇩	baixo branca seta para
+⇪	barra branca cima seta para da
+⇵	baixo cima seta para à esquerda da
+∀	para todos quantificador tudo universal
+∂	diferencial parcial
+∃	existe
+∅	conjunto matemática operador vazio
+∆	delta triângulo
+∇	nabla triângulo
+∈	conjunto contém elemento de membro
+∉	não pertence
+∋	contém como membro elemento
+∎	fim da prova halmos q.e.d. qed tombstone
+∏	lógica produto n-ário
+∑	matemática n-ário somatório
++	adição mais sinal de
+±	mais menos ou
+÷	dividir divisão símbolo sinal de
+×	multiplicação multiplicar símbolo vezes de
+<	abrir menor que menos tag
+≮	diferente matemática menor que não
+=	iguais igual
+≠	desigual desigualdade
+>	fechar maior que mais tag
+≯	diferença maior que matemática não
+¬	não negação negado
+|	barra intersecção linha vertical
+~	til
+−	menos sinal subtração de
+⁻	menos sobrescrito
+∓	menos ou mais
+∕	barra divisão de
+⁄	barra fração de
+∗	asterisco estrela operador de
+∘	anel composição operador de
+∙	lista marca operador de
+√	aritmética base quadrada radical radiciação raiz
+∝	proporcional a
+∞	infinito sinal de
+∟	ângulo direito matemática
+∠	agudo ângulo
+∣	divide divisor
+∥	paralelo
+∧	e lógico
+∩	conjunto interseção
+∪	coleção conjunto união
+∫	cálculo integral
+∬	cálculo duplo integral
+∮	contorno integral de
+∴	então lógica portanto
+∵	lógica porque
+∶	razão
+∷	proporção
+∼	operador til de
+∽	invertido til
+∾	invertido lógica negação preguiçoso s
+≃	assintota assintoticamente igual matemática
+≅	aproximadamente igual congruência igualdade isomorfismo matemática
+≈	aproximação aproximado quase igual
+≌	igualdade matemática tudo igual
+≒	aproximadamente igual imagem à
+≖	anel igual igualdade matemática em
+≡	exato igual a triplo
+≣	equivalente estritamente igualdade matemática
+≤	desigual igual a menor que menos ou
+≥	desigual igual a maior que mais ou
+≦	diferença diferente igual matemática menor que sobre
+≧	diferença diferente igual maior que matemática sobre
+≪	diferença diferente matemática menor que muito
+≫	diferença diferente maior que matemática muito
+≬	entre
+≳	diferença diferente equivalente maior que matemática ou
+≺	conjunto matemática operador precede
+≻	conjunto matemática operado sucede
+⊁	conjunto matemática não sucede operador
+⊂	conjunto subconjunto de
+⊃	conjunto matemática operador superconjunto
+⊆	igual subconjunto de ou
+⊇	igual igualdade matemática superconjunto de ou
+⊕	círculo mais em
+⊖	círculo diferença erosão menos simétrica em
+⊗	círculo multiplicação produto tensor vezes em
+⊘	barra círculo divisão matemática de em
+⊙	operador de ponto em círculo ou-não-exclusivo xnor
+⊚	anel círculo operador de em
+⊛	asterisco círculo operador de em
+⊞	mais matemática quadrado em
+⊟	matemática menos quadrado em
+⊥	arbitrária contradição falso
+⊮	não força
+⊰	conjunto em relação matemática operador precede
+⊱	conjunto em relação matemática operador sucede
+⋭	grupos igual matemática não contém normal subgrupo teoria como ou
+⊶	original
+⊹	conjugada hermitiana matemática matriz quadrada
+⊿	direito matemática retângulo triângulo
+⋁	disjunção lógica lógico n-ário ou
+⋂	conjunto interseção matemática n-ária operador
+⋃	conjunto matemática n-ária operador união
+⋅	operador ponto de
+⋆	estrela operador de
+⋈	binário junção natural operador
+⋒	conjunto dupla interseção matemática operador
+⋘	diferença diferente matemática menor que muitíssimo
+⋙	diferença diferente maior que matemática muitíssimo
+⋮	matemática reticências verticais
+⋯	horizontais meio da linha reticências a
+⋰	cima diagonais direitas matemática reticências para
+⋱	baixo diagonais direitas matemática reticências para
+■	preenchido quadrado
+□	quadrado vazio
+▢	arredondados cantos quadrado vazio com
+▣	duplo preenchido quadrado vazio com
+▤	dividido horizontais linhas quadrado com
+▥	dividido linhas quadrado verticais com
+▦	cruzadas dividido linhas ortogonais quadrado com
+▧	canto direito esquerdo inferior linhas listrado quadrado superior com do para o
+▨	canto direito dividido esquerdo inferior linhas quadrado superior com do para o
+▩	cruzadas diagonais linhas quadrado com
+▬	preenchido retângulo
+▭	retângulo vazio
+▮	preenchido retângulo vertical
+▰	paralelogramo preenchido
+▲	aumentar cima preenchido seta subir triângulo apontando para
+△	apontando cima triângulo vazio para
+▴	cima pequeno preenchido triângulo apontando para
+▵	cima pequeno triângulo vazio apontando para
+▷	direção direita triângulo vazio apontando para a
+▸	direita pequeno preenchido triângulo apontando para a
+▹	direita pequeno triângulo vazio apontando para a
+►	direita ponteiro preenchido apontando para a
+▻	direita ponteiro vazio apontando para a
+▼	baixo descer ponteiro preenchido seta triângulo apontando para
+▽	baixo triângulo vazio apontando para
+▾	baixo pequeno preenchido triângulo apontando para
+▿	baixo pequeno triângulo vazio apontando para
+◁	direção esquerda triângulo vazio apontando para a
+◂	esquerda pequeno preenchido triângulo apontando para a
+◃	esquerda pequeno triângulo vazio apontando para a
+◄	esquerda ponteiro preenchido apontando para a
+◅	esquerda ponteiro vazio apontando para a
+◆	losango preenchido
+◇	losango vazio
+◈	diamante duplo losango preenchido vazio com
+◉	círculo duplo preenchido vazio com
+◊	diamante losango rombo
+○	anel círculo vazio
+◌	círculo pontilhado
+◍	círculo linhas verticais com
+◎	círculos concêntricos
+●	círculo preenchido
+◐	círculo dividido esquerda metade preenchida com a
+◑	círculo direita dividido metade preenchida com a
+◒	círculo dividido inferior metade preenchida com a
+◓	círculo dividida metade preenchida superior com a
+◔	círculo direito preenchido quadrante quarto superior com
+◕	círculo esquerdo exceto preenchido quadrante quarto superior o
+◖	círculo esquerda meio metade preenchida do
+◗	círculo direita meio metade preenchida do
+◘	invertido marcador
+◙	círculo preenchido quadrado vazio com
+◜	arco círculo esquerdo quarto superior de
+◝	arco círculo direito quarto superior de
+◞	arco círculo direito inferior quarto de
+◟	arco círculo esquerdo inferior quarto de
+◠	círculo meio superior
+◡	círculo inferior meio
+◢	direito inferior preenchido triângulo
+◣	esquerdo inferior preenchido triângulo
+◤	esquerdo preenchido superior triângulo
+◥	direito preenchido superior triângulo
+◦	marcador vazio
+◯	anel círculo grande vazio
+◳	direito quadrado quadrante superior vazio com
+◷	círculo direito quadrante superior vazio com
+◿	direito inferior triângulo
+♪	colcheia música nota
+⨧	dois mais subscrito com
+⨯	produto vetorial
+⨼	interior produto
+⩣	barras duplo lógico ou subscritas com duas
+⩽	igual inclinado menor que ou
+⪍	igual menor que similar acima de ou
+⪚	diferença diferente duplas igual linhas maior que matemática de duas ou
+⪺	igual não quase sucede acima de
+♭	bemol música nota
+♯	dièse diesis música nota sustenido
+😀	engraçado feliz lol rindo risada riso rosto risonho sorridente
+😃	aberto boca feliz olhos arregalados risada risonho rosto sorrindo com aberta sorridente sorriso bem abertos
+😄	aberta boca engraçado feliz haha lol risada riso risonho sorridente sorriso rosto com olhos sorridentes
+😁	feliz olho olhos sorrindo rindo rosto contente com sorridentes sorridente sorriso aberto
+😆	gargalhada gargalhando hahaha kkk olhos fechados rir rosto risonho com semicerrados sorriso estilo xd
+😅	estressada estressado nervoso rindo rosto risonho com gota de suor sorriso frio mas suando
+🤣	chão choro engraçada feliz gargalhada haha kkk lágrimas rindo rir risada rolando no de
+😂	alegria chorando de rir engraçada engraçado gargalhada hahaha kkk lágrimas rosto com
+🙂	feliz rosto levemente sorridente sorrindo sorriso leve
+🙃	de cabeça para baixo rosto invertido
+🫠	calor derretendo derreter desaparecer dissolver envergonhada haha quente sarcasmo sarcástica vergonha rosto
+🫫	decepção quebrar a cara resiliência revelação tensão transformação rosto rachando
+😉	flerte piscada rosto com olho piscando
+😊	alegre encabulada envergonhada feliz fofo ruborizar satisfeita sim sorriso vergonha rosto sorridente com olhos sorridentes
+😇	anjinho anjo auréola inocente rosto sorridente com sorriso
+🥰	amando amei amo apaixonada coração crush paixão romance rosto sorridente te com 3 corações
+😍	amor apaixonado coração olhar olhos de paixão romance rosto sorridente com
+🤩	estrela gargalhando olhos rosto com olhar maravilhado super animada animado feliz superanimada superanimado superfeliz
+😘	beijo flerte jogando beijos mandando rosto um
+😗	beijo rosto beijando com
+☺	corada corado relaxado rosto sorrindo não preenchido sorridente sorriso
+😚	beijando com os olhos fechados beijinho mandando beijo rosto
+😙	beijar e sorrir beijinho beijos flerte mandando beijo olhos sorrindo rosto beijando com sorridentes um sorriso
+🥲	aliviada chorar contente emocionado felicidade feliz grata gratidão lágrima orgulhosa rir sorrir rosto sorridente com
+😋	apetitoso comida gostosa delicioso gostoso nham rosto com sorriso saboreando saboroso
+😛	língua para fora rosto com mostrando a
+😜	brincadeira língua para fora com piscadela piscando e mostrando a provocação rosto
+🤪	cara de maluco doida doido excêntrico grande louca louco olhar olho pequeno rosto bizarro
+😝	eca horrível língua para fora com os olhos fechados rosto semicerrados e
+🤑	avarenta caro cifrão dinheiro ganância grana rica riqueza rosto com cifrões
+🤗	abraço carinho feliz mãos abraçando rosto sorrindo
+🤭	hehe ops risadinha risonho rosto com a mão sobre boca sorriso envergonhado vergonha
+🫢	assustada chocada descrença em choque espanto nossa omg passada quieta surpresa temor rosto com olhos abertos e mão sobre a boca
+🫣	cativada cativado envergonhada envergonhado esconder espiadinha espiando espiar olhar fixamente rosto com olho smiley tímida tímido vergonha
+🤫	faça silêncio fica quieta quieto rosto fazendo sinal de
+🤔	curiosa curioso dúvida hmm ideia ideias mão no queixo pensando pensativa pensativo rosto
+🫡	boa sorte exército ok respeito saudação senhor sim tropa rosto saudando
+🤐	boca fechada calada calado quieta quieto rosto com de zíper segredo
+🤨	cética ceticismo cético confusa confuso desconfiada desconfiado desconfiança rosto com sobrancelha levantada
+😐	neutro putz rosto sem emoção comentários reação
+😑	aff inespressiva inespressivo nada a dizer rosto inexpressivo sem comentários expressão tanto faz
+😶	calada calado quieto rosto sem boca comentários palavras
+🫥	deprimida desaparecer esconder escondido indiferença introvertido invisível meh tanto faz rosto com linha pontilhada
+😶‍🌫	cabeça nas nuvens distraído rosto no nevoeiro
+😏	flerte rosto com sorriso maroto maldoso malicioso suspeito
+😒	aff blasé nada engraçado não achou graça está feliz rosto aborrecido de que quem
+🙄	olhando para cima olhos revirando os rolando rosto com revirados tanto faz virando
+😬	careta fazendo rosto expressando desagrado sem graça
+😮‍💨	alívio assobio assopro cansaço cansada choque exalar exausta fumaça suspiro triste rosto exalando
+🤥	mentindo mentira mentiroso nariz crescendo pinocchio pinóquio rosto de
+🫨	choque louco loucura meu deus pânico rosto surpresa susto terremoto tremendo vibração vibrar
+🙂‍↔	balançar cabeça balançando na horizontal virando de um lado para o outro não negar
+🙂‍↕	cabeça balançando na vertical confirmação sim
+😌	alívio em paz rosto aliviado zen
+😔	abatido chateado deprimido desanimado pensativo pra baixo rosto
+😪	cara de sono rosto com sonolento
+🤤	babando babar rosto salivando
+😴	boa noite cama cansada cansado cochilo dormindo dormir rosto soneca sono zzz
+🫩	cansaço cansada cansado dorminhoco exausta exausto olheiras rosto com bolsas embaixo dos olhos
+😷	doente gripado máscara médica resfriado rosto com
+🤒	de cama doente febre febril rosto com termômetro
+🤕	acidentado doente ferimento machucado rosto com atadura na cabeça curativos
+🤢	doente enjoado enjoo náusea rosto nauseado vômito
+🤮	doente nojenta nojento nojo rosto vomitando vômito
+🤧	de cama doente espirrando espirro gripado resfriado rosto
+🥵	calor febre febril insolação língua de fora ofegante quente rosto fervendo vermelho suando suor
+🥶	abaixo de zero azul congelando congelei frio gelado gélido glacial rosto
+🥴	alcoolizado bêbada bêbado boca ondulada embriagada embriagado intoxicado olhos tortos rosto tonta tonto
+😵	acabado atordoado doente morto rosto tontura
+😵‍💫	caramba confuso desnorteado eita espirais hipnotizado problema putz tonto tontura uau rosto com olhos em espiral
+🤯	cabeça chocada chocado chocante choque explodindo incrível perplexo surpreendente surpresa surpreso
+🤠	cara de cauboi caubói cowboy rosto com chapéu sertanejo vaqueiro
+🥳	animação aniversário apito chapéu comemoração comemorar feliz festa língua de sogra parabéns rosto festivo viva
+🥸	bigode disfarce espião incógnito nariz óculos pessoa rosto disfarçado sobrancelha
+😎	muito sol na boa óculos escuros rosto sorridente com sorrindo de sorriso to legal
+🤓	cdf esperto estudioso inteligência inteligente nerd óculos de grau rosto sabe tudo sabe-tudo
+🧐	conservador rosto com monóculo
+😕	confuso indeciso não entendi tenho certeza rosto
+🫤	cético confusão decepção desapontado dúvida frustração indiferença inseguro meh tanto faz rosto com boca diagonal
+😟	decepcionado preocupado rosto
+🙁	rosto meio triste tristeza tristinho
+☹	decepção decepcionado descontente insatisfeito rosto de desaprovação triste
+😮	boca aberta boquiaberto empatia pasmo rosto com
+😯	espantado rosto surpreso uau
+😲	chocado estupefato rosto espantado totalmente
+😳	atordoado deslumbrado horrorizado impressionado rosto ruborizado vergonha
+🫪	ansiedade chocado inchado pânico surpreso vulnerável rosto distorcido
+🥺	implorando olhar de cachorrinho olhos grandes perdão por favor que não pq rosto triste
+🥹	admiração alegria chorar com raiva emoção gratidão iti malia lágrimas orgulho por favor resistir tristeza rosto segurando as
+😦	aberta assustado boca decepcionado inesperado rosto franzido com uau
+😧	angustiado rosto sofrendo
+😨	ansiedade assustado com medo preocupado rosto amedrontado
+😰	boca aberta nervoso rosto ansioso com gota de suor azul frio suando
+😥	aliviado decepcionado não rosto triste ufa mas
+😢	chorando choro lágrimas rosto triste
+😭	chorando alto chorar infeliz lágrimas rosto aos berros triste
+😱	assustada assustado gritando grito medo rosto susto temeroso de
+😖	bravo frustrado indignado perplexo rosto
+😣	concentração concentrado dor de cabeça foco perseverança perseverante rosto
+😞	decepção desapontado desapontamento rosto decepcionado triste
+😓	rosto cabisbaixo com gota de suor frio suando
+😩	aborrecido cansado cansei decepcionado desolado exausto infeliz perdi rosto
+😫	cansado desesperado exausto rosto
+🥱	bocejo cansada cansado com sono entediada entediado rosto bocejando zzz
+😤	brava bravo furiosa furioso irritada irritado rosto soltando vapor pelo nariz fumaça triunfo vitória
+😡	bravo furioso irado rosto vermelho zangado
+😠	irado rosto zangado
+🤬	boca censurado fala mal rosto rude símbolos xingando com na
+😈	cara chifres diabinho diabo malícia rosto roxa sorridente sorriso com
+👿	bravo chifres demônio diabinho diabo rosto zangado com
+💀	caveira conto corpo fadas morte rosto
+☠	caveira morte ossos cruzados pirata e
+💩	cocô estrume excremento fezes pilha
+🤡	cara circo engraçado palhaço piada rosto de
+👹	assustador conto de fadas demoníaco japonês malvado máscara monstro ogro oni rosto
+👺	bravo conto duende fadas goblin japonês máscara monstro raiva rosto tengu zangado
+👻	assombração assombrado buu conto fadas fantasma halloween rosto
+👽	alienígena extraterrestre ovni rosto
+👾	alien e.t. extraterrestre game invasores monstro ovni pixelado alienígena
+🤖	monstro robô robotizado rosto de
+😺	aberta animal boca feliz gato rosto sorrindo sorriso de
+😸	gato rindo riso rosto sorrindo sorriso de com olhos sorridentes
+😹	alegria chorando choro engraçado felicidade feliz gato lágrimas rir risos rosto de com
+😻	adorei amor apaixonado coração gato paixão rosto sorriso de sorridente com olhos
+😼	gato irônico rosto sorriso de com
+😽	beijando beijo fechado gato olho rosto de mandando um
+🙀	choque desolado gato meu deus oh! rosto surpresa surpreso de
+😿	chorando choro gato lágrima rosto triste de
+😾	bico bravo gato mal-humorado rosto de
+🙈	envergonhado macaco não veja o mal vi nada olhos tapados vergonha que vê
+🙉	macaco não ouça o mal ouço ouve nada quero ouvir ouvidos tapados que
+🙊	animal boca tapada macaco não fale nada posso contar falar segredo silencio ups que fala
+💌	carta de amor coração correspondência com romance
+💘	amor coração cupido emoção flecha flechado paixão romance s2 com
+💝	amor aniversário coração dia dos namorados fita presente s2 com
+💖	amor brilhante coração emoção emocionante s2
+💗	amor animado batendo coração crescendo emoção nervosismo s2
+💓	amor batendo coração emoção pulsante s2
+💞	adorável amor bonitinho coração corações emoção girando s2
+💕	amor aniversário casal coração dois emoção s2 corações
+💟	amor coração decoração decorativo roxo s2 selo
+❣	amor coração exclamação pontuação s2 sinal de
+💔	amorosa coração decepção desilusão emoção partido quebrado rompimento s2 sofrendo sofrimento triste
+❤‍🔥	amor chamas coração em sagrado fogo luxúria
+❤‍🩹	bem bom coração remendado curando mais saudável melhorando recuperação
+❤	amor coração vermelho s2
+🩷	adorável adorei amo você amor coração curtir emoção especial fofo gostar gostei te rosa
+🧡	coração emoção laranja s2
+💛	amarelo amor coração emoção love s2
+💚	coração emoção s2 verde
+💙	azul coração emoção s2
+🩵	adorar adorei amo você amor coração emoção especial fofo gostar gostei te azul-claro
+💜	coração lilás emoção roxo s2
+🤎	coração marrom s2
+🖤	coração negro preto s2
+🩶	adorar adorei amo você amor coração emoção especial gostar gostei te cinza
+🤍	branco coração s2
+💋	beijo lábios marca de romance
+💯	100 cem certamente certeza conte comigo pontos sem dúvida top total
+💢	com raiva emoção engraçado símbolo de
+🫯	briga debate desacordo discussão luta tumulto nuvem de
+💥	colisão emoção engraçado explosão símbolo de
+💫	brilhante emoção engraçado estrelas olhando para as zonzo
+💦	borrifo com suor emoção engraçado pingos de splash
+💨	correr corrida emoção engraçado fugir rapidez
+🕳	buraco no chão
+💬	balão de conversa diálogo engraçado
+👁‍🗨	balão de diálogo olho no testemunha
+🗨	azul balão conversa diálogo esquerda de à
+🗯	balão briga conversa diálogo direita discurso discussão enérgico furioso irado raiva de à
+💭	balão de pensamento engraçado ideia invenção inventando pensando
+💤	boa noite cansada cansado com sono dormindo dormir emoção engraçado roncando zzz
+👋	acenando aceno até mais está aí? flw mão oi olá taí? tchau
+🤚	dorso levantada levantado mão para tudo pare da
+🖐	5 aberta cinco dedos mão palma pare separados com os
+✋	5 cinco erguida high five levantada mão papel pare toca aqui
+🖖	dedos jornada nas estrelas mão saudação star trek vulcana spock startrek
+🫱	apertar aperto direita mão pegar segurar para a
+🫲	apertar esquerda mão pegar segurar para a
+🫳	cair derrubar descartar mão com a palma para baixo pegar segurar soltar xô
+🫴	acenar levantar mão com a palma para cima oferecer pegar segurar venha
+🫷	bate aqui bloquear empurrar esperar esquerda high five mão parar pausar recusar toca empurrando para a
+🫸	bate aqui bloquear direita empurrar esperar high five mão parar pausar recusar toca empurrando para a
+👌	beliscar certo concordo mão ok ótimo rude sinal sinalizando de
+🤌	beliscado coxinha dedos gesto de mão hã interrogação itália italiana maravilha o quê sarcástico comprimidos
+🤏	beliscar mão pequena quantidade pequeno pouco pouquinho beliscando
+✌	beleza mão paz sim v de vitória em
+🤞	boa sorte cruzados dedos mão torcendo
+🫰	<3 amor army caro coração dinheiro estalar k-pop kpop mão com dedo indicador e polegar cruzados
+🤟	amor gesto mão te amo de
+🤘	chifres dedos mão metal rock saudação do
+🤙	legal ligar mão me liga sinal
+👈	costas dedo dorso esquerda indicador mão da com apontando para a
+👉	apontar costas dedo direita dorso indicador mão da com apontando para a
+👆	cima costas dedo para dorso indicador mão da com apontando
+🖕	dedo do meio gesto ofensivo mão
+👇	abaixo costas da mão dedo apontado para baixo indicador dorso com apontando embaixo
+☝	dedo apontando para cima eu indicador mão
+🫵	aí apontar cutucar dedo indicador apontando para o visualizador mão tu você
+👍	beleza cima concordo dedão joia mão ok polegar sim sinal valeu para
+👎	dedão para baixo desaprovação desaprovado mão não gostei polegar ruim sinal
+🫹	apontar aquele aquilo esquerda essa esse esta este isso isto lado neutro sinal de polegar para a
+🫺	apontar aquele aquilo direita essa esse esta este isso isto lado neutro sinal de polegar para a
+✊	pedra punho erguido levantado solidariedade
+👊	beleza fechado força mão punho soco tá ligado
+🤛	esquerdo fechada mão punho soco
+🤜	direito punho soco
+👏	aplauso bom trabalho mãos aplaudindo palmas parabéns sinal
+🙌	ambas as mãos comemoração levantando para comemorar cima viva
+🫶	<3 amei amo você amor coração mão mãos de te
+👐	abertas mão mãos sinal de
+🤲	cima devoção juntas oração palmas unidas para
+🤝	aperto de mãos combinado cumprimento
+🙏	gesto mão mãos juntas reza rezando rezar
+✍	caneta escrevendo à mão
+💅	cosméticos esmalte de unha manicure mão unhas
+🤳	camera câmera celular foto selfie smartphone
+💪	academia bíceps contraído engraçado forte musculação músculo
+🦾	acessibilidade braço mecânico prótese
+🦿	acessibilidade perna mecânica prótese
+🦵	chute joelho membro pé perna dobrada
+🦶	calcanhar chutar chute pé pisão pisar tornozelo
+👂	corpo escutar orelha ouvido
+🦻	acessibilidade aparelho auditivo deficiência auditiva ouvido com surda surdo
+👃	cheirar cheiro corpo nariz odor rosto
+🧠	cérebro inteligência inteligente
+🫀	anatomia batimento cardíaco cardiologia centro coração humano vermelho órgão pulsação pulso s2
+🫁	anatomia espiração exalação inalação órgão pulmão pulmões respiração
+🦷	branco dente dentista
+🦴	cachorro esqueleto osso
+👀	olhando olho olhos rosto tô de
+👁	olho parte do corpo rosto
+👅	corpo língua rosto
+👄	batom beijo boca corpo lábios rosto
+🫦	ansioso batom beijo flertar lábios medo mordida nervoso preocupação sedução sexy vontade mordendo o lábio
+👶	bebê bebezinho grávida neném pessoas recém-nascido
+🧒	criança filho jovem neto pequeno
+👦	garoto guri jovem loiro menino pessoas piá
+👧	filha garota menina menininha neta pessoas
+🧑	adulta adulto pessoa
+👱	cabelo loiro louro pessoa loira loura rosto
+👨	adulto amigo homem irmão marido namorado
+🧔	barba barbudo homem pessoa
+🧔‍♂	barba homem barbudo
+👱‍♂	cabelo homem loiro louro
+👩	adulta garota guria loira menina mina mulher
+🧔‍♀	barba mulher
+👱‍♀	garota guria loira loura menina mulher cabelo loiro
+🧓	adulto avô idoso sábio velho vovó
+👴	adulto avô careca homem idoso pessoas vovô
+👵	adulta idosa mulher pessoas velhinha vovó vovozinha
+🙍	brava bravo chateada chateado franzindo a sobrancelha testa gesto pessoa triste
+🙍‍♂	carrancudo chateado desconfiado gesto homem franzindo a sobrancelha magoado menino
+🙍‍♀	carrancuda desconfiada mulher franzindo a sobrancelha
+🙎	beicinho beiço careta chateada chateado emburrada emburrado fazendo bico gesto pessoa
+🙎‍♂	apontando bico cara feia gesto homem fazendo homen
+🙎‍♀	bico cara feia mulher fazendo
+🙅	de jeito nenhum gesto mão não proibido sem chance pessoa fazendo
+🙅‍♂	gesto homem fazendo de não mão menino proibido proibir
+🙅‍♀	gesto mão mulher fazendo de não proibido
+🙆	exercício gesto para ok mão mãos cima pessoa fazendo de
+🙆‍♂	cabeça exercício gesto homem mão menino nossa ok fazendo de
+🙆‍♀	gesto mão mulher fazendo de ok
+💁	ajuda diva divo fala sério fofoca informações jogada de cabelo mão pessoa com a virada para cima palma sarcasmo
+💁‍♂	ajuda fofoca garoto gorjeta guri homem com a palma virada para cima menino sarcasmo sarcástico
+💁‍♀	mulher com a palma virada para cima
+🙋	dúvida eu sei feliz gesto levantando a mão levantar pessoa
+🙋‍♂	eu sei gesto homem levantando a mão menino pedir palavra pergunta voluntário
+🙋‍♀	gesto mão mulher levantando a pedir palavra
+🧏	acessibilidade audição orelha pessoa surda surdo surdos
+🧏‍♂	homem surdo
+🧏‍♀	mulher surda
+🙇	arrependimento desculpa desculpe gesto meditação perdão pessoa fazendo reverência respeitosa
+🙇‍♂	desculpas gesto homem fazendo reverência pedindo respeito
+🙇‍♀	desculpas desculpe gesto meditação meditar mulher fazendo reverência pedindo respeito
+🤦	como assim decepção decepcionada decepcionado desapontamento descrença inacreditável meu deus não acredito é possível pessoa dececionada
+🤦‍♂	como assim decepção decepcionado desapontamento homem inacreditável meu deus não acredito é possível
+🤦‍♀	como assim decepção decepcionada desapontamento inacreditável meu deus mulher não acredito é possível
+🤷	dar de ombros dúvida ignorância indiferença não sei pessoa dando quem sabe lá tanto faz
+🤷‍♂	dar de ombros dúvida homem dando indiferença menino não sei quem sabe lá tanto faz
+🤷‍♀	dar de ombros dúvida garota indiferença menina mulher dando não sei quem sabe lá tanto faz
+🧑‍⚕	cuidados de saúde enfermeira médico profissional terapeuta
+👨‍⚕	doutor enfermeiro homem profissional da saúde médico terapeuta
+👩‍⚕	doutora enfermeira garota guria médica menina mulher profissional da saúde terapeuta
+🧑‍🎓	aluno estudante graduando
+👨‍🎓	aluno colando grau estudante formando graduação homem
+👩‍🎓	aluna estudante formanda mulher
+🧑‍🏫	instrutora professora na escola
+👨‍🏫	educador homem instrutor mestre professor
+👩‍🏫	instrutora mestra mulher professora
+🧑‍⚖	balança juiz no tribunal
+👨‍⚖	balança homem juiz juíz justiça
+👩‍⚖	balança juíza justiça mulher
+🧑‍🌾	agricultor jardineiro rancheiro
+👨‍🌾	agricultor fazendeiro homem jardineiro
+👩‍🌾	agricultora fazendeira jardineira mulher
+🧑‍🍳	chef de cozinha cozinheiro
+👨‍🍳	chef cozinheiro homem restaurante
+👩‍🍳	chef cozinheira mulher
+🧑‍🔧	eletricista encanador mecânico trabalhando prestador de serviço
+👨‍🔧	eletricista encanador homem mecânico prestador de serviços
+👩‍🔧	eletricista encanadora mecânica mulher prestadora de serviços
+🧑‍🏭	fábrica funcionário de industrial montagem trabalhador
+👨‍🏭	fábrica homem indústria metalúrgico operário trabalhador
+👩‍🏭	fábrica indústria mulher operária trabalhadora
+🧑‍💼	arquiteto colarinho branco gerente negócios trabalhador de escritório
+👨‍💼	arquiteto colarinho branco empresário escritório funcionário de gerente homem
+👩‍💼	arquiteta branco colarinho empresária escritório funcionária gerente mulher de
+🧑‍🔬	biólogo cientista engenheiro físico químico
+👨‍🔬	biólogo cientista homem físico professor químico
+👩‍🔬	bióloga cientista física mulher professora química
+🧑‍💻	desenvolvedor inventor programador software tecnólogo
+👨‍💻	codificador computador criador desenvolvedor homem inventor programador software tecnólogo
+👩‍💻	codificadora computador criadora desenvolvedora inventora mulher programadora software tecnóloga
+🧑‍🎤	ator cantor entretenimento estrela rock
+👨‍🎤	artista ator cantor homem pop rock
+👩‍🎤	artista atriz cantora mulher pop rock
+🧑‍🎨	artista paleta
+👨‍🎨	artista homem pintor pintura plástico quadros
+👩‍🎨	artista plástica mulher pintura
+🧑‍✈	avião piloto
+👨‍✈	avião homem piloto de
+👩‍✈	avião garota guria mulher piloto de voando
+🧑‍🚀	astronauta foguete
+👨‍🚀	astronauta homem espaço foguete
+👩‍🚀	astronauta espaço foguete mulher
+🧑‍🚒	bombeiro caminhão de bombeiros
+👨‍🚒	bombeiro caminhão corpo de bombeiros fogo homem incêndio
+👩‍🚒	bombeira caminhão corpo de bombeiros fogo incêndio mulher
+👮	autoridade multar pessoa polícia policial prender
+👮‍♂	homem polícia policial tira
+👮‍♀	autoridade mulher multar polícia policial prender tira
+🕵	detetive espião investigador rosto com lupa
+🕵‍♂	detetive homem espião investigador
+🕵‍♀	detetive espiã espionar investigadora investigar mulher
+💂	guarda londres palácio pessoas segurança
+💂‍♂	guarda homem segurança
+💂‍♀	buckingham guarda londres mulher palacio realeza segurança
+🥷	assassino furtividade guerra habilidades luta lutador ninja oculto pessoa soldado
+👷	capacete chapéu construção civil construir pessoa trabalhador de
+👷‍♂	construção homem operário pedreiro
+👷‍♀	capacete construção contrução mulher operária operário pedreira pedreiro
+🫅	coroa monarca nobre pessoa com princesa príncipe rainha real realeza rei reino
+🤴	príncipe realeza rei
+👸	conto coroa fadas fantasia loira menina mulher pessoas princesa rainha
+👳	pessoa com turbante
+👳‍♂	homem com turbante
+👳‍♀	mulher com turbante
+👲	chapéu chinês gua pi mao guapimao homem com de boné pessoas
+🧕	cabeça hijab lenço mulher com véu
+🤵	festa gala homem de smoking noivo pessoa
+🤵‍♂	homem de smoking
+🤵‍♀	mulher de smoking
+👰	casamento noiva com véu pessoa pessoas de
+👰‍♂	noivo com véu
+👰‍♀	noiva com véu
+🤰	estou grávida gravidez mulher
+🫃	barriga cheia cheio comi demais excesso de peso gravidez grávido homem inchado pessoa
+🫄	barriga cheia cheio comi demais excesso de peso grávida gravidez inchada pessoa
+🤱	amamentação bebê leite mãe materno neném amamentando
+👩‍🍼	alimentando amamentação amamentando amor bebê mãe mamãe mulher nascido neném pessoa recém recém-nascido
+👨‍🍼	alimentando amamentação amamentando amor bebê homem neném pai papai pessoa recém nascido recém-nascido
+🧑‍🍼	alimentando amamentação amamentar bebê homem mãe mulher neném pai pessoa recém-nascido
+👼	anjo bebê conto fadas rosto
+🎅	comemoração festas natal noel papai
+🤶	comemoração mamãe natal noel vovó
+🧑‍🎄	chapéu feliz festas gorro mamãe natal noel pessoa
+🦸	bem boa bom herói heroína super-herói super-homem superman superpoder
+🦸‍♂	bom herói homem super-herói superpoder
+🦸‍♀	boa herói heroína mulher super-heroína superpoder
+🦹	bandido criminoso mal malvado mau superpoder supervilão vilão
+🦹‍♂	criminoso homem supervilão mal superpoder vilão
+🦹‍♀	criminosa má mulher superpoder supervilã vilã
+🧙	bruxa fantasia feiticeira feiticeiro feitiço maga magia mago rpg
+🧙‍♂	feiticeiro homem mago
+🧙‍♀	bruxa feiticeira maga
+🧚	asas conto encantado fada fantasia ser
+🧚‍♂	fada homem
+🧚‍♀	fada mulher
+🧛	assustador bruxas dia drácula fantasia halloween monstro sangue terror vampiro
+🧛‍♂	drácula homem vampiro
+🧛‍♀	mulher vampira
+🧜	canto cauda contos criatura fada fundo mar oceano ser encantado sereia sirene tridente pessoa
+🧜‍♂	sereio tritão
+🧜‍♀	sereia
+🧝	duende elfo fantasia légolas magia mágico místico rpg ser encantado
+🧝‍♂	duende homem elfo
+🧝‍♀	duende mulher elfa
+🧞	desejos fantasia gênio lâmpada mágica místico
+🧞‍♂	homem gênio
+🧞‍♀	mulher gênio
+🧟	apocalipse assustador bruxas dia halloween morto-vivo terror zumbi
+🧟‍♂	cazumbi homem zumbi
+🧟‍♀	cazumbi mulher zumbi
+🧌	conto fadas fantasia gigante monstro ogro troll
+🫈	críptido eua floresta gigante pé grande pé‑grande peludo sasquatch yeti criatura peluda
+💆	dor de cabeça massagem facial pele pessoa recebendo relaxar rosto spa tensão
+💆‍♂	acalmar dor de cabeça homem recebendo massagem facial menino relaxamento relaxar rosto salão tensão tenso
+💆‍♀	massagem mulher recebendo facial relaxamento
+💇	beleza cortando o cabelo corte de pessoa salão
+💇‍♂	barbeiro beleza cabelo corte homem menino salão cortando o
+💇‍♀	corte de cabelo mulher cortando o salão beleza
+🚶	andar caminhada caminhar passo pedestre perambulando pessoa andando
+🚶‍♂	andar caminhar homem andando caminhando
+🚶‍♀	andando andar caminhada caminhando caminhar mulher passeio pedestre perambulando
+🧍	de pé pessoa em
+🧍‍♂	em pé homem
+🧍‍♀	em pé mulher
+🧎	ajoelhado ajoelhar joelhos pedir pessoa por favor ajoelhando
+🧎‍♂	ajoelhado homem ajoelhando
+🧎‍♀	ajoelhada mulher ajoelhando
+🧑‍🦯	acessibilidade cego pessoa com bengala para
+👨‍🦯	accessibilidade cego homem com bengala para
+👩‍🦯	accessibilidade cega deficiência visual mulher com bengala para cego
+🧑‍🦼	acessibilidade cadeira de rodas pessoa em motorizada
+👨‍🦼	acessibilidade cadeira de rodas homem em motorizada
+👩‍🦼	acessibilidade cadeira de rodas mulher em motorizada
+🧑‍🦽	acessibilidade cadeira de rodas pessoa em manual
+👨‍🦽	acessibilidade cadeira de rodas homem em manual
+👩‍🦽	acessibilidade cadeira de rodas mulher em manual
+🏃	correndo correr corrida esporte maratona maratonista pessoa pressa
+🏃‍♂	corrida esporte homem correndo maratona
+🏃‍♀	corredora correndo corrida esporte garota guria maratona menina mulher pressa rápida rápido
+🧑‍🩰	bailarino balé ballet dançarina dançarino bailarina
+💃	bailarina dança dançando flamenco mulher pessoas salsa tango vamos dançar
+🕺	dançando homem
+🕴	homem de terno levitando
+👯	amigas coelho dançar dançarinas festa gêmeas melhores orelhas pessoas com de
+👯‍♂	coelho dançarino festa homem meninos orelhas homens com de
+👯‍♀	dançarinas festa mulheres com orelhas de coelho orelha
+🧖	banho homem mulher pessoa relaxar sauna spa na
+🧖‍♂	homem na sauna
+🧖‍♀	mulher na sauna
+🧗	alpinista escalada escalando escalar esporte montanha pessoa
+🧗‍♂	escalar homem escalando
+🧗‍♀	escalar mulher escalando
+🤺	esgrima esgrimista espada esporte pessoa
+🏇	cavalo corrida esporte jockey jóquei de cavalos
+⛷	esporte esqui esquiador frio neve
+🏂	esporte inverno neve ski snowboard praticante de
+🏌	bola esporte golf golfe golfista jogando
+🏌‍♂	golfe homem golfista jogando
+🏌‍♀	bola esporte garota golf golfe golfista menina mulher
+🏄	esporte onda ondas pessoa praia prancha surf surfista
+🏄‍♂	homem surfista surfando
+🏄‍♀	esporte garota guria mar menina mulher onda praia surfando surfe surfista
+🚣	barco bote canoa mar oceano pessoa remo rio remando
+🚣‍♂	esporte homem remando remador remo
+🚣‍♀	barco caiaque canoa esporte garota menina mulher pescaria remadora remando remo rio
+🏊	esporte nadar natação olimpíada triatlo pessoa nadando
+🏊‍♂	homem nadando nadar natação
+🏊‍♀	esporte homem nadadora nado natação olimpíada triatlo mulher nadando
+⛹	arremesso atleta basquete bater bola cesta esporte jogador lance livre pessoa jogando
+⛹‍♂	basquete bola esporte homem jogando
+⛹‍♀	basketball basquete bola esporte garota jogadora jogo menina mulher jogando
+🏋	bodybuilder esporte fisiculturista força levantar peso pessoa levantando
+🏋‍♂	esporte força homem levantando peso
+🏋‍♀	esporte força garota guria levantadora de peso levantar malhar menina mulher levantando
+🚴	bicicleta bike ciclismo ciclista esporte pedalar
+🚴‍♂	bicicleta esporte homem ciclista passeio
+🚴‍♀	bicicleta bike ciclismo ciclista esporte garota guria menina mulher passeio pedalando pedalar
+🚵	bicicleta ciclismo ciclista esporte montanha mountain bike pedalando trilha pessoa fazendo
+🚵‍♂	bicicleta ciclista homem fazendo mountain bike
+🚵‍♀	bicicleta bike ciclista esporte garota guria menina montanha mountain mulher pedalar fazendo
+🤸	animada animado esporte estrela estrelinha feliz ginasta ginástica pessoa fazendo
+🤸‍♂	animado esporte estrela estrelinha feliz ginástica homem menino virar fazendo
+🤸‍♀	animada esporte estrela feliz ginasta ginástica menina mulher virar fazendo
+🤼	combate esporte greco-romana livre luta lutador pessoa torneio pessoas lutando
+🤼‍♂	combate esporte greco-romana homem livre luta lutador torneio homens lutando
+🤼‍♀	combate esporte greco-romana livre luta lutadora mulher torneio mulheres lutando
+🤽	aquático competição esporte pessoa piscina polo jogando
+🤽‍♂	aquático esporte homem jogador jogando piscina polo
+🤽‍♀	aquático esporte jogadora menina mulher piscina polo jogando
+🤾	atleta bola esporte gol handball handebol jogador passe pessoa
+🤾‍♂	bola esporte handball handebol homem jogador jogando menino quadra de
+🤾‍♀	bola esporte gol handball handebol jogadora jogando menina mulher passe quadra de
+🤹	equilíbrio habilidade malabares malabarismo multitarefa malabarista
+🤹‍♂	equilíbrio habilidade homem malabares malabarismo multitarefa malabarista
+🤹‍♀	equilíbrio habilidade malabarismo malabarista mulher multitarefa
+🧘	cruzadas ioga lótus meditação pernas posição postura relaxar serenidade yoga zen pessoa na de
+🧘‍♂	homem na posição de lótus ioga meditação yoga
+🧘‍♀	ioga meditação mulher na posição de lótus yoga
+🛀	água banheira banho espuma pessoa tomando
+🛌	boa cama cochilo dormindo dormir hotel noite pessoa soneca sono deitada na
+🧑‍🤝‍🧑	amigos casal dadas gêmeos mãos parceiros parceria pessoa pessoas de
+👭	amigas casal dadas gêmeas mãos parceiras parceria pessoa duas mulheres de
+👫	amigos casal homem mãos dadas mulher pessoas e de
+👬	amigos casal dois homens gêmeos homem irmãos mãos dadas namorados pessoas de
+💏	amor beijar beijo casal coração pessoas romance
+💑	casal apaixonado com um coração pessoas romance
+🗣	berro cabeça falando grito silhueta voz
+👤	busto mistério pessoas silhueta sombra de
+👥	amigos busto dupla pessoas silhueta de bustos
+🫂	abraçando abraço adeus amizade amor carinho conforto obrigado olá pessoas se
+👪	família filho mãe pai pessoas um
+🧑‍🧑‍🧒	adulto criança família
+🧑‍🧑‍🧒‍🧒	adulto adultos criança crianças família filha filho
+🧑‍🧒	adulto criança família
+🧑‍🧒‍🧒	adulto crianças família criança
+👣	corpo gravura pé pegadas pés descalços rastro
+🫆	identidade impressão digital investigação forense segurança
+🦰	cabelo vermelho ruivo
+🦱	afro cabelo cacheado encaracolado
+🦳	branco cabelo grisalho velho
+🦲	careca nenhum cabelo quimioterapia raspado sem
+🐵	animal macaco rosto de
+🐒	animal macaco
+🦍	animal gorila macaco
+🦧	macaco orangotango primata
+🐶	animal cachorro rosto de
+🐕	animal cachorro cão
+🦮	acessibilidade cachorro cadela cão cão-guia cega cego cegueira deficiência visual guia labrador
+🐕‍🦺	accessibilidade assistência cachorro cadela cão de serviço cão-guia pastor alemão
+🐩	animal cachorro poodle
+🐺	animal lobo rosto de
+🦊	animal bicho raposa rosto de
+🦝	animal astuto curioso guaxinim travesso
+🐱	animal felino gatinho gato rosto de
+🐈	animal felino gato
+🐈‍⬛	animal azar dia das bruxas felino gata gato halloween miado miau preto
+🦁	animal leão rosto de zodíaco
+🐯	animal rosto de tigre
+🐅	animal tigre
+🐆	animal leopardo onça
+🐴	animal cavalo equino rosto de
+🫎	alce animal cervo chifres galhada mamífero rena
+🫏	animais animal asno burro jegue mamífero mula relinchar relincho teimosa teimoso
+🐎	animal cavalo corrida equestre
+🦄	animal rosto de unicórnio
+🦓	animal listra listras zebra
+🦌	animal cervo veado
+🦬	animal bisão bisonte búfalo rebanho
+🐮	animal fazenda leite muuu rosto de vaca vaquinha
+🐂	animal boi touro zodíaco
+🐃	água animal búfalo búfalo-asiático
+🐄	animal fazenda vaca
+🐷	animal porco rosto de
+🐖	animal porco
+🐗	animal javali
+🐽	animal nariz de porco rosto
+🐏	animal áries carneiro chifre zodíaco
+🐑	animal fazenda lã ovelha
+🐐	animal bode cabra capricórnio zodíaco
+🐪	animal camelo de uma só corcova deserto dromedário
+🐫	animal camelo asiático com duas corcovas corcova deserto
+🦙	alpaca animal guanaco lã lhama vicunha
+🦒	animal girafa
+🐘	animal elefante
+🦣	animal extinto grande lanoso mamute pré-histórico presa
+🦏	animal rinoceronte
+🦛	animal hipopótamo
+🐭	animal camundongo ratinho rato rosto de
+🐁	animal camundongo ratinho
+🐀	animal ratazana rato
+🐹	animal hamster rosto de
+🐰	animal coelho rosto de
+🐇	animal coelhinho da páscoa coelho
+🐿	animal esquilo
+🦫	animal castor dentuço represa
+🦔	animal espinhoso ouriço porco-espinho
+🦇	animal morcego vampiro
+🐻	animal rosto de urso
+🐻‍❄	ártico branco urso polar
+🐨	animal coala
+🐼	animal panda rosto de
+🦥	bicho-preguiça devagar lenta lentidão preguiça preguiçosa preguiçoso
+🦦	brincalhona lontra pesca
+🦨	fedida fedido fedor gambá
+🦘	animal austrália canguru filhote joey marsupial pula pulo salto
+🦡	animal incomodar ratel texugo de mel
+🐾	animal pata patas patinhas de cachorro pegada
+🦃	animal ave peru de natal
+🐔	animal ave galinha
+🐓	animal ave galo
+🐣	animal ave bebê chocando filhote galinha pintinho pinto
+🐤	animal ave bebê filhote galinha pintinho de perfil pinto rosto
+🐥	animal ave bebê fihote galinha pintinho de frente olhando para pinto
+🐦	animal pássaro
+🐧	animal antartica frio pinguim
+🕊	animal ave branca pássaro paz pomba
+🦅	águia pássaro
+🦆	animal pássaro pato
+🦢	animal ave cisne pássaro patinho feio
+🦉	coruja pássaro sabedoria
+🦤	animal ave dodô extinto grande maurício pássaro
+🪶	leve pássaro pena plumagem voo
+🦩	ave extravagante flamingo tropical
+🦚	animal ave colorido orgulhoso pavão pavoa pomposo
+🦜	animal ave fala papagaio pássaro pirata repete
+🪽	angelical anjo asa ascender aviação celestial mitologia pássaro voando voar alto
+🐦‍⬛	animal ave bico corvo gralha passarinho pássaro preto
+🪿	animal ave bobo ganso gansos grasno marreco pássaro pato
+🐦‍🔥	fantasia fênix imortal pássaro de fogo reemergir reencarnação reencarnar reincarnação renascer renascimento reviver transformação
+🐸	animal rosto de sapo
+🐊	animal crocodilo jacaré
+🐢	animal tartaruga
+🦎	animal lagartixa lagarto réptil
+🐍	animal cobra réptil serpente
+🐲	animal dragão rosto de
+🐉	animal dragão game of thrones
+🦕	braquiosaurus braquiossauro brontossauro brontossuro dinossauro diplódoco diplodocus saurópode
+🦖	dinossauro t-rex tiranossauro rex
+🐳	animal baleia esguichando água esguicho
+🐋	animal baleia mar oceano
+🐬	animal golfinho oceano
+🫍	baleia marinho oceano orca
+🦭	animal marinho foca leão leão-marinho oceano
+🐟	animal peixe peixes pesca pescar signo de zodíaco
+🐠	animal peixe tropical
+🐡	animal baiacu peixe
+🦈	peixe tubarão
+🐙	animal oceano octopus polvo
+🐚	animal caramujo concha do mar em espiral
+🪸	coral mar mudança climática oceano recife
+🪼	água-viva ai animal aquário ferrão invertebrado mar marinha medusa oceano queimadura tentáculos
+🦀	animal marinho câncer caranguejo signo de zodíaco
+🦞	animal bisque caldo fruto do mar garras lagosta
+🦐	animal camarão comida crustáceo
+🦑	animal comida lula molusco
+🦪	frutos do mar mergulho ostra pérola
+🐌	animal caracol escargot
+🦋	beleza borboleta inseto
+🫌	esperança frágil inseto lagarta metamorfose migração mudança transformação borboleta-monarca
+🐛	animal centopeia inseto lagarta
+🐜	animal formiga inseto
+🐝	abelha animal inseto natureza
+🪲	animal besouro bicho inseto
+🐞	animal besouro inseto joaninha tipo de
+🦗	gafanhoto grilo inseto
+🪳	animal barata baratas inseto nojento nojo praga
+🕷	animal aranha dias das bruxas halloween inseto
+🕸	aranha halloween inseto teia de
+🦂	animal deserto escorpião inseto zodíaco
+🦟	aedes aegypti amarela animal chicungunha dengue doença febre inseto malária mosquito pernilongo vírus zica
+🪰	animal apodrecendo doença inseto larva mosca mosca-varejeira praga varejeira
+🪱	anelídeo animal minhoca parasita verme
+🦠	ameba bactéria ciência micróbio vírus
+💐	aniversário buquê flor planta romance
+🌸	cereja cerejeira flor de planta primavera
+💮	carimbo de flor parabéns branca
+🪷	beleza budismo calma flor de lótus hinduísmo índia paz pureza serenidade vietnã
+🏵	flor amarela planta primavera roseta
+🌹	flor rosa
+🥀	flor morrendo murcha murchando
+🌺	flor hibisco planta primavera
+🌻	flor girassol planta
+🌼	flor florescer planta
+🌷	flor tulipa
+🪻	arbusto bluebonnet flor flor-crânio-do-dragão jacinto lavanda lilás lupinus planta primavera roxo violeta
+🌱	brotar broto jovem muda de planta plantinha
+🪴	casa chato decoração nutrir planta plantar samambaia sem utilidade vaso com
+🌲	árvore de pinheiro conífera floresta natal pinheirinho
+🌳	árvore cheia caidiça desfolha natureza
+🌴	árvore de palmeira coqueiro
+🌵	cacto deserto natureza planta seca
+🌾	arroz comida espiga de fazenda grãos planta do
+🌿	erva folha planta
+☘	irlanda irlandês planta trevo de três folhas
+🍀	folhas irlandês planta quatro sorte sortudo trevo de
+🍁	folha caída de bordo vermelha maple outono
+🍂	caídas cair folha folhas outono
+🍃	folha ao vento soprando
+🪹	aninhando galhos lar ninho vazio passarinho pássaro
+🪺	aninhando galhos lar ninho com ovos ovo passarinho pássaro
+🍄	champignon cogumelo fungo mario planta
+🪾	árvore seca sem folhas inverno
+🍇	fruta uva uvas
+🍈	fruta melão
+🍉	fruta melancia
+🍊	cítrica fruta laranja tangerina
+🍋	azedo cítrico fruta lima limão siciliano
+🍋‍🟩	acidez caipirinha cítrica cítrico drink fruta lima limão limonada tequila tropical verde
+🍌	banana fruta
+🍍	abacaxi comida fome fruta
+🥭	comida fruta manga tropical
+🍎	fruta maçã vermelha
+🍏	comida fome fruta maçã verde
+🍐	comida fome fruta pera
+🍑	fruta pêssego
+🍒	cereja comida fome fruta frutas vermelhas
+🍓	comida fome fruta frutas vermelhas morango
+🫐	alimento azul baga blueberry comida fruta mirtilo mirtilos silvestre
+🥝	comida fruta kiwi
+🍅	fruta fruto legume tomate vegetal
+🫒	alimento azeitona comida oliveira
+🥥	coco fruta palmeira piña colada
+🥑	abacate comida fruta
+🍆	beringela berinjela comida legume vegetal
+🥔	batata comida fome legume vegetal
+🥕	cenoura comida fome legume salada vegetal
+🌽	comida espiga de milho fome
+🌶	apimentada apimentado pimenta tempero
+🫑	alimento capsicum comida pimenta pimentão verde vegetal
+🥒	comida fome legume pepino picles salada vegetal
+🫝	condimento conserva fermentar pepino picles problema salmoura
+🥬	alface bok choy comida couve hambúrguer repolho chinês salada verdura
+🥦	brócoli brócolis
+🧄	alho tempero
+🧅	cebola tempero
+🥜	amendoim comida
+🫘	alimento comida feijão feijões grão legume
+🌰	castanha planta
+🫚	cerveja comida erva especiaria gengibre natural raiz saúde tempero
+🫛	comida edamame ervilha feijão grão legume leguminosa pé de vagem vegetal
+🍄‍🟫	champignon cogumelo marrom comida fungo fungos natureza trufa vegetal vegetariano
+🫜	beterraba legume nabo raiz tubérculo vegetal
+🍞	pão de forma para fatiar restaurante torrada tostex
+🥐	café da manhã comida croissant fome pão
+🥖	baguete bisnaga comida pão francês
+🫓	alimento arepa comida lavash naan pão folha sírio pita
+🥨	pão torcido pretzel
+🥯	café da manhã chimia comida confeitaria pão rosca rosquinha bagel
+🥞	café da manhã comida crepes fome panquecas
+🧇	doce gofre wafel waffle wafle
+🧀	comida fome queijo suíço
+🍖	carne com osso no churras churrasco restaurante
+🍗	aves comida coxa de frango coxinha fome osso peru restaurante
+🥩	bife carne vermelha corte de costela cordeiro costeleta porco
+🥓	bacon comida fome toucinho
+🍔	búrguer cheese burguer hambúrguer restaurante
+🍟	batata frita comida fast food fome fritas lanchonete restaurante
+🍕	fatia pizza restaurante
+🌭	cachorro quente cachorro-quente hot dog pão com salsicha vina
+🥪	pão de forma sanduíche
+🌮	comida mexicana mexicano taco tacos
+🌯	burrito comida mexicana mexicano
+🫔	alimento comida enrolado mexicano milho pamonha tamale
+🥙	comida kebab pão recheado recheio wrap
+🧆	almôndega falafel grão de bico
+🥚	comida fome ovo
+🍳	comida culinária frigideira ovo estrelado frito restaurante
+🥘	caçarola com comida fome paella panela rasa
+🍲	ensopado panela restaurante tigela de comida
+🫕	alimento chocolate comida derretido fondue panela queijo suíço
+🥣	café da manhã cereal prato de sopa tigela com colher
+🥗	comida fome restaurante salada verde
+🍿	balde cinema pipoca
+🧈	laticínio manteiga margarina
+🧂	comida condimento sabor sal saleiro salgado
+🥫	comida enlatada lata
+🍱	almoço japonês bentô caixa de restaurante
+🍘	arroz biscoito de bolacha cracker
+🍙	arroz bolinho de comida fome japonês onigiri restaurante
+🍚	arroz cozido comida fome restaurante
+🍛	arroz com curry e restaurante
+🍜	comida fome lámen macarrão miojo quentinha ramen restaurante sopa tigela de
+🍝	comida espaguete fome italiano macarrão macarronada restaurante
+🍠	assada batata batata-doce doce restaurante
+🍢	espetinho frutos do mar no oden restaurante
+🍣	comida japonesa restaurante japonês sashimi sushi
+🍤	camarão empanado frito restaurante tempura
+🍥	bolinho de peixe croquete redemoinho restaurante
+🥮	bolo da lua lunar comida confeitaria festival chinês outono yuèbǐng
+🍡	bolinho de mochi no espetinho japonês comida dango doce fome mochiko sobremesa
+🥟	asiático bolinho chinês dumpling empanada gyōza jiaozi massa pierogi potsticker
+🥠	biscoito chinês da fortuna sorte profecia
+🥡	caixa para viagem caixinha levar delivery marmita
+🍦	doce fome sobremesa sorvete de casquinha massa italiano na
+🍧	gelo raspadinha de restaurante sobremesa
+🍨	creme gelo restaurante sobremesa sorvete
+🍩	comida donut fome restaurante rosquinha sonho doce
+🍪	biscoito bolacha comida cookie doce fome sobremesa
+🎂	aniversário bolo de comemoração doce feliz festa niver
+🍰	bolo recheado doce fatia de pão ló morango restaurante sobremesa
+🧁	açúcar bolinho bolo comida confeitaria confeito cupcake doce sobremesa torta
+🥧	abóbora carne doce fatia de torta fruta maçã padaria recheio salgado
+🍫	barra de chocolate doce fome
+🍬	bala balinha doce
+🍭	bala doce pirulito
+🍮	pudim de leite ovos restaurante
+🍯	mel pote de restaurante
+🍼	bebê leite leitinho mamadeira mamar neném
+🥛	copo de leite
+☕	café cafeína cafezinho chá inverno quente
+🫖	alimento bebida bule chá chaleira comida infusão
+🍵	bebida chá verde xícara de sem alça
+🍶	bar bebida copo garrafa e de saquê japonês restaurante
+🍾	aniversário bar champagne champanha champanhe cidra comemorar espumante estourar festa garrafa parabéns de
+🍷	bar bebida cálice de vinho restaurante taça
+🍸	bar beber bebida cachaça coquetel happy hour martini restaurante taça de
+🍹	bar bebida coquetel de frutas drink happy hour restaurante tropical
+🍺	bar bebida caneca de cerveja chopp gelada happy hour restaurante
+🍻	bar caneca cerveja chope chopp restaurante canecas de
+🥂	brinde champagne champanhe comemoração taça taças brindando tim-tim
+🥃	bar bebida copo drink whisky
+🫗	acabou acidente água bebida copo derramar derrubar fim líquido ops pingar vazio derramando
+🥤	água canudo copo com refrigerante suco
+🧋	bebida bolha bubble tea chá perolado comida leite pérola pobá
+🧃	caixa de suco caixinha suquinho
+🧉	bebida chimarrão cuia de mate tereré
+🧊	cubo de gelo gelado iceberg
+🥢	comida japonesa hashi pauzinhos
+🍽	almoço faca fome garfo jantar prato com talheres ao lado restaurante
+🍴	almoço comer comida faca fome garfo e jantar restaurante talher talheres
+🥄	colher talher
+🔪	chef cozinhar faca de cozinha
+🫙	armazenar condimento conserva jarra jarro molho nada pote recipiente vazio vidro
+🏺	ânfora ornamento chinês vaso
+🌍	áfrica europa globo mostrando e terra
+🌎	américa as américas globo mostrando terra
+🌏	ásia austrália globo mostrando e oceania planeta terra
+🌐	globo com meridianos
+🗺	geografia mapa mapa-múndi mundo
+🗾	japão mapa do
+🧭	bússola magnética direção ímã magnético navegação norte orientação pontos cardeais
+🏔	alpes frio montanha com neve
+⛰	montanha natureza
+🛘	avalanche desastre montanha perigo rochas terremoto deslizamento
+🌋	erupção vulcânica lava natureza vulcão
+🗻	montanha monte fuji
+🏕	acampamento barraca
+🏖	guarda-sol praia e
+🏜	clima seco deserto
+🏝	ilha deserta palmeira praia
+🏞	parque com rio nacional reserva florestal
+🏟	arena estádio
+🏛	arquitetura clássico grego prédio
+🏗	construção guindaste obra
+🧱	argamassa argila cimento muro parede terra tijolo
+🪨	pedra pedregulho pesado rocha seixo sólido
+🪵	lenha madeira serrada tora tronco
+🛖	abrigo cabana casa yurt
+🏘	casas
+🏚	casa abandonada
+🏠	casa construção domicílio lar residência
+🏡	casa com jardim construção lar
+🏢	edifício comercial escritório
+🏣	correio japonês oriental prédio
+🏤	correio europeu prédio
+🏥	doente hospital internado médico prédio
+🏦	banco prédio
+🏨	hotel prédio
+🏩	amor hotel motel prédio
+🏪	24 horas 24h conveniência loja de prédio
+🏫	colégio escola prédio da
+🏬	departamentos estabelecimento comercial loja de
+🏭	fábrica prédio
+🏯	castelo japonês pagoda pagode prédio
+🏰	castelo europeu medieval prédio
+💒	capela de casamento romance
+🗼	japão tóquio torre de
+🗽	estátua da liberdade
+⛪	capela cristã cristão igreja missa prédio religião
+🕌	islã mesquita muçulmano religião
+🛕	hindu templo
+🕍	judaísmo judeu judia religião sinagoga templo
+⛩	japonês oriental religião santuário xintoísmo
+🕋	caaba islã muçulmano religião
+⛲	água chafariz fonte praça
+⛺	acampamento acampar barraca
+🌁	bruma cerração enevoado neblina névoa nevoeiro
+🌃	cidade à noite estrelas estrelada prédios
+🏙	cidade prédios urbano
+🌄	aurora sobre montanhas montanha nascer do sol as da manhã
+🌅	amanhecer aurora sobre água natureza oceano rio sol da manhã nascendo
+🌆	anoitecer cidade ao noite paisagem pôr do sol prédio
+🌇	anoitecer calor cidade entardecer pôr do sol sobre prédios prédio
+🌉	noite ponte à pontilhão
+♨	calor chamas fogo fumaça quente
+🎠	carrossel cavalo de entretenimento parque diversão
+🛝	brincar brinquedo escorregador escorregar parque de diversões parquinho playground
+🎡	entretenimento gigante parque de diversões roda
+🎢	entretenimento montanha parque de diversões temático russa
+💈	barbearia barbeiro barber pole cortar cabelo poste de
+🎪	circo entretenimento lona de tenda
+🚂	locomotiva trem vapor veículo
+🚃	bonde elétrico ferroviário transporte trem trólebus vagão veículo de
+🚄	alta bala japonês trem trens veículo velocidade veloz de
+🚅	bala ferrovia japão trem velocidade veloz viagem de alta japonês
+🚆	ferrovia trem veículo
+🚇	metrô trem túnel subterrâneo veículo
+🚈	chegada cheguei leve trem urbano veículo
+🚉	estação de trem metrô
+🚊	bonde elétrico trólebus veículo
+🚝	monotrilho trem veículo
+🚞	carro estrada de ferro na montanha teleférico veículo
+🚋	bonde elétrico carro trólebus veículo
+🚌	ônibus transporte público veículo
+🚍	ônibus se aproximando veículo
+🚎	bonde elétrico ônibus movido a eletricidade trólebus veículo
+🚐	mini ônibus van veículo veraneio
+🚑	ambulância veículo
+🚒	bombeiro caminhão do corpo de bombeiros carro fogo incêndio veículo
+🚓	carro patrulha polícia veículo viatura policial
+🚔	polícia veículo viatura policial se aproximando
+🚕	táxi veículo
+🚖	chegada táxi transporte veículo se aproximando
+🚗	automóvel carro veículo
+🚘	automóvel carona carro se aproximando chegada veículo
+🚙	carro suv trailer veículo recreacional
+🛻	automóvel caçamba caminhão caminhonete carro picape pick-up pickup transporte veículo
+🚚	caminhão de entrega veículo
+🚛	caminhão articulado semi trailer veículo
+🚜	obra trator veículo
+🏎	automobilismo carro de corrida
+🏍	corrida moto motocicleta veículo
+🛵	monareta motinho moto motoca scooter
+🦽	acessibilidade cadeira de rodas manual
+🦼	acessibilidade cadeira de rodas motorizada
+🛺	automóvel riquixá autorriquixá tuk
+🚲	bicicleta bike veículo
+🛴	brinquedo patinete
+🛹	rodinhas skate skatista
+🛼	esporte patinação patins de rodas roller
+🚏	bus busão ônibus ponto de transporte público
+🛣	caminho estrada viagem viajar
+🛤	trem trilhos
+🛢	barril lata latão óleo de
+⛽	abastecer álcool bomba combustível gasolina posto de
+🛞	carro círculo direção girar pneu roda veículo volante
+🚨	carro da polícia farol policial luz de viatura giratória sirene
+🚥	cruzamento horizontal luz semáforo sinal sinaleira trânsito
+🚦	cruzamento luz semáforo sinal sinaleira trânsito vertical
+🛑	pare sinal de
+🚧	construção em símbolo para
+🛙	esperança iluminação luz mar marítimo navegação orientação sinal farol
+⚓	âncora marinha navegar sinal
+🛟	boia colete flutuar guarda-vidas guardar nadar resgate salva salva-vidas segurança vidas
+⛵	barco iate navegar oceano praia resort vela a
+🛶	barco canoa
+🚤	barco férias lancha praia veículo verão
+🛳	barco cruzeiro embarcação navio passageiros veículo
+⛴	balsa barco ferry boat ferry-boat navegar
+🛥	barco lancha motor navio veículo
+🚢	aquático barco cruzeiro férias navio veículo viagem
+✈	aéreo avião veículo viajar voar voo
+🛩	aéreo avião jatinho jato pequeno veículo
+🛫	avião decolar férias fui partindo partiu viagem viajando decolando
+🛬	aterrissagem aterrissando avião chegando pousando veículo voltando
+🪂	asa-delta paraquedas paraquedista parasail saltar de
+💺	assento cadeira poltrona
+🚁	helicóptero veículo viagem viajar voo
+🚟	estrada de ferro suspensa suspensão trem veículo
+🚠	bonde cabo suspenso usado em teleféricos nas montanhas montanha teleférico na veículo de
+🚡	aérea bonde gôndola linha teleférico veículo
+🛰	antena espaço satélite
+🚀	espaço foguete veículo
+🛸	alienígena disco et extra óvni terrestre voador
+🛎	hotel portaria sineta sino
+🧳	bagagem mala rodinhas viagem
+⌛	ampulheta areia tempo
+⏳	ampulheta areia cheia contando em cima hora relógio tempo o
+⌚	hora relógio de pulso tempo
+⏰	alarme atrasada atrasado despertador hora horário relógio
+⏱	cronômetro relógio tempo
+⏲	cronômetro relógio temporizador timer
+🕰	relógio antigo de mesa
+🕛	12 horas 12h00 doze meia-noite meio-dia relógio
+🕧	12h30 doze e meia relógio
+🕐	1 hora 13h 1h 1h00 relógio uma
+🕜	1 30 13 13h30 1h30 relógio uma e meia
+🕑	14h 2 horas 2h 2h00 duas relógio
+🕝	2 30 2h30 duas e meia relógio
+🕒	15h 3 horas 00 3h00 hora horário relógio três
+🕞	3 30 3h30 relógio três e meia
+🕓	4 horas 00 4h00 horário quatro relógio
+🕟	4h30 quatro e meia relógio
+🕔	5 horas 5h00 cinco relógio
+🕠	17h30 5h30 cinco e meia relógio
+🕕	18h 6 horas 6h00 relógio seis
+🕡	18h30 6h30 relógio seis e meia
+🕖	19h 7 horas 7h00 relógio sete
+🕢	7 30 7h30 relógio sete e meia
+🕗	8 horas 00 8h00 hora oito relógio
+🕣	8 30 8h30 oito e meia relógio
+🕘	21h 9 horas 9h00 nove relógio
+🕤	9 30 9h30 hora nove e meia relógio
+🕙	10 horas 10h00 22h dez relógio
+🕥	10h30 22h30 dez e meia relógio
+🕚	11 horas 00 11h00 onze relógio
+🕦	11h30 23h30 onze e meia relógio
+🌑	escuro lua negra noite nova
+🌒	côncava crescente lua noite
+🌓	lua de quarto crescente
+🌔	convexa crescente lua
+🌕	cheia lua luar
+🌖	convexa lua minguante
+🌗	lua de quarto minguante
+🌘	côncava lua minguante
+🌙	crescente lua
+🌚	lua nova com rosto da
+🌛	crescente lua noite quarto rosto da de
+🌜	lua com rosto de quarto minguante da
+🌡	clima temperatura tempo termômetro
+☀	clima dia claro raios sol solar tempo
+🌝	cheia lua com rosto da
+🌞	praia rosto sol do
+🪐	anéis planeta saturnino saturno com
+⭐	amarela astronomia estrela branca média
+🌟	brilhante brilho cintilante estrela luminosa reluzente
+🌠	cadente cai estrela
+🌌	céu espaço estrelado via láctea
+☁	clima nuvem
+⛅	clima nublado nuvem sol por trás das nuvens
+⛈	chuva clima nuvem relâmpago temporal trovão com
+🌤	clima ensolarado nublado nuvem sol com nuvens
+🌥	clima nublado nuvem sol
+🌦	chuva clima nuvem sol com
+🌧	chovendo chuva clima nuvem com
+🌨	clima frio neve nuvem com
+🌩	clima nuvem com trovão relâmpago
+🌪	clima furacão nuvem tornado
+🌫	clima furacão neblina nevoeiro nuvem
+🌬	clima nuvem rosto soprar sopro vento de
+🌀	ciclone clima espiral furacão tonto twister zonzo
+🌈	arco-íris chuva clima gay lésbica lgbt lgbtqia+ natureza orgulho queer transgênero
+🌂	chuva chuvoso guarda-chuva fechado
+☂	acessório chuva clima guarda-chuva sombrinha aberta
+☔	acessório chuva clima gotas guarda-chuva sombrinha na
+⛱	chuva clima guarda-sol praia sol sombra sombrinha
+⚡	alta eletricidade natureza perigo relâmpago sinal tensão
+❄	clima floco de neve frio
+☃	boneco clima frio inverno neve de
+⛄	boneco frio inverno neve de sem
+☄	cometa espaço estrela cadente meteoro satélite
+🪋	apocalipse bola de fogo espaço estrela gravidade queda rocha meteoro
+🔥	chama fogo
+💧	com suor engraçado gota de
+🌊	água mar oceano onda praia surfe tsunami
+🎃	abóbora comemoração dia das bruxas halloween jack lanterna de
+🎄	árvore comemoração natal pinheirinho de
+🎆	ano novo comemoração fogos de artifício
+🎇	comemoração fogo de artifício vela estrela
+🧨	artifício bomba bombinha chiando dinamite estourar explosivo faísca fogo luz pirotecnia roubada
+✨	* brilhantes brilhos estrelas faíscas mágica
+🎈	aniversário balão celebração comemoração festa parabéns
+🎉	alegria aniversário celebrar comemoração cone eba festa oba parabéns de
+🎊	bola celebração comemoração confete eba oba parabéns
+🎋	árvore comemoração estrelas festival japonesa papel tanabata tiras de
+🎍	bambu comemoração decoração de pinhas pinhos japonês pinha
+🎎	bonecas comemoração festival japanesas japonês japonesas
+🎏	bandeira carpas comemoração koinobori de
+🎐	carrilhão de vento sino som
+🎑	cerimônia de contemplação da lua comemoração
+🧧	boa sorte dinheiro envelope vermelho hóngbāo lai see presente
+🎀	comemoração fita laço presente de
+🎁	comemoração embrulhado mimo presente
+🎗	celebração comemoração fita de lembrete laço
+🎟	cinema entrada ingresso ticket de
+🎫	entretenimento ingresso
+🎖	condecoração medalha militar prêmio
+🏆	campeã campeão prêmio troféu
+🏅	medalha esportiva vitória
+🥇	1o. lugar 1º. medalha ouro vitória de
+🥈	2o. lugar 2º. medalha prata segundo de
+🥉	3o. lugar 3º. bronze medalha terceiro de
+⚽	bola futebol jogar de
+⚾	beisebol bola esportes de
+🥎	bola esporte luva softball softbol
+🏀	basquete bola cesta esporte jogo de
+🏐	bola jogar jogo vôlei de
+🏈	americano bola esporte futebol super bowl de
+🏉	americano bola esporte futebol rugby de
+🎾	bola esporte raquete tênis
+🥏	disco esporte frisbee ultimate voador
+🎳	bola boliche jogo strike
+🏏	betes bola críquete jogo taco
+🏑	bola campo hóquei de jogo taco
+🏒	disco gelo hóquei no jogo taco
+🥍	bastão bola esporte gol lacrosse raquete taco
+🏓	mesa pingpong pingue-pongue raquete tênis
+🏸	badminton jogo peteca raquete
+🥊	boxe esporte luta luva de
+🥋	artes esporte faixa judô karatê marciais preta quimono taekwondo uniforme de
+🥅	esporte futebol gol goleira goleiro rede
+⛳	bandeira buraco esporte golfe no
+⛸	gelo patinação patins de
+🎣	entretenimento peixe pesca pescador pescaria recreação vara
+🤿	esnórquel máscara mergulhador mergulho scuba snorkel snorkeling de
+🎽	camiseta corrida esporte faixa de
+🎿	bota esporte esqui esquiar neve
+🛷	neve tobogã trenó
+🥌	curling jogo pedra de
+🎯	alvo certeiro dardos jogo mira mosca tiro no
+🪀	brinquedo flutua ioiô
+🪁	papagaio pipa planar voar
+🔫	água arma ferramenta pistola d’água revólver
+🎱	bilhar bola oito jogo
+🔮	adivinhação bola cristal destino futuro prever de
+🪄	bruxa condão magia mágica mago varinha
+🎮	controle game jogo jogos playstation video videogame xbox
+🕹	atari controle game jogo joystick video videogame
+🎰	aposta azar caça-níquel cassino jogo máquina
+🎲	dado dados jogo sorte de
+🧩	dica encaixe peça quebra-cabeça
+🧸	bichinho brinquedo enchimento pelúcia ursinho urso de
+🪅	cinco de maio comemoração doce festa festival pinhata
+🪩	balada boate bola brilho dança dançar discoteca espelhado espelho festa globo night de espelhos
+🪆	boneca matriosca matrioska russa
+♠	baralho carta espadas jogo naipe de
+♥	baralho carta copas jogo naipe s2 de
+♦	baralho carta jogo naipe de ouros ouro
+♣	baralho carta jogo naipe de paus
+♟	peão de xadrez truque
+🃏	baralho carta coringa curinga jogo joker
+🀄	dragão jogo mahjong peça vermelho de
+🎴	baralho carta de flores hanafuda jogo
+🎭	arte ator atriz drama dramática entretenimento espetáculo máscara peça performance teatro
+🖼	arte emoldurado moldura museu pintura quadro
+🎨	arte artista artística museu paleta pintor pintura tinta de tintas
+🧵	agulha barbante carretel costura linha
+🪡	agulha alfaiataria bordados costura linha pontos suturas vagonite de
+🧶	bola crochê lã novelo tricô tricotar
+🪢	amarrar corda cordel emaranhado fio laço marinheiro nó
+👓	acessório óculos
+🕶	óculos de sol escuros
+🥽	mergulho natação óculos olhos proteção ski solda soldagem de
+🥼	cientista dr. experiência experimento jaleco médico roupa
+🦺	colete emergência refletivo salva-vidas segurança
+👔	acessório gravata roupa
+👕	camisa camiseta roupa
+👖	calça jeans roupa
+🧣	cachecol frio inverno pescoço
+🧤	inverno luva mão luvas
+🧥	agasalho blusa casaco frio jaqueta
+🧦	meia meião meias
+👗	peça única roupa vestido
+👘	quimono roupa vestir
+🥻	índia indiana roupa sari vestido
+🩱	banho maiô nadar praia roupa
+🩲	banho cueca íntima nadar praia roupa sunga
+🩳	banho bermuda nadar praia roupa shorts
+👙	banho biquíni piscina praia roupa
+👚	azul blusa camiseta feminina roupa roupas femininas
+🪭	abanar arejar balançar calor dança flertar leque quente refrescar timidez dobrável
+👛	acessório bolsa bolsinha moeda niqueleira porta rosa
+👜	acessório bolsa fashion mala mão de
+👝	acessório bolsa carteira fashion pequena
+🛍	compras presente sacolas shopping de
+🎒	bolsa escola mochila viagem viajar
+🩴	alpargatas chinelo piscina praia rasteirinha sandália
+👞	acessório sapato masculino sapatos
+👟	acessório correr corrida esportivo sapato tênis de
+🥾	acampamento acampar bota de trekking caminhada marrom mochilão natureza sapato trilha
+🥿	confortável sapatilha de balé sapato sem fivela
+👠	acessório alto chique fashion moda mulher salto sapato scarpin de
+👡	acessório feminino médio salto sandália feminina
+🩰	bailarina balé dança sapatilha de
+👢	acessório bota calçado feminina médio salto
+🪮	afro cabelo crespo pente garfo pentear retrô de
+👑	acessório coroa família real game of thrones medieval rainha realeza rei reinado
+👒	acessório chapéu fashion feminino
+🎩	cartola chapéu chique entretenimento roupa
+🎓	capelo chapéu comemoração formatura de
+🧢	boné de beisebol chapéu
+🪖	capacete exército guerra guerreiro militar soldado
+⛑	ajuda branca capacete cruz primeiros resgate rosto salvamento socorrista socorros vermelho capacacete de
+📿	acessório oração religião reza rosário de terço
+💄	batom cosméticos makeup maquiagem vermelho
+💍	anel diamante romance
+💎	diamante joia pedra preciosa
+🔇	alto-falante calar mudo mute quieto silenciar silêncio som silenciado
+🔈	alto-falante baixo mudo música silêncio som volume com
+🔉	alto-falante baixo diminuir médio som volume com
+🔊	alto alto-falante gritar música som volume com
+📢	alto alto-falante aviso buzina comunicado discurso gritar megafone
+📣	aplausos comunicação megafone
+📯	corneta correios postal
+🔔	capela sino
+🔕	mudo notificação proibido quieto sem som silêncio silencioso sino silenciado
+🎼	música partitura musical
+🎵	música nota musical
+🎶	música nota notas musicais
+🎙	estúdio microfone de música
+🎚	controle de volume música
+🎛	botões giratórios controle música
+🎤	cantar entretenimento karaokê mic microfone música
+🎧	entretenimento fone música ouvido som fones de
+📻	rádio radiola som vídeo
+🎷	instrumento musical música sax saxofone
+🎺	instrumento musical música trompete
+🪊	instrumento jazz música sopro triste trombone
+🪗	acordeão concertina instrumento música sanfona
+🎸	guitarra instrumento musical música
+🎹	instrumento musical música piano teclado
+🎻	instrumento musical música violino
+🪕	banjo cordas instrumento música
+🥁	baquetas música percussão tambor
+🪘	atabaque batida comprido conga instrumento percussão ritmo tambor
+🪇	chacoalhar chocalho dança festa instrumento maraca maracas maracás mexer música percussão
+🪈	banda flauta flautim instrumento marcial música orquestra pífano pife sopro tubo
+🪉	amor cupido harpa instrumento música orquestra
+📱	celular telefone móvel
+📲	celular chamada fazer ligar receber seta smartphone telefone com
+☎	gancho telefone no
+📞	aparelho de telefone comunicação
+📟	comunicação pager
+📠	comunicação fax máquina de
+🔋	bateria pilha
+🪫	acabando bateria cansado descarregada eletrônico energia fim fraca pilha pouca sem
+🔌	cabo elétrica eletricidade energia plugue tomada
+💻	computador laptop notebook pc pessoal trabalho
+🖥	computador de mesa desktop monitor
+🖨	acessório computador documento impressão impressora imprimir
+⌨	acessório computador digitação teclado
+🖱	acessório computador mouse
+🖲	acessório bolinha computador mouse trackball
+💽	computação disc disco hd md mini minidisc rígido
+💾	computador disco flexível disquete
+💿	blu-ray cd computador disco dvd óptico
+📀	blu-ray cd computador disco dvd óptico
+🧮	ábaco calculadora cálculo matemática número
+🎥	câmera cinema entretenimento filmar filme hollywood de
+🎞	cinema filme rolo de filmes
+📽	cinema filme projetor de filmes vídeo
+🎬	cena claquete entretenimento filme tomada
+📺	canal televisão tv vídeo
+📷	câmera foto selfie vídeo
+📸	câmera flash foto fotografia vídeo com
+📹	câmera filmadora vídeo de
+📼	cassete fita vhs vídeo videocassete
+🔍	aumento busca esquerda ferramenta lente lupa pesquisa procura para a
+🔎	aumento busca direita ferramenta lente lupa pesquisa procura para a
+🕯	acesa luz vela
+💡	elétrica ideia lâmpada luz quadrinhos tenho uma
+🔦	elétrica ferramenta lanterna luz
+🏮	bar izakaya lanterna papel restaurante vermelha de
+🪔	diya lâmpada de óleo
+📔	agenda caderno capa decoração escola livro decorado
+📕	apostila fechado livro
+📖	aberto biblioteca leitura lendo ler livraria livro
+📗	biblioteca caderno colégio escola estudar lendo ler livraria livro verde
+📘	apostila azul escola estudo leitura livro
+📙	apostila cartilha laranja livro
+📚	biblioteca estudando estudar leitura lendo ler livraria livro livros
+📓	caderno folhas
+📒	caderno livro contábil
+📃	dobrado documento página papel dobrada
+📜	pergaminho rolo de papel
+📄	documento oficial página papel voltada para cima
+📰	jornal notícias
+🗞	enrolado jornal notícias
+📑	marcador marcar página marcadores de
+🔖	livro marcador página de
+🏷	etiqueta identificar rótulo
+🪙	dinheiro dólar euro metal moeda ouro prata real rica rico tesouro
+💰	dinheiro dólares saco de
+🪎	dinheiro joia joias ouro prata prêmio riqueza tesouro baú de
+💴	cédula dinheiro grana iene moeda nota de
+💵	dinheiro dólar moeda nota bancária de
+💶	cédula dinheiro euro grana moeda nota de
+💷	cédula dinheiro grana libra moeda nota de
+💸	asas banco cédula dinheiro indo embora nota voando
+💳	banco cartão crédito débito dinheiro de
+🧾	contabilidade escrituração evidência fatura prova recibo
+💹	ascendente ascensão crescimento dinheiro gráfico subindo com iene em alta mercado
+✉	carta correspondência e-mail email envelope
+📧	carta comunicação correspondência e-mail
+📨	carta chegando comunicação correspondência e-mail envelope nova recebida
+📩	carta comunicação correspondência e-mail email envelope seta com
+📤	bandeja caixa comunicação correspondência enviada saída de
+📥	bandeja caixa comunicação correspondência e-mail email entrada recebida recebido de
+📦	caixa embrulho pacote
+📫	bandeira caixa correio correspondência fechada levantada de com
+📪	abaixada bandeira caixa correio correspondência fechada vazia de com
+📬	aberta bandeira caixa de correio com levantada correspondência
+📭	aberta bandeira caixa de correio com abaixada correspondência e vazia
+📮	caixa carta correio correspondência enviar de
+🗳	cédula eleição eleitoral urna votar voto com
+✏	lápis
+✒	caneta ponta preto tinta tinteiro de
+🖋	caneta destro tinteiro
+🖊	caneta esferográfica tinteiro
+🖌	pincel pintando pintar
+🖍	cera desenho giz vermelho de
+📝	anotações caderno comunicação lápis memorando notas
+🪌	apagar correção desenho desfazer equívoco erro escrita excluir passar remover borracha
+💼	mala maleta pasta
+📁	arquivo pasta de arquivos
+📂	aberta abrir arquivo pasta de arquivos
+🗂	arquivo divisor índice organizador pasta divisores de pastas
+📅	calendário data datas
+📆	calendário data destacáveis destacável dia folha páginas várias com folhas
+🗒	bloco caderno espiral
+🗓	bloco calendário data espiral
+📇	índice de cartões
+📈	crescimento diagrama gráfico de tendência subindo
+📉	diagrama gráfico caindo de tendência negativa
+📊	barra diagrama gráfico de barras
+📋	anotações prancheta
+📌	alfinete tacha
+📍	alfinete localização mapa redonda tacha
+📎	clipe de papel
+🖇	clipe clipes de papel conectados
+📏	régua reta
+📐	ângulo geometria matemática régua triangular triângulo
+✂	aberta cortar ferramenta tesoura
+🗃	arquivo caixa cartão documentos ficheiro de arquivos
+🗄	arquivo escritório gabinete gavetas de
+🗑	cesto lixeira lixo
+🔒	cadeado fechado trancado
+🔓	aberto cadeado destrancado
+🔏	cadeado caneta privacidade privado tinteiro com
+🔐	cadeado chave fechado seguro trancado com
+🔑	chave senha trancado trancar
+🗝	antiga chave fechadura
+🪍	armadilha capturar coletar malha rede com cabo
+🔨	construção ferramenta martelada martelo reparo
+🪓	cortar machado madeira partir
+⛏	ferramenta mineração picareta
+⚒	ferramenta geologia martelo picareta e
+🛠	chave chave-inglesa ferramenta inglesa martelo e
+🗡	adaga arma faca
+⚔	arma batalha cruzadas espadas guerra
+💣	bomba emoção engraçado explosão explosivo perigo
+🪃	aborígene arma austrália bumerangue rebote repercussão
+🏹	arco e flecha arma sagitário zodíaco
+🛡	arma escudo
+🪚	carpinteiro cortar ferramenta madeira serra serrar serrote
+🔧	chave ferramenta inglesa obra reforma
+🪛	chave de fenda ferramenta
+🔩	construção ferramenta parafuso porca e
+⚙	engrenagem ferramenta
+🗜	braçadeira compressão ferramenta morsa torno
+⚖	balança ferramenta justiça libra peso zodíaco
+🦯	acessibilidade bengala cega cego cegueira deficiente visual para cegos
+🔗	anéis corrente dois link símbolo vínculo
+⛓‍💥	algema corrente liberdade quebrada quebrando quebrar
+⛓	corrente metal correntes
+🪝	atração para venda bandido curva gancho pegar prender
+🧰	caixa ferramenta mecânico vermelha de ferramentas
+🧲	atração ferradura ímã magnético positivo-negativo
+🪜	degrau escada mão subir
+🪏	buraco cavar pá pazinha
+⚗	alambique ferramenta química
+🧪	ciência ensaio experiência experimento laboratório química químico tubo de
+🧫	bactéria biologia biologista biólogo ciência cultura laboratório petri placa de
+🧬	biologista biólogo código dna evolução gene genética genético vida
+🔬	ciência ferramenta microscópico microscópio
+🔭	ciência ferramenta telescópio
+📡	antena comunicação parabólica satélite
+💉	agulha injeção médico remédio seringa vacina vacinação
+🩸	doação gota medicina menstruação sangrar sangue de
+💊	cápsula comprimido medicina médico pílula remédio
+🩹	adesiva atadura bandaid bandeide curativo
+🩼	ajuda bastão bengala deficiência desculpa lesão machucar mobilidade muleta
+🩺	coração estetoscópio médica medicina médico tum
+🩻	doutor esqueleto médico ossos radiografia raio x
+🚪	fechada porta
+🛗	acessibilidade descer elevador elevar subir
+🪞	espéculo espelho maquiagem refletor reflexão reflexo
+🪟	abertura ar fresco janela quadro transparente vidro vista
+🛏	cama dormir hotel sono
+🛋	hotel lâmpada sofá e luminária
+🪑	assento cadeira sentar
+🚽	banheiro patente privada sanitário toalete vaso
+🪠	banheiro cocô desentupidor encanador fezes sanitário sucção vaso
+🚿	água banho chuveiro ducha
+🛁	banheira banho
+🪤	armadilha atrair isca prender queijo ratoeira
+🪒	afiada afiado barbeador barbear depilar gilete lâmina raspar
+🧴	condicionador creme frasco hidratante loção protetor shampoo solar xampu de
+🧷	alfinete de segurança fralda punk rock
+🧹	bruxa limpar limpeza varrer vassoura
+🧺	agrícola agricultura cesta lavanderia lavoura piquenique roupa suja
+🧻	higiênico papel rolo toalha de
+🪣	balde baldinho barril
+🧼	banho barra espuma limpar limpeza sabonete saboneteira
+🫧	água aquática aquático arroto bolha bolhas embaixo d’água flutuar limpo pérolas sabão
+🪥	banheiro dental dentes escova de higiene limpeza
+🧽	absorção absorvente encharcar esponja limpeza porosa poroso
+🧯	apagar extinguir extintor fogo incêndio de
+🛒	carrinho compras mercado supermercado de
+🚬	cigarro é permitido fumar fumante fumo símbolo para
+⚰	caixão funerário funeral morte velório
+🪦	cemitério descanse em paz lápide morto rip sepultura tumba túmulo
+⚱	cinzas funeral morte urna funerária
+🧿	amuleto conta grego mau-olhado miçanga nazar olho talismã
+🪬	amuleto fátima guia hamsa hamsá mão maria miriam palma proteção sorte
+🗿	estátua moai moyai rosto
+🪧	aviso cartaz demonstração letreiro piquete placa protesto sinal
+🪪	carta cartão carteira crachá credenciais documento habilitação identidade licença motorista rg segurança de identificação
+🏧	atm automático banco caixa dinheiro eletrônico grana saque símbolo de
+🚮	coloque o lixo no lata lixeira símbolo de
+🚰	água beber potável símbolo torneira
+♿	acesso cadeira rodas símbolo sinal de
+🚹	banheiro homem lavatório masculino símbolo toalete wc
+🚺	banheiro feminino lavabo lavatório mulher símbolo toalete wc
+🚻	banheiro lavabo sanitário símbolo toalete
+🚼	bebê fralda fraldário símbolo trocar de
+🚾	latrina lavabo privada toalete vaso sanitário wc
+🛂	controle passaporte de passaportes
+🛃	aduana aduaneira alfândega bens federal impostos receita
+🛄	aeroporto área bagagem bagagens esteira férias mala recolhimento restituição viagem de
+🛅	bagagem depósito esquecida malas serviço de
+⚠	atenção aviso cuidado sinal
+🚸	atravessando criança crianças pedestre símbolo tráfego
+⛔	entrada entre não placa proibida proibido sinal trânsito
+🚫	entrada não proibida proibido símbolo sinal
+🚳	bicicleta não permitidas proibido sem andar de
+🚭	cigarro fumar não é permitido proibido símbolo
+🚯	jogar lixo não jogue no chão proibido símbolo
+🚱	água consumo imprópria não potável proibido seco sem
+🚷	não passagem pedestre permitidos proibida proibido a de pedestres
+📵	cel celular não permitidos proibido sem smartphone telefone o uso de
+🔞	18 anos dezoito idade menor menores proibido restrição para de
+☢	perigo radiação radiativo radioativo símbolo sinal
+☣	biológico ciência perigo resíduos biológicos risco
+⬆	cardinal direção norte seta para cima
+↗	diagonal direção direita flecha intercardinal nordeste seta superior para cima e a
+➡	direção direita flecha leste seta para a
+↘	diagonal direção direita flecha inferior intercardinal seta sudeste para baixo e a
+⬇	abaixo baixo cardinal direção embaixo flecha seta sul para
+↙	diagonal direção esquerda flecha inferior intercardinal seta sudoeste para baixo e a
+⬅	atrás direção esquerda flecha oeste seta voltar para a
+↖	diagonal superior esquerda direção flecha intercardinal noroeste seta para cima e a
+↕	flecha para baixo cima seta e vertical
+↔	flecha horizontal lados seta para esquerda e direita
+↮	direita esquerda seta traçado de para e
+↩	curva flecha retorno seta da direita para a esquerda voltar à
+↪	curva flecha retorno seta da esquerda para a direita voltar à
+⤴	curva flecha seta de baixo para cima a direita curvada
+⤵	curva embaixo flecha seta de cima para baixo a direita curvada
+🔃	flechas recarregar sentido horário seta setas em na vertical verticais no símbolo de
+🔄	anti-horário atualizar botão de setas em sentido no seta
+🔙	flecha seta back para a esquerda voltar com
+🔚	fim com seta para a esquerda final end ir o
+🔛	flecha marca on on! seta
+🔜	soon com seta para a direita em breve flecha símbolo
+🔝	cima para seta top símbolo com
+🛐	culto local de sagrado oração religião reza
+⚛	ateísmo ateu átomo símbolo de do
+🕉	hindu om religião
+✡	davi estrela de judaico judeu religião
+☸	budista dharma religião roda do
+☯	religião tao taoista taoistas yang yin yin-yang
+✝	cristão cruz latina religião
+☦	cristão cruz ortodoxa religião
+☪	estrela e lua crescente islã muçulmano religião símbolo
+☮	paz símbolo da
+🕎	candelabro judeu castiçal judaísmo memorah menorá religião
+🔯	adivinhação destino estrela de seis pontas
+🪯	deg tegh fateh fé khalsa khanda religião sikh sikhismo siquismo
+♈	áries carneiro signo de zodíaco
+♉	boi signo de touro zodíaco
+♊	gêmeos signo de zodíaco
+♋	câncer caranguejo signo de zodíaco
+♌	leão signo de zodíaco
+♍	signo de virgem zodíaco
+♎	balança justiça libra signo de virgem zodíaco
+♏	escorpião signo de zodíaco
+♐	arqueiro sagitário signo de zodíaco
+♑	cabra capricórnio signo de zodíaco
+♒	água aquário signo de zodíaco
+♓	peixes signo de zodíaco
+⛎	cobra ofiúco ophiuchus serpente signo de zodíaco
+🔀	botão de músicas aleatórias cruzadas flechas seta setas em direção à direita
+🔁	botão de repetir flechas horário sentido seta setas em
+🔂	botão de repetir uma única faixa horário número 1 vez sentido seta setas em com
+▶	botão reproduzir direita play seta para a triângulo
+⏩	avançar botão direita dupla flechas passar para a frente rápido seta
+⏭	avançar botão de próxima faixa flechas duplas passar para frente cena seta dupla a direita
+⏯	botão de reproduzir ou pausar direita pause play seta para a triângulo
+◀	botão de voltar esquerda seta para a triângulo
+⏪	botão de retroceder dupla esquerda seta para a trás voltar
+⏮	anterior botão de faixa cena flechas para esquerda seta dupla a setas triângulo última voltar
+🔼	acima botão apontando para cima de triângulo seta vermelho
+⏫	botão de avanço para cima dupla flechas seta
+🔽	botão apontando para baixo de triângulo seta vermelho
+⏬	botão de avanço para baixo flechas retroceder rápido seta dupla
+⏸	barra botão pausar dupla pausado pause vertical
+⏹	botão parar quadrado stop
+⏺	botão círculo gravar
+⏏	botão ejetar
+🎦	cinema entretenimento filme símbolo do
+🔅	botão de diminuir brilho escurecer símbolo para reduzir
+🔆	aumentar brilho botão de símbolo para
+📶	antena com barras de sinal celular conexão força do internet sinais telefonia móvel telefone
+🛜	banda larga computador conectividade internet ponto de acesso rede roteador sem fio smartphone wi-fi wifi wireless
+📳	cel celular modo vibratório smartphone telefone vibração
+📴	celular desligado desligue o smartphone telefone
+♀	feminino mulher símbolo de
+♂	homem masculino símbolo de
+⚧	símbolo transgênero
+✖	× cancelar multiplicação multiplicar sinal de x preto
+➕	+ cruz mais matemática símbolo de adição sinal maior somar
+➖	- − diminuir matemática menos símbolo de subtração sinal travessão
+➗	÷ dividir divisão matemática símbolo de sinal grande
+🟰	conta iguais igual igualdade matemática resposta resultado sinal de
+♾	eternidade ilimitado infinito universal
+‼	! !! dupla exclamação explosão ponto de duplo pontuação
+⁉	! !? ? exclamação com interrogação pergunta pontuação sinal
+❓	? interrogação pergunta ponto de vermelho pontuação sinal
+❔	? delineado interrogação pergunta ponto de branco pontuação sinal
+❕	! delineado exclamação mark ponto de branco pontuação sinal
+❗	! exclamação ponto de vermelho pontuação
+〰	onda ondulado pontuação travessão
+💱	banco câmbio de moeda dinheiro
+💲	cifrão dinheiro dólar grana moeda símbolo do em negrito
+⚕	bastão de asclépio esculápio medicina símbolo da
+♻	reciclagem reclicar símbolo de sólido universal sinal
+⚜	cavaleiros flor-de-lis símbolo
+🔱	âncora emblema de tridente ferramenta navio símbolo
+📛	crachá identificação nome
+🔰	folha verde e amarela iniciante japonês símbolo de principiante para amarelo
+⭕	aro círculo grande oco vermelho vazio o
+✅	✓ botão check completo feito marca de seleção branca verificação grande verificado
+☑	✓ caixa de seleção marcada com tique check feito marca verificação cinza
+✔	✓ check feito marca de seleção verificação simples marcar selecionar
+❌	× cancelar multiplicação multiplicar vermelho x xis
+❎	× botão com x de caixa xis marcado multiplicar quadrado em um verde
+➰	laço encaracolado loop onda ondulado volta
+➿	duas vezes duplo encaradolado loop encaracolado onda ondulado
+〽	canto japonês símbolo de sinal indicando início música
+✳	* asterisco de oito pontas estrela
+✴	* estrela de oito pontas
+❇	* cruz faísca
+©	copyright direitos autorais símbolo de
+®	marca registrada r símbolo de registrado
+™	marca registrada tm símbolo de
+🫟	mancha pingo respingo tinta
+🔠	abcd caracteres latinos maiúsculos digitação inserir latinas letras maiúsculas
+🔡	abcd caracteres latinos minúsculos digitação latinas latino letras minúsculas
+🔢	1234 digitação inserir números
+🔣	〒♪&% digitação inserir símbolos
+🔤	abc alfabeto digitação inglês inserir latino latinas letras
+🅰	a botão tipo sanguíneo sangue
+🆎	ab botão tipo sanguíneo sangue
+🅱	b botão tipo sanguíneo sangue
+🆑	botão cl limpar símbolo do
+🆒	botão cool legal símbolo
+🆓	botão free grátis gratuito símbolo
+ℹ	i informação informações símbolo de
+🆔	botão id identidade símbolo
+Ⓜ	círculo com a letra m
+🆕	botão new novo símbolo
+🆖	botão ng símbolo
+🅾	botão o tipo sanguíneo sangue
+🆗	botão ok sim símbolo
+🅿	botão p estacionamento estacionar garagem de carros
+🆘	ajuda botão sos símbolo socorro
+🆙	botão up! para cima símbolo up
+🆚	botão vs símbolo versus
+🈁	aqui botão japonês katakana de
+🈂	botão cobrança japonês katakana serviço de taxa
+🈷	botão ideograma japonês mensal quantidade valor de
+🈶	botão grátis ideograma isento japonês não taxa de gratuito
+🈯	botão ideograma japonês reservado de
+🉐	barganha botão ideograma japonês promoção de
+🈹	botão desconto ideograma japonês de
+🈚	botão gratuito ideograma japonês de
+🈲	botão ideograma japonês proibido de
+🉑	aceitável botão ideograma japonês de
+🈸	aplicação aplicativo botão ideograma japonês de
+🈴	botão ideograma japonês mínima nota de
+🈳	botão ideograma japonês vago de
+㊗	botão ideograma japonês parabéns de
+㊙	botão ideograma japonês segredo de
+🈺	aberto botão ideograma japonês negócios de para
+🈵	botão ideograma japonês sem vagas de
+🔴	bola vermelha círculo vermelho grande geométrico
+🟠	círculo laranja
+🟡	amarelo círculo
+🟢	círculo verde
+🔵	azul bolinha círculo grande geométrico
+🟣	círculo roxo
+🟤	círculo marrom
+⚫	círculo geométrico preto
+⚪	branco círculo geométrico
+🟥	quadrado vermelho
+🟧	laranja quadrado
+🟨	amarelo quadrado
+🟩	quadrado verde
+🟦	anil azul quadrado
+🟪	púrpura quadrado roxo
+🟫	marrom quadrado
+⬛	geométrico preto quadrado grande
+⬜	geométrico quadrado branco grande
+◼	geométrico quadrado preto médio
+◻	geométrico quadrado branco médio
+◾	geométrico preto quadrado médio menor
+◽	branco geométrico quadrado médio menor
+▪	geométrico pequeno preto quadrado
+▫	branco geométrico pequeno quadrado
+🔶	cor de laranja diamante grande geométrico losango
+🔷	azul balão diamante grande geométrico losango
+🔸	cor de laranja diamante pequeno geométrico losango
+🔹	azul diamante pequeno geométrico losango
+🔺	geométrico triângulo vermelho apontando para cima triangulo
+🔻	geométrico triângulo vermelho apontando para baixo triangulo
+💠	cômico dentro diamante com ponto um formato de geométrico
+🔘	botão de opção geométrico rádio
+🔳	botão quadrado branco e preto
+🔲	botão quadrado preto e branco geométrico
+🏁	bandeira chegada corrida esporte quadriculada vitória
+🚩	bandeira informações localização poste triangular vermelha vermelho
+🎌	bandeira comemoração cruzadas cruzar japão japonês bandeiras
+🏴	bandeira preta tremulando
+🏳	bandeira branca paz tremulando
+🏳‍🌈	arco-íris bandeira bissexual gay lésbica lgbt lgbtq lgbtqia orgulho transexual transgênero travesti do
+🏳‍⚧	azul claro bandeira branco rosa transgênero
+🏴‍☠	bandeira caveira osso pirata saque tesouro de
+¢	centavo
+$	dinheiro dólar peso usd
+£	esterlina gbp libra moeda
+¥	china chinês cny iene jpy moeda yuan
+₢	brb cruzeiros moeda
+₣	francês franco moeda
+₤	lira moeda
+₥	mill
+₩	kpw krw won
+€	eur euro moeda
+₰	alemão centavo moeda pfennig
+₱	peso
+₳	ara austral moeda
+₶	livre moeda tournois
+₷	moeda spesmilo
+₹	índia indiana moeda rupia
+₽	moeda rublo rússia
+₿	bitcoin btc
+0⃣	0 tecla zero
+1⃣	1 tecla um
+2⃣	2 dois tecla
+3⃣	3 tecla três
+4⃣	4 quatro tecla
+5⃣	5 cinco tecla
+6⃣	6 seis tecla
+7⃣	7 sete tecla
+8⃣	8 oito tecla
+9⃣	9 nove tecla
+¹	número sobrescrito um
+²	dois número quadrado sobrescrito
+³	cubo número sobrescrito três
+₨	moeda rupia
+µ	medida micro sinal
+﷼	moeda rial

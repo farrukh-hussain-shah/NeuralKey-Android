@@ -1,0 +1,82 @@
+# Codemagic CI for Neural Key Android.
+# Secrets live in the Codemagic environment group "neuralkey_android":
+#   GOOGLE_SERVICES_JSON  base64 of app/google-services.json (Firebase: Remote Config, AI key, analytics)
+#   CM_KEYSTORE / CM_KEYSTORE_PASSWORD / CM_KEY_ALIAS / CM_KEY_PASSWORD  (optional, for a signed release)
+workflows:
+  android-build-test:
+    name: Android build and tests
+    instance_type: linux_x2
+    max_build_duration: 120
+    environment:
+      groups:
+        - neuralkey_android
+      java: 17
+      vars:
+        BUILD_VERSION_CODE: 20
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Firebase config
+        script: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > app/google-services.json
+            echo "google-services.json written"
+          else
+            echo "No GOOGLE_SERVICES_JSON: building without Firebase"
+          fi
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          chmod +x gradlew
+      - name: Release signing (optional)
+        script: |
+          if [ -n "$CM_KEYSTORE" ]; then
+            echo "$CM_KEYSTORE" | base64 --decode > /tmp/keystore.jks
+            echo "CM_KEYSTORE_PATH=/tmp/keystore.jks" >> $CM_ENV
+          fi
+      - name: Unit tests (core and keyboard layouts)
+        script: ./gradlew :core:test :app:testDebugUnitTest --console=plain
+        test_report: "**/build/test-results/**/*.xml"
+      - name: Build APKs
+        script: |
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --console=plain
+          if [ -n "$CM_KEYSTORE" ]; then ./gradlew :app:bundleRelease :app:assembleRelease --console=plain; fi
+      - name: Start emulator
+        script: |
+          set -x
+          export PATH="$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+          AVD=$(emulator -list-avds | head -n 1)
+          if [ -z "$AVD" ]; then
+            yes | sdkmanager "system-images;android-34;google_apis;x86_64" "emulator" > /dev/null
+            echo no | avdmanager create avd -n ci -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+            AVD=ci
+          fi
+          nohup emulator -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /tmp/emulator.log 2>&1 &
+          adb wait-for-device
+          for i in $(seq 1 120); do
+            [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+            sleep 5
+          done
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell input keyevent 82
+      - name: UI tests on the emulator (ports of the iOS ScreenCaptureTests)
+        script: |
+          export PATH="$ANDROID_SDK_ROOT/platform-tools:$PATH"
+          ./gradlew :app:connectedDebugAndroidTest --console=plain || STATUS=$?
+          mkdir -p screenshots
+          adb pull /sdcard/Android/data/com.neuralkey.aikeyboard/files/screenshots screenshots/ || true
+          adb logcat -d > logcat.txt || true
+          exit ${STATUS:-0}
+        test_report: app/build/outputs/androidTest-results/connected/**/*.xml
+    artifacts:
+      - app/build/outputs/apk/**/*.apk
+      - app/build/outputs/bundle/**/*.aab
+      - app/build/reports/**
+      - screenshots/**
+      - logcat.txt
+      - /tmp/emulator.log
