@@ -1,11 +1,11 @@
-# Codemagic CI for Neural Key Android.
+# Codemagic CI for Neural Key Android (Mac mini M2: the Linux machines are not in the current plan).
 # Secrets live in the Codemagic environment group "neuralkey_android":
 #   GOOGLE_SERVICES_JSON  base64 of app/google-services.json (Firebase: Remote Config, AI key, analytics)
 #   CM_KEYSTORE / CM_KEYSTORE_PASSWORD / CM_KEY_ALIAS / CM_KEY_PASSWORD  (optional, for a signed release)
 workflows:
   android-build-test:
     name: Android build and tests
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 120
     environment:
       groups:
@@ -50,11 +50,12 @@ workflows:
           export PATH="$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
           AVD=$(emulator -list-avds | head -n 1)
           if [ -z "$AVD" ]; then
-            yes | sdkmanager "system-images;android-34;google_apis;x86_64" "emulator" > /dev/null
-            echo no | avdmanager create avd -n ci -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+            ARCH=x86_64; [ "$(uname -m)" = "arm64" ] && ARCH=arm64-v8a
+            yes | sdkmanager "system-images;android-34;google_apis;$ARCH" "emulator" > /dev/null
+            echo no | avdmanager create avd -n ci -k "system-images;android-34;google_apis;$ARCH" -d pixel_6
             AVD=ci
           fi
-          nohup emulator -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /tmp/emulator.log 2>&1 &
+          nohup emulator -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -no-snapshot > /tmp/emulator.log 2>&1 &
           adb wait-for-device
           for i in $(seq 1 120); do
             [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
