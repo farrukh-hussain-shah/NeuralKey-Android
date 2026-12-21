@@ -13,7 +13,20 @@ adb logcat -c
 # Kept while the tests run: the newest emulators can crash and take their files with them.
 adb logcat > logcat.txt & 
 ( while sleep 45; do timeout 40 adb pull /data/local/tmp/nkshots shots >/dev/null 2>&1; done ) &
-timeout 1320 adb shell am instrument -w -e class com.neuralkey.aikeyboard.$1 com.neuralkey.aikeyboard.test/androidx.test.runner.AndroidJUnitRunner | tee tests.txt
+# A new emulator updates Google Play services while the tests run. Android then also stops every app that is
+# reading a font from it, which Google's ad page does for a few seconds. Only that logged reason repeats the tests.
+gms_stops() { grep -c "Killing .*:com.neuralkey.aikeyboard/.*depends on provider com.google.android.gms/" logcat.txt; }
+for attempt in 1 2 3; do
+  before=$(gms_stops)
+  timeout 1320 adb shell am instrument -w -e class com.neuralkey.aikeyboard.$1 com.neuralkey.aikeyboard.test/androidx.test.runner.AndroidJUnitRunner | tee tests.txt
+  sleep 3
+  if grep -q "Process crashed" tests.txt && [ "$(gms_stops)" -gt "$before" ]; then
+    echo "Attempt $attempt was stopped by a Google Play services update; running the tests again."
+    sleep 20
+  else
+    break
+  fi
+done
 timeout 90 adb pull /data/local/tmp/nkshots shots || true
 kill %1 %2 2>/dev/null
 grep NKSIZE logcat.txt | sed 's/.*NKSIZE *: //' || true
