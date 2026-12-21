@@ -112,6 +112,13 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     override fun onCreateInputView(): View {
         val ctx = this
         val decor = window?.window?.decorView
+        // In landscape the keyboard's background also fills the area beside the camera cutout.
+        if (Build.VERSION.SDK_INT >= 28) window?.window?.let { w ->
+            w.attributes = w.attributes.apply {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         decor?.setViewTreeLifecycleOwner(this)
         decor?.setViewTreeViewModelStoreOwner(this)
         decor?.setViewTreeSavedStateRegistryOwner(this)
@@ -141,8 +148,12 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             setViewTreeSavedStateRegistryOwner(this@NeuralKeyIme)
         }
         ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
-            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            v.setPadding(0, 0, 0, bottom)
+            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
+            var bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            // Android 15+ reports only the thin gesture bar, but still draws its hide and switch buttons
+            // above it: leave room, so they do not touch the last row.
+            if (Build.VERSION.SDK_INT >= 35 && bottom > 0) bottom = maxOf(bottom, (40 * resources.displayMetrics.density).roundToInt())
+            v.setPadding(bars.left, 0, bars.right, bottom)
             insets
         }
         root = frame; keys = keysView; stripView = strip; panelView = panel; popup = popupView
@@ -156,6 +167,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
                 if (open) keysView.cancelTouches()
             }
         }
+        scope.launch { snapshotFlow { hasSomethingToClose() }.collectLatest { updateBackCallback() } }
         return frame
     }
 
@@ -183,11 +195,33 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
 
     /** Back closes an open panel first, then the keyboard. */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
-        if (keyCode == android.view.KeyEvent.KEYCODE_BACK && isInputViewShown && (ui.panel != Panel.NONE || ui.showRewritesEmpty || ui.voice != VoiceState.Idle)) {
-            if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel()
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK && isInputViewShown && hasSomethingToClose()) {
+            closeTopmost()
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    private fun hasSomethingToClose() = ui.panel != Panel.NONE || ui.showRewritesEmpty || ui.voice != VoiceState.Idle
+
+    private fun closeTopmost() { if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel() }
+
+    /** The new back system (the back gesture on Android 13+, every Back on 16) sends no key: it calls this instead. */
+    private var backCallback: android.window.OnBackInvokedCallback? = null
+
+    private fun updateBackCallback(shown: Boolean = isInputViewShown) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val dispatcher = window?.onBackInvokedDispatcher ?: return
+        val wanted = shown && hasSomethingToClose()
+        val current = backCallback
+        if (wanted && current == null) {
+            val callback = android.window.OnBackInvokedCallback { closeTopmost() }
+            dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
+            backCallback = callback
+        } else if (!wanted && current != null) {
+            dispatcher.unregisterOnBackInvokedCallback(current)
+            backCallback = null
+        }
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
@@ -197,6 +231,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        updateBackCallback(shown = true)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         if (!restarting) closePanelState()
         syncFromPrefs()
@@ -210,6 +245,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         super.onFinishInputView(finishingInput)
         keys?.cancelTouches()
         if (ui.voice != VoiceState.Idle) stopVoice(false)
+        updateBackCallback(shown = false)
         saveDictionary()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
     }

@@ -134,7 +134,11 @@ abstract class UiTest {
         repeat(8) { attempt ->
             device.waitForIdle(300)
             if (attempt > 0) Thread.sleep(300)
-            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 7) throw e }
+            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 7) {
+                // Android 8 can keep handing out a stale node; this finder looks and taps in one step.
+                if (!device.findObject(androidx.test.uiautomator.UiSelector().description(desc)).click()) throw e
+                return
+            } }
         }
     }
 

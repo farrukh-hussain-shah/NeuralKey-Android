@@ -153,9 +153,9 @@ class AppFlowTest : UiTest() {
         }
         showToolbar()
         tap("Clipboard")
-        assertTrue("Copied text is listed", has(By.text("Copied by the test"), 6_000))
+        assertTrue("Copied text is listed", has(By.text("Copied by the test").pkg(pkg), 6_000))
         screenshot("23_clipboard")
-        waitFor(By.text("Copied by the test")).click()
+        waitFor(By.text("Copied by the test").pkg(pkg)).click()
         val end = System.currentTimeMillis() + 5_000
         while (!fieldText().contains("Copied by the test") && System.currentTimeMillis() < end) Thread.sleep(200)
         assertTrue("The clip is in the field: '${fieldText()}'", fieldText().contains("Copied by the test"))
