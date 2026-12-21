@@ -289,13 +289,13 @@ class TextPredictionEngine(
 /** One slot of the three-slot suggestion strip. */
 data class Suggestion(val text: String, val kind: Kind) {
     enum class Kind { VERBATIM, COMPLETION, CORRECTION, NEXT_WORD }
-    val displayText: String get() = if (kind == Kind.VERBATIM) "“$text”" else text
+    val displayText: String get() = text
 }
 
 /**
  * The strip's three slots, Gboard style: left, middle (bold, the best), right.
- * While typing: the typed word in quotes is kept on the left when something better exists, so a
- * tap keeps what was typed. [autocorrection] is the word a space would put in its place.
+ * While typing: the typed word stays on the left, so a tap keeps it, and the best idea is in the middle.
+ * [autocorrection] is the word a space would put in its place.
  */
 data class SuggestionStrip(val slots: List<Suggestion?>, val autocorrection: String?) {
     companion object {
@@ -320,13 +320,7 @@ data class SuggestionStrip(val slots: List<Suggestion?>, val autocorrection: Str
                 typed.codePointCount(0, typed.length) >= PredictionConfig.MINIMUM_CORRECTION_LENGTH &&
                 engine.lexicon != null
             ) top.text else null
-            // Middle: the correction a space would apply, else the typed word.
-            val slots: List<Suggestion?> = if (autocorrection != null) {
-                listOf(verbatim, others.getOrNull(0), others.getOrNull(1))
-            } else {
-                listOf(others.getOrNull(0), verbatim, others.getOrNull(1))
-            }
-            return SuggestionStrip(slots, autocorrection)
+            return SuggestionStrip(listOf(verbatim, others.getOrNull(0), others.getOrNull(1)), autocorrection)
         }
 
         /** Best in the middle, then left, then right. */

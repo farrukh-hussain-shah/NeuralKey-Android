@@ -69,7 +69,7 @@ class PredictionTest {
         val strip = SuggestionStrip.build(TextContext.of("wrld"), engine(), true)
         assertEquals("world", strip.autocorrection)
         assertEquals(Suggestion.Kind.VERBATIM, strip.slots[0]!!.kind)
-        assertEquals("“wrld”", strip.slots[0]!!.displayText)
+        assertEquals("wrld", strip.slots[0]!!.displayText)
         val off = SuggestionStrip.build(TextContext.of("wrld"), engine(), false)
         assertNull(off.autocorrection)
         val known = SuggestionStrip.build(TextContext.of("help"), engine(), true)

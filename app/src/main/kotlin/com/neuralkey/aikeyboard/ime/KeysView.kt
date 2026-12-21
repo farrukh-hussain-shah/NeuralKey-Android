@@ -13,7 +13,6 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
@@ -71,19 +70,25 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
     private var placed: List<PlacedKey> = emptyList()
 
     private val density = resources.displayMetrics.density
-    private var unit = 1f
-    private var rowHeight = 0f
-    private var rowGap = 0f
+    private var sizes = KeyboardMetrics.sizes(resources.displayMetrics)
+    /** One dp of text and icons on this screen. */
+    private var unit = density
 
-    private val regular: Typeface = ResourcesCompat.getFont(context, R.font.sg_regular) ?: Typeface.DEFAULT
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT }
-    private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = regular }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = KeyFonts.regular }
+    private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = KeyFonts.medium }
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val path = Path()
-    private val globe = ContextCompat.getDrawable(context, R.drawable.kb_globe)?.mutate()
+    private fun icon(res: Int) = ContextCompat.getDrawable(context, res)?.mutate()
+    private val globe = icon(R.drawable.kb_globe)
+    private val backspaceIcon = icon(R.drawable.kb_g_backspace)
+    private val spaceIcon = icon(R.drawable.kb_g_space)
+    private val returnIcons = mapOf(
+        ReturnKind.RETURN to icon(R.drawable.kb_g_return), ReturnKind.GO to icon(R.drawable.kb_g_go), ReturnKind.SEARCH to icon(R.drawable.kb_g_search),
+        ReturnKind.SEND to icon(R.drawable.kb_g_send), ReturnKind.NEXT to icon(R.drawable.kb_g_next), ReturnKind.DONE to icon(R.drawable.kb_g_check),
+        ReturnKind.PREVIOUS to icon(R.drawable.kb_back),
+    )
 
     // ---- touch state ----
     private class Touch(val pointerId: Int, var key: PlacedKey, val downX: Float, val downY: Float, val downAt: Long) {
@@ -127,166 +132,181 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         invalidate()
     }
 
-    /** Keyboard height for a width (rows of 45 pt with 10 pt gaps on the 402 pt keyboard, capped for tablets). */
-    fun heightFor(width: Int): Int {
-        return (KeyboardMetrics.KEYS * unitFor(width)).roundToInt()
-    }
-
-    private fun unitFor(width: Int): Float = min(width / KeyLayout.DESIGN_WIDTH, KeyboardMetrics.unit(resources.displayMetrics))
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = MeasureSpec.getSize(widthMeasureSpec)
-        setMeasuredDimension(w, heightFor(w))
+        sizes = KeyboardMetrics.sizes(resources.displayMetrics)
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), sizes.keys.roundToInt())
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         place()
     }
 
+    /** Each key is a cell of the 10-column grid; its visible part is the cell less half a gap on every side. */
     private fun place() {
         if (width == 0 || rows.isEmpty()) { placed = emptyList(); return }
-        val xUnit = width / KeyLayout.DESIGN_WIDTH
-        unit = unitFor(width)
-        rowGap = 10f * unit
-        rowHeight = 45f * unit
+        unit = density * sizes.textScale
+        val column = (width - 2 * sizes.side) / KeyLayout.COLUMNS
+        val gapX = sizes.keyGap / 2
+        val gapY = sizes.rowGap / 2
+        val pad = layer == Layer.NUMBER_PAD
         val result = ArrayList<PlacedKey>()
-        val top = 2f * unit
         rows.forEachIndexed { r, row ->
-            // Rows narrower than the keyboard are centred (number rows, middle letters handle their own inset).
-            val total = row.leadingInset + row.keys.sumOf { (it.width + it.gapAfter).toDouble() }.toFloat()
-            val extra = 0f; @Suppress("UNUSED_EXPRESSION") total
-            var x = (row.leadingInset + extra) * xUnit
-            val y = top + r * (rowHeight + rowGap) + rowGap / 2
+            var x = sizes.side + row.inset * column
+            val y = r * sizes.row
             row.keys.forEachIndexed { i, key ->
-                val w = key.width * xUnit
-                val rect = RectF(x, y, x + w, y + rowHeight)
-                val gapBefore = if (i == 0) rect.left else (row.keys[i - 1].gapAfter * xUnit) / 2
-                val gapAfter = if (i == row.keys.lastIndex) width - rect.right else key.gapAfter * xUnit / 2
-                val hit = RectF(rect.left - gapBefore, y - rowGap / 2, rect.right + gapAfter, y + rowHeight + rowGap / 2)
-                result += PlacedKey(key, rect, hit, r)
-                x += w + key.gapAfter * xUnit
+                val w = key.width * column
+                val rect = RectF(x + gapX, y + gapY, x + w - gapX, y + sizes.row - gapY)
+                // The number pad's digits are taller: Gboard leaves half the usual gap between them.
+                if (pad && r < rows.lastIndex) rect.bottom += gapY
+                // A row narrower than the keyboard gives its empty ends to its outer keys.
+                val left = if (i == 0 && !pad) 0f else x
+                val right = if (i == row.keys.lastIndex) width.toFloat() else x + w
+                result += PlacedKey(key, rect, RectF(left, y, right, y + sizes.row), r)
+                x += w
+            }
+        }
+        val side = KeyLayout.sideColumn(layer)
+        if (side.isNotEmpty()) {
+            val top = gapY
+            val each = (3 * sizes.row - top) / side.size
+            side.forEachIndexed { i, key ->
+                val rect = RectF(sizes.side + gapX, top + i * each, sizes.side + key.width * column - gapX, top + (i + 1) * each)
+                result += PlacedKey(key, rect, RectF(0f, if (i == 0) 0f else rect.top, rect.right + gapX, rect.bottom), SIDE_ROW)
             }
         }
         placed = result
-        popup.keyboardTop = top
     }
 
     /** The key under a point: the one whose touch area holds it, else the nearest in that row. */
     private fun keyAt(x: Float, y: Float): PlacedKey? {
         if (placed.isEmpty()) return null
         placed.firstOrNull { it.hit.contains(x, y) }?.let { return it }
-        val row = ((y - rowGap / 2) / (rowHeight + rowGap)).toInt().coerceIn(0, rows.lastIndex)
+        val row = (y / sizes.row).toInt().coerceIn(0, rows.lastIndex)
         return placed.filter { it.row == row }.minByOrNull { abs(it.rect.centerX() - x) }
     }
 
     // ---------- Drawing ----------
 
     override fun onDraw(canvas: Canvas) {
-        val pressed = touches.values.map { it.key }.toSet()
-        val radius = 8.5f * unit
+        val pressed = touches.values.map { it.key }
+        val radius = 7f * density
+        val side = placed.filter { it.row == SIDE_ROW }
+        if (side.isNotEmpty()) {
+            keyPaint.color = theme.functionKey
+            canvas.drawRoundRect(side.first().rect.left, side.first().rect.top, side.first().rect.right, side.last().rect.bottom, radius, radius, keyPaint)
+        }
         for (p in placed) {
             val k = p.key
-            if (k.style == KeyStyle.TRANSPARENT && k !in pressed.map { it.key }) {
-                drawContent(canvas, p, false)
-                continue
-            }
             val isPressed = p in pressed
-            val shiftActive = k.action == KeyAction.Shift && shift != ShiftState.OFF
+            // A key with a preview above it fades into the keyboard while it is held.
+            val lifted = isPressed && hasPreview(k)
+            val round = k.style == KeyStyle.PRIMARY || k.style == KeyStyle.LAYER
             val color = when {
-                k.style == KeyStyle.PRIMARY -> if (isPressed) theme.primaryPressed else theme.primary
-                isPressed -> theme.keyPressed
-                shiftActive -> if (theme.isDark) 0xFFE6E6E6.toInt() else 0xFFFFFFFF.toInt()
+                lifted -> theme.panel
+                k.style == KeyStyle.PRIMARY -> theme.action
+                k.style == KeyStyle.LAYER -> theme.layerKey
                 k.style == KeyStyle.FUNCTION -> theme.functionKey
                 else -> theme.key
             }
-            if (!theme.isDark) {
-                shadowPaint.color = 0x2E000000
-                canvas.drawRoundRect(p.rect.left, p.rect.top + 1f * density, p.rect.right, p.rect.bottom + 1f * density, radius, radius, shadowPaint)
+            if (p.row != SIDE_ROW || isPressed) {
+                keyPaint.color = if (isPressed && !lifted) mix(color, if (round) theme.onAction else theme.label, 0.14f) else color
+                val r = if (round) min(p.rect.height(), p.rect.width()) / 2 else radius
+                canvas.drawRoundRect(p.rect, r, r, keyPaint)
             }
-            keyPaint.color = color
-            canvas.drawRoundRect(p.rect, radius, radius, keyPaint)
-            drawContent(canvas, p, isPressed)
+            drawContent(canvas, p, if (lifted) mix(theme.panel, theme.label, 0.3f) else if (round) theme.onAction else theme.label)
         }
     }
 
-    private fun labelColor(p: PlacedKey): Int = when {
-        p.key.style == KeyStyle.PRIMARY -> 0xFFFFFFFF.toInt()
-        p.key.action == KeyAction.Shift && shift != ShiftState.OFF && theme.isDark -> 0xFF000000.toInt()
-        else -> theme.label
-    }
+    private fun mix(a: Int, b: Int, t: Float) = androidx.core.graphics.ColorUtils.blendARGB(a, b, t)
 
-    private fun drawContent(canvas: Canvas, p: PlacedKey, isPressed: Boolean) {
+    private fun drawContent(canvas: Canvas, p: PlacedKey, color: Int) {
         val k = p.key
         val r = p.rect
-        val color = labelColor(p)
+        val pad = layer == Layer.NUMBER_PAD || layer == Layer.PHONE || layer == Layer.PHONE_SYMBOLS
         when (val a = k.action) {
             is KeyAction.Text -> {
                 val value = displayText(a.value, k)
-                val isLetter = layer == Layer.LETTERS && k.style == KeyStyle.CHARACTER && value.length <= 2
-                val size = when {
-                    layer == Layer.PHONE || layer == Layer.PHONE_SYMBOLS -> 26f * unit
-                    value.length > 2 -> 16f * unit
-                    isLetter -> 23f * unit * (config?.language?.letterFontScale ?: 1f)
-                    k.style == KeyStyle.FUNCTION -> 18f * unit
-                    else -> 22f * unit
+                textPaint.textSize = unit * when {
+                    value.length > 2 -> 15f
+                    p.row == SIDE_ROW -> 18f
+                    k.style == KeyStyle.FUNCTION -> 22f
+                    pad -> 29f
+                    (layer == Layer.SYMBOLS) && value in SMALL_SIGNS -> 19f
+                    else -> 27.8f * (if (layer == Layer.LETTERS) config?.language?.letterFontScale ?: 1f else 1f)
                 }
-                textPaint.textSize = size
                 textPaint.color = color
-                textPaint.typeface = Typeface.DEFAULT
-                val cy = if (k.subtitle != null) r.centerY() - 4f * unit else r.centerY()
-                drawCentered(canvas, value, r.centerX(), cy, textPaint)
+                // The marks beside space sit low on their key.
+                val low = k.style == KeyStyle.FUNCTION && p.row == rows.lastIndex && value in LOW_MARKS
+                val cy = when {
+                    k.subtitle != null -> r.centerY() - 5f * unit
+                    low -> r.centerY() + 4.2f * unit
+                    k.hint != null -> r.centerY() + 0.5f * unit
+                    else -> r.centerY()
+                }
+                // The phone's own check mark is a heavy one: use the thin check of the enter key.
+                if (value == "✓") drawIcon(canvas, returnIcons[ReturnKind.DONE], r, color, 32f)
+                else drawCentered(canvas, value, r.centerX(), cy, textPaint)
                 k.subtitle?.let {
-                    smallPaint.textSize = 9f * unit
-                    smallPaint.color = theme.secondaryLabel
-                    drawCentered(canvas, it, r.centerX(), r.centerY() + 12f * unit, smallPaint)
+                    smallPaint.textSize = 9.5f * unit
+                    smallPaint.color = theme.hint
+                    drawCentered(canvas, it, r.centerX(), r.centerY() + 14f * unit, smallPaint)
+                }
+                k.hint?.let {
+                    smallPaint.textSize = 11.5f * unit
+                    smallPaint.color = if (color == theme.label) theme.hint else color
+                    // In the corner; on wide keys (landscape) a little further in.
+                    val inset = if (r.width() > 60f * density) 9.5f else 4f
+                    drawCentered(canvas, it, r.right - inset * density, r.top + 8.5f * unit, smallPaint)
                 }
             }
             KeyAction.Space -> {
-                if (layer == Layer.PHONE || layer == Layer.PHONE_SYMBOLS) { drawSpaceIcon(canvas, r, color); return }
+                if (pad) { drawIcon(canvas, spaceIcon, r, color, 36f); return }
+                if (spaceLabel.isEmpty()) return
                 smallPaint.textSize = 14f * unit
-                smallPaint.color = theme.secondaryLabel
+                smallPaint.color = theme.hint
                 drawCentered(canvas, ellipsize(spaceLabel, smallPaint, r.width() - 16f * unit), r.centerX(), r.centerY(), smallPaint)
             }
-            KeyAction.Backspace -> drawBackspace(canvas, r, color)
+            KeyAction.Backspace -> drawIcon(canvas, backspaceIcon, r, color, 26f)
             KeyAction.Shift -> drawShift(canvas, r, color)
-            KeyAction.Return -> {
-                val label = returnLabel
-                if (label == null) drawReturn(canvas, r, color) else {
-                    smallPaint.textSize = 15f * unit
-                    smallPaint.color = color
-                    drawCentered(canvas, ellipsize(label, smallPaint, r.width() - 8f * unit), r.centerX(), r.centerY(), smallPaint)
-                }
-            }
+            KeyAction.Return -> drawIcon(canvas, returnIcons[config?.returnKind ?: ReturnKind.RETURN], r, color, 24f)
             KeyAction.Emoji -> {
                 drawSmiley(canvas, r, color)
                 if (config?.showsGlobeBadge == true) globe?.let {
-                    val s = (11f * unit).roundToInt()
-                    val right = (r.right - 3.5f * unit).roundToInt()
-                    val top = (r.top + 3.5f * unit).roundToInt()
+                    val s = (10f * unit).roundToInt()
+                    val right = (r.right - 3f * density).roundToInt()
+                    val top = (r.top + 3f * density).roundToInt()
                     it.setBounds(right - s, top, right, top + s)
-                    it.setTint(theme.secondaryLabel)
+                    it.setTint(theme.hint)
                     it.draw(canvas)
                 }
             }
             is KeyAction.SwitchLayer -> {
-                smallPaint.textSize = (if ((k.label?.length ?: 0) > 3) 13f else 16f) * unit
+                val lines = k.label.orEmpty().split('\n')
                 smallPaint.color = color
-                val cy = if (k.subtitle != null) r.centerY() - 5f * unit else r.centerY()
-                drawCentered(canvas, k.label.orEmpty(), r.centerX(), cy, smallPaint)
-                k.subtitle?.let {
-                    smallPaint.textSize = 9f * unit
-                    smallPaint.color = theme.secondaryLabel
-                    drawCentered(canvas, it, r.centerX(), r.centerY() + 10f * unit, smallPaint)
+                if (lines.size == 2) {
+                    smallPaint.textSize = 15.5f * unit
+                    drawCentered(canvas, lines[0], r.centerX(), r.centerY() - 7f * unit, smallPaint)
+                    drawCentered(canvas, lines[1], r.centerX(), r.centerY() + 7f * unit, smallPaint)
+                } else {
+                    smallPaint.textSize = unit * if (k.style == KeyStyle.LAYER || k.label == "!?#") 18.5f else 16.5f
+                    drawCentered(canvas, k.label.orEmpty(), r.centerX(), r.centerY(), smallPaint)
                 }
             }
             KeyAction.Blank -> {}
         }
-        @Suppress("UNUSED_EXPRESSION") isPressed
+    }
+
+    private fun drawIcon(canvas: Canvas, icon: android.graphics.drawable.Drawable?, r: RectF, color: Int, size: Float) {
+        icon ?: return
+        val h = size * unit / 2
+        icon.setBounds((r.centerX() - h).roundToInt(), (r.centerY() - h).roundToInt(), (r.centerX() + h).roundToInt(), (r.centerY() + h).roundToInt())
+        icon.setTint(color)
+        icon.draw(canvas)
     }
 
     fun displayText(value: String, key: Key): String {
         val language = config?.language ?: return value
-        return if (layer == Layer.LETTERS && key.style == KeyStyle.CHARACTER && shift != ShiftState.OFF) language.shifted(value) else value
+        return if (layer == Layer.LETTERS && key.style == KeyStyle.CHARACTER && !value.startsWith(".") && shift != ShiftState.OFF) language.shifted(value) else value
     }
 
     private fun drawCentered(canvas: Canvas, text: String, cx: Float, cy: Float, paint: Paint) {
@@ -306,72 +326,30 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         iconPaint.strokeWidth = width * unit
     }
 
+    /** Gboard's arrow: outlined, filled for one capital, with a bar below for caps lock. */
     private fun drawShift(canvas: Canvas, r: RectF, color: Int) {
-        val s = 9f * unit
-        val cx = r.centerX(); val cy = r.centerY() - 1f * unit
-        path.reset()
-        path.moveTo(cx, cy - s)
-        path.lineTo(cx + s, cy + 0.5f * s * 0.2f)
-        path.lineTo(cx + s * 0.45f, cy + 0.1f * s)
-        path.lineTo(cx + s * 0.45f, cy + s * 0.85f)
-        path.lineTo(cx - s * 0.45f, cy + s * 0.85f)
-        path.lineTo(cx - s * 0.45f, cy + 0.1f * s)
-        path.lineTo(cx - s, cy + 0.1f * s)
-        path.close()
-        if (shift == ShiftState.OFF) { stroke(color); canvas.drawPath(path, iconPaint) }
-        else { fillPaint.color = color; canvas.drawPath(path, fillPaint); stroke(color); canvas.drawPath(path, iconPaint) }
-        if (shift == ShiftState.CAPS_LOCK) {
-            stroke(color, 1.8f)
-            canvas.drawLine(cx - s * 0.5f, cy + s * 1.35f, cx + s * 0.5f, cy + s * 1.35f, iconPaint)
-        }
-    }
-
-    private fun drawBackspace(canvas: Canvas, r: RectF, color: Int) {
-        val h = 8.5f * unit; val w = 12f * unit
-        val cx = r.centerX() + 1.5f * unit; val cy = r.centerY()
-        path.reset()
-        path.moveTo(cx - w - 6f * unit, cy)
-        path.lineTo(cx - w, cy - h)
-        path.lineTo(cx + w, cy - h)
-        path.lineTo(cx + w, cy + h)
-        path.lineTo(cx - w, cy + h)
-        path.close()
-        stroke(color)
-        canvas.drawPath(path, iconPaint)
-        val x = 3.6f * unit; val xc = cx + 1f * unit
-        canvas.drawLine(xc - x, cy - x, xc + x, cy + x, iconPaint)
-        canvas.drawLine(xc - x, cy + x, xc + x, cy - x, iconPaint)
-    }
-
-    private fun drawReturn(canvas: Canvas, r: RectF, color: Int) {
         val cx = r.centerX(); val cy = r.centerY()
-        val w = 9f * unit; val h = 6f * unit
-        stroke(color)
+        val w = 10f * unit; val stem = 5f * unit; val top = cy - 9.5f * unit; val shoulder = cy + 0.8f * unit; val bottom = cy + 9.5f * unit
         path.reset()
-        path.moveTo(cx + w, cy - h)
-        path.lineTo(cx + w, cy + 1f * unit)
-        path.lineTo(cx - w, cy + 1f * unit)
+        path.moveTo(cx, top)
+        path.lineTo(cx + w, shoulder); path.lineTo(cx + stem, shoulder)
+        path.lineTo(cx + stem, bottom); path.lineTo(cx - stem, bottom)
+        path.lineTo(cx - stem, shoulder); path.lineTo(cx - w, shoulder)
+        path.close()
+        stroke(color, 2.1f)
+        if (shift != ShiftState.OFF) { fillPaint.color = color; canvas.drawPath(path, fillPaint) }
         canvas.drawPath(path, iconPaint)
-        canvas.drawLine(cx - w, cy + 1f * unit, cx - w + 4.5f * unit, cy - 3.5f * unit, iconPaint)
-        canvas.drawLine(cx - w, cy + 1f * unit, cx - w + 4.5f * unit, cy + 5.5f * unit, iconPaint)
+        if (shift == ShiftState.CAPS_LOCK) canvas.drawLine(cx - stem, bottom + 4f * unit, cx + stem, bottom + 4f * unit, iconPaint)
     }
 
     private fun drawSmiley(canvas: Canvas, r: RectF, color: Int) {
-        val cx = r.centerX(); val cy = r.centerY(); val rad = 9.5f * unit
-        stroke(color, 1.6f)
+        val cx = r.centerX(); val cy = r.centerY(); val rad = 9.1f * unit
+        stroke(color, 1.9f)
         canvas.drawCircle(cx, cy, rad, iconPaint)
         fillPaint.color = color
-        canvas.drawCircle(cx - 3.3f * unit, cy - 2.6f * unit, 1.3f * unit, fillPaint)
-        canvas.drawCircle(cx + 3.3f * unit, cy - 2.6f * unit, 1.3f * unit, fillPaint)
-        canvas.drawArc(cx - 5f * unit, cy - 3f * unit, cx + 5f * unit, cy + 5.2f * unit, 25f, 130f, false, iconPaint)
-    }
-
-    private fun drawSpaceIcon(canvas: Canvas, r: RectF, color: Int) {
-        val cx = r.centerX(); val cy = r.centerY() + 3f * unit; val w = 10f * unit
-        stroke(color)
-        path.reset()
-        path.moveTo(cx - w, cy - 4f * unit); path.lineTo(cx - w, cy); path.lineTo(cx + w, cy); path.lineTo(cx + w, cy - 4f * unit)
-        canvas.drawPath(path, iconPaint)
+        canvas.drawCircle(cx - 3.5f * unit, cy - 2f * unit, 1.5f * unit, fillPaint)
+        canvas.drawCircle(cx + 3.5f * unit, cy - 2f * unit, 1.5f * unit, fillPaint)
+        canvas.drawArc(cx - 4.6f * unit, cy - 4.4f * unit, cx + 4.6f * unit, cy + 4.8f * unit, 28f, 124f, false, iconPaint)
     }
 
     // ---------- Touch ----------
@@ -444,7 +422,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
                 }
             }
             t.alternates.isNotEmpty() -> {
-                val index = popup.alternateIndexAt(x)
+                val index = popup.alternateIndexAt(x, y)
                 if (index != t.alternateIndex && index >= 0) { t.alternateIndex = index; popup.selectAlternate(index) }
             }
             t.key.key.action is KeyAction.Text && !t.committed -> {
@@ -494,10 +472,9 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         val now = SystemClock.uptimeMillis()
         for (t in touches.values) {
             if (t.committed || t.sliding || t.longPressed || now - t.downAt < LONG_PRESS - 20) continue
-            when (val a = t.key.key.action) {
+            when (t.key.key.action) {
                 is KeyAction.Text -> {
-                    val shifted = layer == Layer.LETTERS && shift != ShiftState.OFF
-                    val list = KeyLayout.alternatesFor(a.value, shifted)
+                    val list = KeyLayout.heldChoices(t.key.key, layer == Layer.LETTERS && shift != ShiftState.OFF)
                     if (list.isNotEmpty()) {
                         t.alternates = list
                         t.alternateIndex = 0
@@ -518,7 +495,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         }
     }
 
-    /** iOS-like shift: a second tap within 350 ms locks capitals. Returns the new state. */
+    /** A second tap within 350 ms locks capitals. Returns the new state. */
     fun shiftTapped(): ShiftState {
         val now = SystemClock.uptimeMillis()
         val state = when {
@@ -532,12 +509,14 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         return state
     }
 
+    private fun hasPreview(k: Key) = k.action is KeyAction.Text && k.style == KeyStyle.CHARACTER &&
+        (layer == Layer.LETTERS || layer == Layer.NUMBERS || layer == Layer.SYMBOLS)
+
     private fun showPreview(t: Touch) {
         val k = t.key.key
-        if (k.action is KeyAction.Text && k.style == KeyStyle.CHARACTER && layer != Layer.PHONE && layer != Layer.PHONE_SYMBOLS &&
-            layer != Layer.NUMBER_PAD) {
-            popup.showPreview(t.pointerId, t.key.rect, displayText((k.action as KeyAction.Text).value, k), unit, config?.language?.letterFontScale ?: 1f)
-        } else popup.hide(t.pointerId)
+        if (hasPreview(k)) popup.showPreview(t.pointerId, t.key.rect, displayText((k.action as KeyAction.Text).value, k), unit,
+            if (layer == Layer.LETTERS) config?.language?.letterFontScale ?: 1f else 1f, KeyLayout.heldChoices(k, false).isNotEmpty())
+        else popup.hide(t.pointerId)
     }
 
     fun cancelTouches() {
@@ -617,6 +596,9 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
 
     companion object {
+        private const val SIDE_ROW = 9
+        private val LOW_MARKS = setOf(",", ".", "،", "۔")
+        private val SMALL_SIGNS = setOf("©", "®")
         const val LONG_PRESS = 400L
         const val REPEAT_DELAY = 450L
         const val REPEAT_INTERVAL = 90L
@@ -635,16 +617,16 @@ class KeyPopupView(context: Context) : View(context) {
     var theme: KbTheme = KbTheme.LIGHT
     /** Where the keys view starts inside this view. */
     var keysOffsetY = 0f
+    /** Where the keyboard itself starts: above it there is only room for the popups. */
     var keyboardTop = 0f
 
-    private class Preview(val rect: RectF, val text: String, val unit: Float, val scale: Float)
-    private class Alternates(val pointerId: Int, val key: RectF, val items: List<String>, var selected: Int, val panel: RectF, val cell: Float)
+    private class Preview(val rect: RectF, val text: String, val unit: Float, val scale: Float, val more: Boolean)
+    private class Alternates(val pointerId: Int, val items: List<String>, val cells: List<RectF>, var selected: Int, val panel: RectF)
 
     private val previews = HashMap<Int, Preview>()
     private var alternates: Alternates? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = KeyFonts.regular }
     private val density = resources.displayMetrics.density
 
     init {
@@ -655,30 +637,46 @@ class KeyPopupView(context: Context) : View(context) {
 
     override fun onTouchEvent(event: MotionEvent): Boolean = false
 
-    fun showPreview(pointerId: Int, keyRect: RectF, label: String, unit: Float, scale: Float) {
-        previews[pointerId] = Preview(RectF(keyRect).apply { offset(0f, keysOffsetY) }, label, unit, scale)
+    fun showPreview(pointerId: Int, keyRect: RectF, label: String, unit: Float, scale: Float, more: Boolean) {
+        previews[pointerId] = Preview(RectF(keyRect).apply { offset(0f, keysOffsetY) }, label, unit, scale, more)
         invalidate()
     }
 
+    /**
+     * Gboard's grid: at most two rows, the first choice right above the finger, the next ones beside
+     * it (right first), then the row above in the same order.
+     */
     fun showAlternates(pointerId: Int, keyRect: RectF, items: List<String>, keyboardWidth: Int) {
         previews.remove(pointerId)
         val key = RectF(keyRect).apply { offset(0f, keysOffsetY) }
-        val cell = max(key.width(), 30f * density)
-        val width = cell * items.size
-        var left = key.centerX() - cell / 2
-        if (left + width > keyboardWidth - 4 * density) left = keyboardWidth - 4 * density - width
-        left = max(4 * density, left)
-        val panel = RectF(left, key.top - key.height() * 1.15f, left + width, key.top - 4 * density)
-        // Start on the accent nearest the finger.
-        val selected = ((key.centerX() - left) / cell).toInt().coerceIn(0, items.lastIndex)
-        alternates = Alternates(pointerId, key, items, selected, panel, cell)
+        val rows = if (items.size > 4) 2 else 1
+        val columns = (items.size + rows - 1) / rows
+        val edge = 4 * density
+        val pad = 12 * density
+        val cell = min(44 * density, (keyboardWidth - 2 * edge - 2 * pad) / columns)
+        val width = columns * cell + 2 * pad
+        val anchor = (0 until columns).minByOrNull { c ->
+            val left = key.centerX() - cell * (c + 0.5f) - pad
+            max(0f, edge - left) + max(0f, left + width - (keyboardWidth - edge)) + abs(c - (columns - 1) / 2f) * 0.01f
+        } ?: 0
+        val left = (key.centerX() - cell * (anchor + 0.5f) - pad).coerceIn(edge, max(edge, keyboardWidth - edge - width))
+        val height = rows * cell + 2 * pad
+        val top = max(2 * density, key.top - 5 * density - height)
+        val order = (0 until columns).sortedWith(compareBy({ abs(it - anchor) }, { -it }))
+        val cells = items.indices.map { i ->
+            val x = left + pad + order[i % columns] * cell
+            val y = top + pad + (rows - 1 - i / columns) * cell
+            RectF(x, y, x + cell, y + cell)
+        }
+        alternates = Alternates(pointerId, items, cells, 0, RectF(left, top, left + width, top + height))
         invalidate()
     }
 
-    /** The accent under x (in keys-view coordinates, which share x with this view). */
-    fun alternateIndexAt(x: Float): Int {
+    /** The choice nearest a finger at x, y (in keys-view coordinates). A finger still on its key counts as the bottom row. */
+    fun alternateIndexAt(x: Float, y: Float): Int {
         val a = alternates ?: return -1
-        return ((x - a.panel.left) / a.cell).toInt().coerceIn(0, a.items.lastIndex)
+        val py = min(y + keysOffsetY, a.panel.bottom - 13 * density)
+        return a.cells.indices.minByOrNull { i -> val c = a.cells[i]; abs(c.centerX() - x) + abs(c.centerY() - py) * 1.5f } ?: 0
     }
 
     fun selectAlternate(index: Int) { alternates?.selected = index; invalidate() }
@@ -693,39 +691,48 @@ class KeyPopupView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         for (p in previews.values) {
-            val r = p.rect
-            val w = r.width() * 1.45f
-            val h = r.height() * 1.25f
-            val bubble = RectF(r.centerX() - w / 2, r.top - h - 6f * p.unit, r.centerX() + w / 2, r.top - 6f * p.unit)
-            if (bubble.left < 2 * density) bubble.offset(2 * density - bubble.left, 0f)
-            if (bubble.right > width - 2 * density) bubble.offset(width - 2 * density - bubble.right, 0f)
-            val radius = 10f * p.unit
-            shadow.color = theme.popupShadow
-            canvas.drawRoundRect(bubble.left, bubble.top + 2 * density, bubble.right, bubble.bottom + 2 * density, radius, radius, shadow)
-            paint.color = theme.popup
-            canvas.drawRoundRect(bubble, radius, radius, paint)
+            val radius = 28.5f * density
+            val cx = p.rect.centerX().coerceIn(radius + density, max(radius + density, width - radius - density))
+            val cy = max(radius + density, p.rect.top - 34.3f * density)
+            drawRaised(canvas, RectF(cx - radius, cy - radius, cx + radius, cy + radius), radius)
             text.color = theme.label
-            text.textSize = 32f * p.unit * p.scale
+            text.textSize = 28f * p.unit * p.scale
             val fm = text.fontMetrics
-            canvas.drawText(p.text, bubble.centerX(), bubble.centerY() - (fm.ascent + fm.descent) / 2, text)
+            canvas.drawText(p.text, cx, cy - (fm.ascent + fm.descent) / 2, text)
+            if (p.more) { paint.color = theme.label; for (i in -1..1) canvas.drawCircle(cx + i * 4 * density, cy + 21 * density, density, paint) }
         }
         alternates?.let { a ->
-            val radius = 10f * density
-            shadow.color = theme.popupShadow
-            canvas.drawRoundRect(a.panel.left, a.panel.top + 2 * density, a.panel.right, a.panel.bottom + 2 * density, radius, radius, shadow)
-            paint.color = theme.popup
-            canvas.drawRoundRect(a.panel, radius, radius, paint)
+            // The rest of the keyboard steps back.
+            paint.color = androidx.core.graphics.ColorUtils.setAlphaComponent(theme.panel, 0x99)
+            canvas.drawRect(0f, keyboardTop, width.toFloat(), height.toFloat(), paint)
+            drawRaised(canvas, a.panel, min(a.panel.height() / 2, 34 * density))
             a.items.forEachIndexed { i, item ->
-                val cell = RectF(a.panel.left + i * a.cell, a.panel.top, a.panel.left + (i + 1) * a.cell, a.panel.bottom)
-                if (i == a.selected) {
-                    paint.color = theme.accent
-                    canvas.drawRoundRect(RectF(cell).apply { inset(2 * density, 3 * density) }, 7 * density, 7 * density, paint)
-                }
-                text.color = if (i == a.selected) 0xFFFFFFFF.toInt() else theme.label
-                text.textSize = 22f * density
+                val c = a.cells[i]
+                val chosen = i == a.selected
+                if (chosen) { paint.color = theme.action; canvas.drawCircle(c.centerX(), c.centerY(), min(c.width(), c.height()) / 2, paint) }
+                text.color = if (chosen) theme.onAction else theme.label
+                text.textSize = 24f * density
                 val fm = text.fontMetrics
-                canvas.drawText(item, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2, text)
+                canvas.drawText(item, c.centerX(), c.centerY() - (fm.ascent + fm.descent) / 2, text)
             }
         }
     }
+
+    /** A popup shape with a soft shadow below it. */
+    private fun drawRaised(canvas: Canvas, r: RectF, radius: Float) {
+        paint.color = theme.popup
+        paint.setShadowLayer(5 * density, 0f, 1.5f * density, theme.popupShadow)
+        canvas.drawRoundRect(r, radius, radius, paint)
+        paint.clearShadowLayer()
+    }
+}
+
+/** Gboard's typeface where the phone has it, else the phone's own. */
+object KeyFonts {
+    val regular: Typeface = family("google-sans-text") ?: Typeface.DEFAULT
+    val medium: Typeface = family("google-sans-text-medium") ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
+
+    /** Android answers with its default when it does not know a family. */
+    private fun family(name: String): Typeface? = Typeface.create(name, Typeface.NORMAL)
+        .takeIf { it != Typeface.DEFAULT && it != Typeface.create("no-such-family", Typeface.NORMAL) }
 }

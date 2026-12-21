@@ -144,11 +144,11 @@ abstract class UiTest {
         }
     }
 
-    /** Back from suggestions to the toolbar (the x at the end of the suggestion row). */
+    /** Back from suggestions to the toolbar (the round button before the suggestions). */
     protected fun showToolbar() {
         repeat(3) {
             if (has(By.desc("Translate"), 1_500)) return
-            if (has(By.desc("Close suggestions"), 1_500)) tap("Close suggestions")
+            if (has(By.desc("Show toolbar"), 1_500)) tap("Show toolbar")
         }
     }
 

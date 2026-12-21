@@ -41,7 +41,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
@@ -107,7 +107,10 @@ val LocalKbScale = staticCompositionLocalOf { KbScale(1f) }
 
 @Composable private fun k(v: Float): Dp = LocalKbScale.current.dp(v)
 @Composable private fun ks(v: Float): TextUnit = LocalKbScale.current.sp(v)
-@Composable private fun style(size: Float, weight: FontWeight = FontWeight.Normal) = TextStyle(fontSize = ks(size), fontWeight = weight, lineHeight = ks(size * 1.25f))
+@Composable private fun style(size: Float, weight: FontWeight = FontWeight.Normal) = TextStyle(fontFamily = keyFamily, fontSize = ks(size), fontWeight = weight, lineHeight = ks(size * 1.25f))
+
+/** The same typeface as on the keys. */
+private val keyFamily by lazy { androidx.compose.ui.text.font.FontFamily(KeyFonts.regular) }
 
 /** What the Compose parts of the keyboard can ask for. */
 interface ImeActions {
@@ -161,8 +164,7 @@ private fun Modifier.press(onClick: () -> Unit, onLongClick: (() -> Unit)? = nul
 private fun Glass(shape: Shape, modifier: Modifier = Modifier, fill: Color? = null, content: @Composable () -> Unit) {
     val t = LocalKb.current
     Box(
-        modifier.clip(shape).background(fill ?: t.glass)
-            .border(0.6.dp, if (t.isDark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.7f), shape),
+        modifier.clip(shape).background(fill ?: t.glass),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -203,26 +205,37 @@ fun TopStrip(controller: KeyboardController, ui: ImeUiState, actions: ImeActions
     }
 }
 
+/** One of Gboard's toolbar chips. */
+@Composable
+private fun ToolChip(icon: Int, label: String, modifier: Modifier, onClick: () -> Unit) {
+    val t = LocalKb.current
+    Box(modifier.height(32.dp).clip(RoundedCornerShape(12.dp)).background(t.chip).press(onClick, label = label), contentAlignment = Alignment.Center) {
+        Icon(icon, 22.dp, t.toolbarIcon)
+    }
+}
+
+/** Gboard's toolbar: chips of one height with 6 dp between them, and a bare microphone at the end. */
 @Composable
 private fun Toolbar(ui: ImeUiState, actions: ImeActions) {
     val t = LocalKb.current
-    Row(Modifier.fillMaxSize().padding(start = k(8f), end = k(8f)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(k(8f))) {
-        // Improve: the wide blue capsule (iOS ImproveMorphButton).
-        Glass(CircleShape, Modifier.height(k(36f)).press(actions::improve, label = "Improve"), fill = t.accentC) {
-            Row(Modifier.padding(horizontal = k(11f)), verticalAlignment = Alignment.CenterVertically) {
-                Icon(R.drawable.kb_improve, k(18f), Color.White)
-                Spacer(Modifier.width(k(6f)))
-                Text("Improve", style = style(15f, FontWeight.Medium), color = Color.White, maxLines = 1)
-            }
+    Row(Modifier.fillMaxSize().padding(start = 5.dp, end = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.height(32.dp).clip(RoundedCornerShape(12.dp)).background(t.accentC).press(actions::improve, label = "Improve").padding(horizontal = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(R.drawable.kb_improve, 18.dp, Color.White)
+            Spacer(Modifier.width(6.dp))
+            Text("Improve", style = TextStyle(fontFamily = keyFamily, fontSize = 15.sp, fontWeight = FontWeight.Medium), color = Color.White, maxLines = 1)
         }
-        CircleButton(R.drawable.kb_translate, "Translate", 19f, onClick = actions::translate)
-        CircleButton(R.drawable.icon_keyboard_mic, "Voice typing", 18f, onClick = actions::voice)
-        CircleButton(R.drawable.kb_clipboard, "Clipboard", 18f, onClick = actions::clipboard)
-        Spacer(Modifier.weight(1f))
+        ToolChip(R.drawable.kb_g_translate, "Translate", Modifier.weight(1f), actions::translate)
+        ToolChip(R.drawable.kb_g_clipboard, "Clipboard", Modifier.weight(1f), actions::clipboard)
+        ToolChip(R.drawable.kb_g_settings, "Settings", Modifier.weight(1f), actions::settings)
         AnimatedVisibility(ui.banner != null, enter = scaleIn(initialScale = 0.85f) + fadeIn(), exit = scaleOut(targetScale = 0.85f) + fadeOut()) {
             ui.banner?.let { NoticeChip(it, actions::bannerAction) }
         }
-        CircleButton(R.drawable.kb_settings, "Settings", 18f, onClick = actions::settings)
+        Box(Modifier.width(40.dp).fillMaxHeight().press(actions::voice, label = "Voice typing"), contentAlignment = Alignment.Center) {
+            Icon(R.drawable.kb_g_mic, 24.dp, Color(t.label))
+        }
     }
 }
 
@@ -252,34 +265,40 @@ private fun NoticeChip(banner: KeyboardBanner, onClick: () -> Unit) {
     }
 }
 
+/** Gboard's suggestions: the round toolbar button, three words with thin lines between them, and Improve at the end. */
 @Composable
 private fun SuggestionRow(controller: KeyboardController, actions: ImeActions) {
     val t = LocalKb.current
-    Row(Modifier.fillMaxSize().padding(horizontal = k(8f)), verticalAlignment = Alignment.CenterVertically) {
-        CircleButton(R.drawable.kb_improve, "Improve", 18f, accent = true, onClick = actions::improve)
+    Row(Modifier.fillMaxSize().padding(horizontal = 5.7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(t.chip).press(actions::hideSuggestions, label = "Show toolbar"), contentAlignment = Alignment.Center) {
+            Icon(R.drawable.kb_g_apps, 22.dp, t.toolbarIcon)
+        }
         Row(Modifier.weight(1f).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             controller.strip.slots.forEachIndexed { i, s ->
-                if (i > 0) Box(Modifier.width(1.dp).height(k(20f)).background(t.divider))
+                if (i > 0) Box(Modifier.width(1.dp).height(23.dp).background(t.divider))
                 val source = remember { MutableInteractionSource() }
                 val pressed by source.collectIsPressedAsState()
                 Box(
-                    Modifier.weight(1f).fillMaxHeight().padding(vertical = k(5f), horizontal = k(3f)).clip(RoundedCornerShape(k(10f)))
+                    Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp, horizontal = 3.dp).clip(RoundedCornerShape(12.dp))
                         .background(if (pressed && s != null) t.suggestionPressed else Color.Transparent)
                         .then(if (s != null) Modifier.semantics { contentDescription = "suggestion ${s.text}" } else Modifier)
                         .clickable(source, null, enabled = s != null) { s?.let(actions::pick) },
                     contentAlignment = Alignment.Center,
                 ) {
                     if (s != null) {
-                        val isBest = i == 1 || (s.kind == Suggestion.Kind.CORRECTION && controller.strip.autocorrection == s.text)
+                        // Only a word that space is about to put in stands out.
+                        val replaces = s.kind == Suggestion.Kind.CORRECTION && controller.strip.autocorrection == s.text
                         Text(
-                            s.displayText, style = style(16f, if (isBest) FontWeight.SemiBold else FontWeight.Normal), color = t.glassText,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                            s.displayText, style = TextStyle(fontFamily = keyFamily, fontSize = 18.sp, fontWeight = if (replaces) FontWeight.SemiBold else FontWeight.Normal),
+                            color = t.glassText, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                         )
                     }
                 }
             }
         }
-        CircleButton(R.drawable.kb_close, "Close suggestions", 14f, diameter = 32f, onClick = actions::hideSuggestions)
+        Box(Modifier.size(34.dp).clip(CircleShape).background(t.accentC).press(actions::improve, label = "Improve"), contentAlignment = Alignment.Center) {
+            Icon(R.drawable.kb_improve, 18.dp, Color.White)
+        }
     }
 }
 
@@ -692,56 +711,67 @@ private fun EmojiPanel(ui: ImeUiState, controller: KeyboardController, actions: 
     }
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
-    // Section start positions in the grid (each section has a header).
+    // Section start positions in the grid (each section has a heading).
     val starts = remember(sections) {
         var n = 0
         sections.map { (_, list) -> n.also { n += 1 + list.size } }
     }
-    val currentSection by androidx.compose.runtime.remember(starts) {
+    val currentSection by remember(starts) {
         androidx.compose.runtime.derivedStateOf { starts.indexOfLast { it <= gridState.firstVisibleItemIndex }.coerceAtLeast(0) }
     }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(t.emojiArea)) {
+        // Gboard's categories: one icon each, the current one underlined.
+        Row(Modifier.fillMaxWidth().height(k(42f)).padding(horizontal = k(4f)), verticalAlignment = Alignment.CenterVertically) {
+            sections.forEachIndexed { i, (cat, _) ->
+                val current = i == currentSection
+                Box(Modifier.weight(1f).fillMaxHeight().press({ scope.launchScroll(gridState, starts.getOrElse(i) { 0 }) }, label = cat.title), contentAlignment = Alignment.Center) {
+                    Icon(categoryIcon(cat), k(21f), if (current) t.emojiTab else t.glassMutedIcon.copy(alpha = 0.75f))
+                    if (current) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = k(3f)).width(k(24f)).height(2.dp).background(t.emojiTab))
+                }
+            }
+        }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             if (catalog == null) return@BoxWithConstraints
-            val rows = 5
-            val cell = maxHeight / rows
-            LazyHorizontalGrid(
-                GridCells.Fixed(rows), Modifier.fillMaxSize(), state = gridState,
-                contentPadding = PaddingValues(horizontal = k(6f)),
-            ) {
+            val columns = maxOf(9, (maxWidth / k(52f)).toInt())
+            val cell = (maxWidth - k(8f)) / columns
+            LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(), state = gridState, contentPadding = PaddingValues(horizontal = k(4f))) {
                 sections.forEach { (cat, list) ->
                     item(key = "h_${cat.id}", span = { GridItemSpan(maxLineSpan) }) {
-                        Box(Modifier.fillMaxHeight().width(k(if (cat == sections.first().first) 2f else 26f)), contentAlignment = Alignment.TopCenter) {
-                            Text(cat.title.uppercase().take(1), style = style(1f), color = Color.Transparent)
-                        }
+                        Text(cat.title.uppercase(), style = style(12f, FontWeight.Medium).copy(letterSpacing = 1.2.sp), color = t.glassSecondary,
+                            modifier = Modifier.padding(start = k(8f), top = k(6f), bottom = k(4f)))
                     }
                     items(list, key = { "${cat.id}_$it" }) { e ->
-                        Box(Modifier.size(cell).press({ actions.insert(e); prefs.addRecentEmoji(e) }, label = e), contentAlignment = Alignment.Center) {
-                            Text(e, fontSize = ks(28f))
+                        Box(Modifier.height(minOf(cell, k(46f))).press({ actions.insert(e); prefs.addRecentEmoji(e) }, label = e), contentAlignment = Alignment.Center) {
+                            Text(e, fontSize = ks(27f))
                         }
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().height(k(44f)).padding(horizontal = k(6f)), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.height(k(34f)).widthIn(min = k(46f)).clip(RoundedCornerShape(k(8f))).background(Color(t.functionKey)).press(actions::closePanel, label = "ABC"),
-                contentAlignment = Alignment.Center) {
-                Text(controller.language.lettersLabel, style = style(15f, FontWeight.Medium), color = t.glassText, modifier = Modifier.padding(horizontal = k(8f)))
+        Box(Modifier.fillMaxWidth().height(k(50f)).background(t.emojiBar)) {
+            Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().width(k(66f)).press(actions::closePanel, label = "ABC"), contentAlignment = Alignment.Center) {
+                Text(controller.language.lettersLabel, style = style(17f, FontWeight.Medium), color = t.glassText)
             }
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                sections.forEachIndexed { i, (cat, _) ->
-                    Box(Modifier.size(k(30f)).clip(CircleShape).background(if (i == currentSection) t.accentSoft else Color.Transparent)
-                        .press({ scope.launchScroll(gridState, starts.getOrElse(i) { 0 }) }, label = cat.title), contentAlignment = Alignment.Center) {
-                        Text(cat.symbol, fontSize = ks(17f), modifier = Modifier.alpha(if (i == currentSection) 1f else 0.55f))
-                    }
-                }
+            Box(Modifier.align(Alignment.Center).size(k(37f)).clip(CircleShape).background(t.actionC), contentAlignment = Alignment.Center) {
+                Icon(R.drawable.kb_g_smiley, k(23f), t.onActionC)
             }
-            Box(Modifier.height(k(34f)).width(k(46f)).clip(RoundedCornerShape(k(8f))).background(Color(t.functionKey)).press(actions::backspace, label = "delete"),
-                contentAlignment = Alignment.Center) {
-                Text("⌫", style = style(18f), color = t.glassText)
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(k(60f)).press(actions::backspace, label = "delete"), contentAlignment = Alignment.Center) {
+                Icon(R.drawable.kb_g_backspace, k(24f), t.glassText)
             }
         }
     }
+}
+
+private fun categoryIcon(c: EmojiCategory): Int = when (c) {
+    EmojiCategory.RECENT -> R.drawable.kb_cat_recent
+    EmojiCategory.SMILEYS -> R.drawable.kb_cat_smileys
+    EmojiCategory.ANIMALS -> R.drawable.kb_cat_animals
+    EmojiCategory.FOOD -> R.drawable.kb_cat_food
+    EmojiCategory.ACTIVITY -> R.drawable.kb_cat_activity
+    EmojiCategory.TRAVEL -> R.drawable.kb_cat_travel
+    EmojiCategory.OBJECTS -> R.drawable.kb_cat_objects
+    EmojiCategory.SYMBOLS -> R.drawable.kb_cat_symbols
+    EmojiCategory.FLAGS -> R.drawable.kb_cat_flags
 }
 
 private fun kotlinx.coroutines.CoroutineScope.launchScroll(state: androidx.compose.foundation.lazy.grid.LazyGridState, index: Int) {

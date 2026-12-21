@@ -81,7 +81,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     private var voiceTimer: Job? = null
     private var transcribeJob: Job? = null
 
-    private var root: FrameLayout? = null
+    private var root: KeyboardFrame? = null
     private var keys: KeysView? = null
     private var stripView: ComposeView? = null
     private var panelView: ComposeView? = null
@@ -139,9 +139,10 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             addView(strip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, stripHeight()))
             addView(keysView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        val frame = KeyboardFrame(ctx, column).apply {
-            addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val above = popupRoom()
+        val frame = KeyboardFrame(ctx, column, above).apply {
+            addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = above })
+            addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { topMargin = above })
             addView(popupView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             setViewTreeLifecycleOwner(this@NeuralKeyIme)
             setViewTreeViewModelStoreOwner(this@NeuralKeyIme)
@@ -157,7 +158,8 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             insets
         }
         root = frame; keys = keysView; stripView = strip; panelView = panel; popup = popupView
-        popupView.keysOffsetY = stripHeight().toFloat()
+        popupView.keyboardTop = above.toFloat()
+        popupView.keysOffsetY = (above + stripHeight()).toFloat()
         applyTheme()
         applyLayout()
         // Show the panel view only while a panel or dialog is open (so it never blocks the keys).
@@ -172,24 +174,50 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     }
 
     /**
-     * As tall as the toolbar and keys, never more. A plain FrameLayout would take the whole screen,
+     * As tall as the toolbar and keys, plus see-through room [above] for the key popups. A plain FrameLayout would take the whole screen,
      * because the panel and the key previews fill whatever height they are offered.
      */
-    private class KeyboardFrame(context: android.content.Context, private val column: View) : FrameLayout(context) {
+    private class KeyboardFrame(context: android.content.Context, private val column: View, private val above: Int) : FrameLayout(context) {
+        private val background = android.graphics.Paint()
+
+        init { setWillNotDraw(false) }
+
+        fun setPanelColor(color: Int) { background.color = color; invalidate() }
+
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            canvas.drawRect(0f, above.toFloat(), width.toFloat(), height.toFloat(), background)
+        }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
             column.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(column.measuredHeight + paddingTop + paddingBottom, MeasureSpec.EXACTLY))
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(above + column.measuredHeight + paddingTop + paddingBottom, MeasureSpec.EXACTLY))
         }
     }
 
     @androidx.compose.runtime.Composable
     private fun Themed(content: @androidx.compose.runtime.Composable () -> Unit) {
         val d = resources.displayMetrics
-        KbTheming(ui.theme, KeyboardMetrics.unit(d) / d.density, content)
+        KbTheming(ui.theme, KeyboardMetrics.sizes(d).panelScale, content)
     }
 
-    private fun stripHeight(): Int = (KeyboardMetrics.STRIP * KeyboardMetrics.unit(resources.displayMetrics)).roundToInt()
+    private fun stripHeight(): Int = KeyboardMetrics.sizes(resources.displayMetrics).strip.roundToInt()
+
+    /** The long-press grid of the top row rises this far above the toolbar, over the app. */
+    private fun popupRoom(): Int = (72 * resources.displayMetrics.density).roundToInt()
+
+    /** The room for popups belongs to the app: it is laid out and touched as if it were not there. */
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        val frame = root ?: return
+        if (!frame.isShown || frame.height == 0) return
+        val at = IntArray(2)
+        frame.getLocationInWindow(at)
+        val top = at[1] + popupRoom()
+        outInsets.contentTopInsets = top
+        outInsets.visibleTopInsets = top
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_VISIBLE
+    }
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
@@ -306,7 +334,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         val theme = if (dark) KbTheme.DARK else KbTheme.LIGHT
         ui.theme = theme
         keys?.theme = theme
-        root?.setBackgroundColor(theme.panel)
+        root?.setPanelColor(theme.panel)
         window?.window?.navigationBarColor = theme.panel
         // The phone's own hide and switch-keyboard icons sit on our panel: dark ones on the light theme.
         window?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightNavigationBars = !dark }
@@ -316,11 +344,11 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         val k = keys ?: return
         if (!::controller.isInitialized) return
         val f = controller.field
-        val primary = f.returnKind != ReturnKind.RETURN
-        val config = LayoutConfig(controller.language, f.kind, f.returnKind, primary, showsGlobeBadge = true)
+        val config = LayoutConfig(controller.language, f.kind, f.returnKind, showsGlobeBadge = true)
         k.setLayout(controller.layer, config)
         k.shift = controller.shift
-        k.spaceLabel = controller.language.nativeName
+        // Like Gboard, the space bar names the language only when there are several to switch between.
+        k.spaceLabel = if (ui.languages.size > 1) controller.language.nativeName else ""
         k.returnLabel = when (f.returnKind) {
             ReturnKind.RETURN -> null
             ReturnKind.GO -> "go"

@@ -2,52 +2,58 @@ package com.neuralkey.aikeyboard.ime
 
 import androidx.compose.ui.graphics.Color
 
-/** The keyboard's colors in light and dark (iOS AppColor keyboard*), for the keys view and the panels. */
+/** The keyboard's colors in light and dark, measured from Gboard, for the keys view and the panels. */
 data class KbTheme(
     val isDark: Boolean,
     val panel: Int,
     val key: Int,
-    val keyPressed: Int,
     val functionKey: Int,
+    /** The round ?123 / ABC key. */
+    val layerKey: Int,
+    /** The round enter key, and what is selected. */
+    val action: Int,
     val label: Int,
-    val secondaryLabel: Int,
-    val primary: Int,
-    val primaryPressed: Int,
+    /** The text on [layerKey] and [action], which are light in both themes. */
+    val onAction: Int,
+    val hint: Int,
     val popup: Int,
     val popupShadow: Int,
-    val accent: Int,
 ) {
-    // Compose colors for the panels.
+    // Compose colors for the toolbar and panels.
     val panelC get() = Color(panel)
-    val glass get() = if (isDark) Color.White.copy(alpha = 0.13f) else Color.White.copy(alpha = 0.55f)
-    val glassText get() = if (isDark) Color(0xFFE6E6E6) else Color.Black
-    val glassSecondary get() = if (isDark) Color(0xFF949494) else Color(0x9E3C3C43)
-    val glassMutedIcon get() = if (isDark) Color(0x99EBEBF5) else Color(0x9E3C3C43)
-    val toolbarIcon get() = if (isDark) Color(0xFFE6E6E6) else Color(0xFF606060)
-    val divider get() = if (isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
+    val chip get() = Color(key)
+    val glass get() = Color(key)
+    val glassText get() = Color(label)
+    val glassSecondary get() = Color(hint)
+    val glassMutedIcon get() = Color(hint)
+    val toolbarIcon get() = if (isDark) Color.White else Color(0xFF333333)
+    val divider get() = if (isDark) Color(0xFF46464C) else Color(0xFFC7C6CF)
+    val actionC get() = Color(action)
+    val onActionC get() = Color(onAction)
+    val emojiArea get() = if (isDark) Color(panel) else Color.White
+    val emojiBar get() = if (isDark) Color(key) else Color(panel)
+    val emojiTab get() = if (isDark) Color(0xFFDAE2FF) else Color(0xFF3F5A9A)
     val accentC get() = Color(0xFF0D59F2)
     val accentSoft get() = if (isDark) Color(0xFF0D59F2).copy(alpha = 0.28f) else Color(0xFF0D59F2).copy(alpha = 0.12f)
     val replace get() = if (isDark) Color(0xFF13295C) else Color(0xFF0D59F2).copy(alpha = 0.25f)
     val menu get() = if (isDark) Color(0xFF3A3A3C) else Color.White
     val scrim get() = if (isDark) Color.Black.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.18f)
-    val shimmer get() = if (isDark) Color.White.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.6f)
-    val suggestionPressed get() = if (isDark) Color.White.copy(alpha = 0.26f) else Color.White.copy(alpha = 0.85f)
+    val shimmer get() = if (isDark) Color.White.copy(alpha = 0.2f) else Color(0xFFDDE2F9)
+    val suggestionPressed get() = Color(functionKey)
     val danger get() = Color(0xFFFF3B30)
     val refill get() = Color(0xFFF64640)
     val update get() = if (isDark) Color(0xFFF59E0B) else Color(0xFFE8860C)
 
     companion object {
         val LIGHT = KbTheme(
-            isDark = false, panel = 0xFFE3E4E8.toInt(), key = 0xFFFDFDFE.toInt(), keyPressed = 0xFFC9C9CE.toInt(),
-            functionKey = 0xFFFDFDFE.toInt(), label = 0xFF000000.toInt(), secondaryLabel = 0x99000000.toInt(),
-            primary = 0xFF0088FF.toInt(), primaryPressed = 0xFF0070D6.toInt(), popup = 0xFFFCFCFC.toInt(),
-            popupShadow = 0x38000000, accent = 0xFF0D59F2.toInt(),
+            isDark = false, panel = 0xFFF1F0F7.toInt(), key = 0xFFFFFFFF.toInt(), functionKey = 0xFFDDE2F9.toInt(),
+            layerKey = 0xFFC0C6DD.toInt(), action = 0xFFB2C5FF.toInt(), label = 0xFF1A1B21.toInt(), onAction = 0xFF1A1B21.toInt(),
+            hint = 0xFF45464F.toInt(), popup = 0xFFFFFFFF.toInt(), popupShadow = 0x40000000,
         )
         val DARK = KbTheme(
-            isDark = true, panel = 0xFF181818.toInt(), key = 0xFF3C3C3C.toInt(), keyPressed = 0xFF2A2A2A.toInt(),
-            functionKey = 0xFF3C3C3C.toInt(), label = 0xFFFFFFFF.toInt(), secondaryLabel = 0x99FFFFFF.toInt(),
-            primary = 0xFF0088FF.toInt(), primaryPressed = 0xFF0070D6.toInt(), popup = 0xFF575757.toInt(),
-            popupShadow = 0x80000000.toInt(), accent = 0xFF0D59F2.toInt(),
+            isDark = true, panel = 0xFF1A1B21.toInt(), key = 0xFF2F3036.toInt(), functionKey = 0xFF46464C.toInt(),
+            layerKey = 0xFFA5AAC1.toInt(), action = 0xFFDAE2FF.toInt(), label = 0xFFFFFFFF.toInt(), onAction = 0xFF1A1B21.toInt(),
+            hint = 0xFFC6C6D0.toInt(), popup = 0xFF2F3036.toInt(), popupShadow = 0x80000000.toInt(),
         )
     }
 }

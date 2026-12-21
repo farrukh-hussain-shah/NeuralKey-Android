@@ -56,7 +56,7 @@ class ScreenSizesTest : UiTest() {
         typeKeys("hello th")
         Thread.sleep(700)
         screenshot("${tag}_3typing")
-        measure(s, "typing", listOf("Improve", "Close suggestions"), listOf("q", "p", "space", "done"))
+        measure(s, "typing", listOf("Improve", "Show toolbar"), listOf("q", "p", "space", "done"))
         assertTrue("${s.name}: the text arrives", fieldText().startsWith("hello", ignoreCase = true))
         val field = fieldOnScreen()
         val top = key("q").visibleBounds.top
