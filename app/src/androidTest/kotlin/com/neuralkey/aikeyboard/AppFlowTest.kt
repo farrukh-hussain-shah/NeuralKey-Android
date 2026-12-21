@@ -156,7 +156,9 @@ class AppFlowTest : UiTest() {
         assertTrue("Copied text is listed", has(By.text("Copied by the test"), 6_000))
         screenshot("23_clipboard")
         waitFor(By.text("Copied by the test")).click()
-        assertTrue(fieldText().contains("Copied by the test"))
+        val end = System.currentTimeMillis() + 5_000
+        while (!fieldText().contains("Copied by the test") && System.currentTimeMillis() < end) Thread.sleep(200)
+        assertTrue("The clip is in the field: '${fieldText()}'", fieldText().contains("Copied by the test"))
     }
 
     @Test fun test43EmojiPanel() {

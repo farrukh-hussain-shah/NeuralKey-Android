@@ -3,6 +3,9 @@
 sleep 20
 adb shell locksettings set-disabled true; adb shell wm dismiss-keyguard; adb shell svc power stayon true
 adb logcat -G 16M
+# Emulators have a physical keyboard; Android then hides on-screen keyboards unless this is on.
+echo "HARDKB show_ime_with_hard_keyboard was: $(adb shell settings get secure show_ime_with_hard_keyboard) config: $(adb shell am get-config | head -1 | cut -c1-160)" | tee hardkb.txt
+adb shell settings put secure show_ime_with_hard_keyboard 1
 adb install -r "$(find apks -name 'app-debug.apk')" && adb install -r -t "$(find apks -name 'app-debug-androidTest.apk')" || exit 1
 adb logcat -c
 # Kept while the tests run: the newest emulators can crash and take their files with them.

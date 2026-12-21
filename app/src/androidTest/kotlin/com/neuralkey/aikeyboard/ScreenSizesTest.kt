@@ -40,6 +40,11 @@ class ScreenSizesTest : UiTest() {
         Thread.sleep(2_500)
         val tag = "api${Build.VERSION.SDK_INT}_${s.name}"
         goHome()
+        // Some versions drop the first rotation request.
+        for (i in 0 until 4) {
+            if (!s.landscape || device.displayWidth > device.displayHeight) break
+            device.setOrientationNatural(); Thread.sleep(700); device.setOrientationLeft(); Thread.sleep(2_000)
+        }
         if (s.landscape) assertTrue("The screen turned", device.displayWidth > device.displayHeight)
         screenshot("${tag}_1home")
         openKeyboard()
@@ -78,7 +83,10 @@ class ScreenSizesTest : UiTest() {
         freshNodes()
         val w = device.displayWidth
         val h = device.displayHeight
-        fun bounds(d: String): Rect = key(d).visibleBounds
+        fun bounds(d: String): Rect {
+            repeat(5) { try { return key(d).visibleBounds } catch (_: androidx.test.uiautomator.StaleObjectException) { Thread.sleep(300) } }
+            return key(d).visibleBounds
+        }
         val keyRects = keys.associateWith(::bounds)
         val stripRects = strip.associateWith(::bounds)
         val all = keyRects + stripRects
