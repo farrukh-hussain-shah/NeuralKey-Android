@@ -215,6 +215,21 @@ abstract class UiTest {
         return moved || places.any { (c, at) -> key(name(c)).visibleBounds != at }
     }
 
+    /** Holds the key, saves a picture of its choices and lets go, which types the first one. */
+    protected fun hold(desc: String, shot: String) {
+        val at = key(desc).visibleBounds
+        val down = android.os.SystemClock.uptimeMillis()
+        fun send(action: Int) {
+            val e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, at.exactCenterX(), at.exactCenterY(), 0)
+            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.uiAutomation.injectInputEvent(e, true)
+            e.recycle()
+        }
+        send(android.view.MotionEvent.ACTION_DOWN)
+        try { Thread.sleep(1_200); screenshot(shot) } finally { send(android.view.MotionEvent.ACTION_UP) }
+        Thread.sleep(700)
+    }
+
     protected fun clearField() { onField { it.text.clear() }; Thread.sleep(700) }
 
     protected fun typeKeys(text: String) {

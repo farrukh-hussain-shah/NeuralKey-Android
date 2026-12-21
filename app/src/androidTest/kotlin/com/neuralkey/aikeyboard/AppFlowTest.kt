@@ -337,6 +337,28 @@ class AppFlowTest : UiTest() {
         assertTrue(has(By.desc("space"), 4_000))
     }
 
+    /** Holding a key offers its sign and the language's own letters; letting go types the first. */
+    @Test fun test45HoldingKeysInEveryLanguage() {
+        val prefs = context.getSharedPreferences("neuralkey", Context.MODE_PRIVATE)
+        try {
+            for ((code, key, first) in listOf(
+                Triple("en", "f", "_"), Triple("pt", "a", "@"), Triple("es", "ñ", "/"), Triple("fr", "e", "3"), Triple("de", "s", "#"),
+                Triple("ur", "د", "ڈ"), Triple("ar", "ا", "أ"), Triple("hi", "क", "ख"), Triple("ru", "ь", "ъ"),
+            )) {
+                prefs.edit().putString("keyboardLanguages", listOf("en", code).distinct().joinToString(",")).putString("currentKeyboardLanguage", code).commit()
+                goHome()
+                openKeyboard()
+                clearField()
+                // Capitals would show other letters.
+                if (has(By.desc("shift on"), 500)) tap("shift on")
+                hold(key, "45_hold_$code")
+                assertEquals("$code: holding $key", first, fieldText())
+            }
+        } finally {
+            prefs.edit().putString("keyboardLanguages", "en").putString("currentKeyboardLanguage", "en").commit()
+        }
+    }
+
     @Test fun test44GlobeOpensKeyboardLanguages() {
         goHome()
         openKeyboard()

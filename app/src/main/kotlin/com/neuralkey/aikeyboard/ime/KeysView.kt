@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.neuralkey.aikeyboard.R
+import com.neuralkey.core.keyboard.KeyboardLanguage
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -228,6 +229,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         when (val a = k.action) {
             is KeyAction.Text -> {
                 val value = displayText(a.value, k)
+                val corner = HeldChoices.corner(k, isShifted, config?.language ?: KeyboardLanguage.ENGLISH)
                 textPaint.textSize = letterUnit * when {
                     value.length > 2 -> 15f
                     p.row == SIDE_ROW -> 18f
@@ -242,7 +244,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
                 val cy = when {
                     k.subtitle != null -> r.centerY() - 5f * unit
                     low -> r.centerY() + 4.2f * unit
-                    k.hint != null -> r.centerY() + 0.5f * unit
+                    corner != null -> r.centerY() + 0.5f * unit
                     else -> r.centerY()
                 }
                 // The phone's own check mark is a heavy one: use the thin check of the enter key.
@@ -253,7 +255,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
                     smallPaint.color = theme.hint
                     drawCentered(canvas, it, r.centerX(), r.centerY() + 14f * unit, smallPaint)
                 }
-                k.hint?.let {
+                corner?.let {
                     smallPaint.textSize = 11.5f * unit
                     smallPaint.color = if (color == theme.label) theme.hint else color
                     // In the corner; on wide keys (landscape) a little further in.
@@ -477,7 +479,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
             if (t.committed || t.sliding || t.longPressed || now - t.downAt < LONG_PRESS - 20) continue
             when (t.key.key.action) {
                 is KeyAction.Text -> {
-                    val list = KeyLayout.heldChoices(t.key.key, layer == Layer.LETTERS && shift != ShiftState.OFF)
+                    val list = heldChoices(t.key.key)
                     if (list.isNotEmpty()) {
                         t.alternates = list
                         t.alternateIndex = 0
@@ -512,13 +514,17 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         return state
     }
 
+    private val isShifted get() = layer == Layer.LETTERS && shift != ShiftState.OFF
+
+    private fun heldChoices(k: Key) = HeldChoices.of(k, isShifted, config?.language ?: KeyboardLanguage.ENGLISH)
+
     private fun hasPreview(k: Key) = k.action is KeyAction.Text && k.style == KeyStyle.CHARACTER &&
         (layer == Layer.LETTERS || layer == Layer.NUMBERS || layer == Layer.SYMBOLS)
 
     private fun showPreview(t: Touch) {
         val k = t.key.key
         if (hasPreview(k)) popup.showPreview(t.pointerId, t.key.rect, displayText((k.action as KeyAction.Text).value, k), unit,
-            if (layer == Layer.LETTERS) config?.language?.letterFontScale ?: 1f else 1f, KeyLayout.heldChoices(k, false).isNotEmpty())
+            if (layer == Layer.LETTERS) config?.language?.letterFontScale ?: 1f else 1f, heldChoices(k).isNotEmpty())
         else popup.hide(t.pointerId)
     }
 
@@ -714,9 +720,14 @@ class KeyPopupView(context: Context) : View(context) {
                 val chosen = i == a.selected
                 if (chosen) { paint.color = theme.action; canvas.drawCircle(c.centerX(), c.centerY(), min(c.width(), c.height()) / 2, paint) }
                 text.color = if (chosen) theme.onAction else theme.label
+                // A mark that sits on a letter is shown on a dotted circle.
+                val shown = if (item.length == 1 && item[0] in '\u0610'..'\u0670' && Character.getType(item[0]) == Character.NON_SPACING_MARK.toInt()) "\u25CC$item" else item
                 text.textSize = 24f * density
+                val room = c.width() - 8 * density
+                val wide = text.measureText(shown)
+                if (wide > room) text.textSize *= room / wide
                 val fm = text.fontMetrics
-                canvas.drawText(item, c.centerX(), c.centerY() - (fm.ascent + fm.descent) / 2, text)
+                canvas.drawText(shown, c.centerX(), c.centerY() - (fm.ascent + fm.descent) / 2, text)
             }
         }
     }

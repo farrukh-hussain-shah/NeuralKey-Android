@@ -87,7 +87,7 @@ object KeyboardMetrics {
     fun sizes(metrics: android.util.DisplayMetrics) = sizes(metrics.widthPixels, metrics.heightPixels, metrics.density)
 }
 
-/** One key; [width] is in columns, of which the keyboard has [KeyLayout.COLUMNS]. [hint] is the small character in the corner. */
+/** One key; [width] is in columns, of which the keyboard has [KeyLayout.COLUMNS]. [hint] is the digit in the corner. */
 data class Key(
     val id: String,
     val action: KeyAction,
@@ -96,6 +96,10 @@ data class Key(
     val label: String? = null,
     val hint: String? = null,
     val subtitle: String? = null,
+    /** A letter's sign from the ?123 page, offered when the key is held. */
+    val sign: String? = null,
+    /** Exactly what holding the key offers, where the usual choices make no sense. */
+    val holds: List<String>? = null,
 )
 
 /** A row of keys that starts [inset] columns from the left. */
@@ -115,58 +119,6 @@ data class LayoutConfig(
 object KeyLayout {
     const val COLUMNS = 10f
     private const val SIDE = 1.5f
-
-    /** What holding a key offers, in Gboard's order: the first is nearest the finger. */
-    val alternates: Map<String, List<String>> = mapOf(
-        "a" to listOf("á", "à", "â", "ä", "æ", "ã", "å", "ā"),
-        "c" to listOf("ç", "ć", "č"),
-        "e" to listOf("é", "è", "ê", "ë", "ē"),
-        "i" to listOf("í", "î", "ï", "ī", "ì", "į"),
-        "l" to listOf("ł"),
-        "n" to listOf("ñ", "ń"),
-        "o" to listOf("ó", "ô", "ö", "ò", "œ", "ø", "ō", "õ"),
-        "s" to listOf("ß", "ś", "š"),
-        "u" to listOf("ú", "û", "ü", "ù", "ū"),
-        "y" to listOf("ÿ"),
-        "z" to listOf("ž", "ź", "ż"),
-        "0" to listOf("°", "∅"),
-        "1" to listOf("½", "⅓", "¼"),
-        "2" to listOf("²", "⅔"),
-        "3" to listOf("³", "¾"),
-        "-" to listOf("–", "—", "·", "_"),
-        "+" to listOf("±"),
-        "=" to listOf("≠", "≈", "∞"),
-        "*" to listOf("★", "†", "‡"),
-        "%" to listOf("‰", "℅"),
-        "€" to listOf("$", "£", "¥", "₩", "₽", "¢"),
-        "$" to listOf("€", "£", "¥", "₹", "₩", "₽", "¢"),
-        "£" to listOf("$", "€", "¥", "₩", "₽", "¢"),
-        "₹" to listOf("$", "€", "£", "¥"),
-        "&" to listOf("§"),
-        "." to listOf("…", ",", "?", "!", "#", "@", ":", ";", "-", "'", "\"", "/", "(", ")", "&", "%"),
-        "?" to listOf("¿", "‽"),
-        "!" to listOf("¡"),
-        "'" to listOf("‘", "’", "`", "‚", "‹", "›"),
-        "\"" to listOf("“", "”", "„", "«", "»"),
-        "(" to listOf("<", "{", "["),
-        ")" to listOf(">", "}", "]"),
-        "،" to listOf(",", "؛", "٪", "٭"),
-        "۔" to listOf(".", "،", "؟", "!", "؛", "\u0600", "\u0614", "٭"),
-        "।" to listOf("॥", ".", "?", "!", "ॐ", "ः", "ऽ", "॰"),
-        "\u064B" to listOf("\u064B", "\u064C", "\u064D", "\u064E", "\u064F", "\u0650", "\u0651", "\u0652"),
-        "\u064F" to listOf("\u064F", "\u064E", "\u0650", "\u0651", "\u0657", "\u0670", "\u0652", "\u064B"),
-    )
-
-    fun alternatesFor(value: String, shifted: Boolean): List<String> {
-        val list = alternates[value.lowercase()] ?: return emptyList()
-        return if (shifted) list.map { if (it == "ß") "ẞ" else it.uppercase() } else list
-    }
-
-    /** Everything holding [key] offers: its corner digit first, then the accents. */
-    fun heldChoices(key: Key, shifted: Boolean): List<String> {
-        val value = (key.action as? KeyAction.Text)?.value ?: return emptyList()
-        return listOfNotNull(key.hint) + alternatesFor(value, shifted)
-    }
 
     fun rows(layer: Layer, config: LayoutConfig): List<KeyRow> = when (layer) {
         Layer.LETTERS -> letterRows(config.language) + bottomRow(Layer.LETTERS, config)
@@ -194,13 +146,16 @@ object KeyLayout {
     private fun letterRows(language: KeyboardLanguage): List<KeyRow> {
         val (top, middle, bottom) = language.letterRows
         val width = COLUMNS / maxOf(top.size, middle.size)
-        val first = top.mapIndexed { i, v -> Key("key.$v", KeyAction.Text(v), width, hint = language.digits.getOrNull(i)) }
+        val first = top.mapIndexed { i, v -> Key("key.$v", KeyAction.Text(v), width, hint = (language.digits + "%")[i]) }
+        val middleSigns = MIDDLE_SIGNS.map { if (it == "$") regionCurrency else it }
+        val bottomSigns = marks(language) + listOf("~", "%")
+        fun letters(values: List<String>, signs: List<String>) = values.mapIndexed { i, v -> Key("key.$v", KeyAction.Text(v), width, sign = signs[i]) }
         val room = COLUMNS - bottom.size * width
-        val last = if (language.hasShiftKey) listOf(Key("key.shift", KeyAction.Shift, room / 2, KeyStyle.FUNCTION)) + chars(bottom, width) + backspace(room / 2)
-        else chars(bottom, width) + backspace(room)
+        val last = if (language.hasShiftKey) listOf(Key("key.shift", KeyAction.Shift, room / 2, KeyStyle.FUNCTION)) + letters(bottom, bottomSigns) + backspace(room / 2)
+        else letters(bottom, bottomSigns) + backspace(room)
         return listOf(
             KeyRow((COLUMNS - top.size * width) / 2, first),
-            KeyRow((COLUMNS - middle.size * width) / 2, chars(middle, width)),
+            KeyRow((COLUMNS - middle.size * width) / 2, letters(middle, middleSigns)),
             KeyRow(0f, last),
         )
     }
@@ -208,15 +163,19 @@ object KeyLayout {
     private val regionCurrency: String
         get() = runCatching { Currency.getInstance(Locale.getDefault()).symbol }.getOrNull()?.takeIf { it.length == 1 } ?: "$"
 
+    /** The signs of the ?123 page; letters offer the one at their own place. */
+    private val MIDDLE_SIGNS = listOf("@", "#", "$", "_", "&", "-", "+", "(", ")", "/", "=")
+
+    private fun marks(language: KeyboardLanguage) = when (language) {
+        KeyboardLanguage.ARABIC, KeyboardLanguage.URDU -> listOf("*", "\"", "'", ":", "؛", "!", "؟")
+        else -> listOf("*", "\"", "'", ":", ";", "!", "?")
+    }
+
     private fun numberRows(language: KeyboardLanguage): List<KeyRow> {
-        val marks = when (language) {
-            KeyboardLanguage.ARABIC, KeyboardLanguage.URDU -> listOf("*", "\"", "'", ":", "؛", "!", "؟")
-            else -> listOf("*", "\"", "'", ":", ";", "!", "?")
-        }
         return listOf(
             KeyRow(0f, chars(language.digits, 1f)),
-            KeyRow(0f, chars(listOf("@", "#", regionCurrency, "_", "&", "-", "+", "(", ")", "/"), 1f)),
-            KeyRow(0f, listOf(layerKey(Layer.SYMBOLS, "=\\<", KeyStyle.FUNCTION)) + chars(marks, 1f) + backspace()),
+            KeyRow(0f, chars(MIDDLE_SIGNS.take(10).map { if (it == "$") regionCurrency else it }, 1f)),
+            KeyRow(0f, listOf(layerKey(Layer.SYMBOLS, "=\\<", KeyStyle.FUNCTION)) + chars(marks(language), 1f) + backspace()),
         )
     }
 
@@ -284,10 +243,10 @@ object KeyLayout {
             Key("key.space", KeyAction.Space, side, KeyStyle.FUNCTION),
             backspace(side),
         )
-        val rows = keys.chunked(3).mapIndexed { r, row -> KeyRow(0f, row.map { (v, sub) -> Key("key.$v", KeyAction.Text(v), w, subtitle = sub) } + extras[r]) }
+        val rows = keys.chunked(3).mapIndexed { r, row -> KeyRow(0f, row.map { (v, sub) -> Key("key.$v", KeyAction.Text(v), w, subtitle = sub, holds = emptyList()) } + extras[r]) }
         return rows + KeyRow(0f, listOf(
             Key("key.layer.$toggleLabel", KeyAction.SwitchLayer(toggle), w, KeyStyle.FUNCTION, label = toggleLabel),
-            Key("key.0", KeyAction.Text("0"), w, subtitle = "+"),
+            Key("key.0", KeyAction.Text("0"), w, subtitle = "+", holds = listOf("+")),
             Key("key..", KeyAction.Text("."), w, KeyStyle.FUNCTION),
             Key("key.return", KeyAction.Return, side, KeyStyle.PRIMARY),
         ))

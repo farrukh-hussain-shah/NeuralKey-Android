@@ -1,6 +1,7 @@
 package com.neuralkey.aikeyboard
 
 import com.neuralkey.aikeyboard.ime.FieldKind
+import com.neuralkey.aikeyboard.ime.HeldChoices
 import com.neuralkey.aikeyboard.ime.KeyAction
 import com.neuralkey.aikeyboard.ime.KeyLayout
 import com.neuralkey.aikeyboard.ime.KeyboardMetrics
@@ -85,10 +86,51 @@ class KeyLayoutTest {
     }
 
     @Test fun accentsOnLongPress() {
-        assertTrue("é" in KeyLayout.alternatesFor("e", shifted = false))
-        assertTrue("É" in KeyLayout.alternatesFor("e", shifted = true))
-        assertTrue(KeyLayout.alternatesFor("q", shifted = false).isEmpty())
-        assertTrue("¿" in KeyLayout.alternatesFor("?", shifted = false))
+        assertTrue("é" in held(KeyboardLanguage.ENGLISH, "e"))
+        assertTrue("É" in held(KeyboardLanguage.ENGLISH, "e", shifted = true))
+        assertTrue("¿" in held(KeyboardLanguage.ENGLISH, "?", layer = Layer.NUMBERS))
+    }
+
+    private fun held(language: KeyboardLanguage, value: String, shifted: Boolean = false, layer: Layer = Layer.LETTERS): List<String> =
+        HeldChoices.of(KeyLayout.rows(layer, config(language)).flatMap { it.keys }.first { it.id == "key.$value" }, shifted, language)
+
+    /** No key of any language is without choices, and none offers itself, nothing or the same thing twice. */
+    @Test fun everyCharacterOfEveryLanguageOffersSomethingWhenHeld() {
+        for (language in KeyboardLanguage.entries) for (field in FieldKind.entries) for (layer in listOf(Layer.LETTERS, Layer.NUMBERS, Layer.SYMBOLS)) for (shifted in listOf(false, true)) {
+            for (key in KeyLayout.rows(layer, config(language, field)).flatMap { it.keys }) {
+                val value = (key.action as? KeyAction.Text)?.value ?: continue
+                val shown = if (shifted && layer == Layer.LETTERS && value in language.letterRows.flatten()) language.shifted(value) else value
+                val choices = HeldChoices.of(key, shifted && layer == Layer.LETTERS, language)
+                assertTrue("$language $layer $value offers nothing", choices.isNotEmpty())
+                assertTrue("$language $layer $value offers itself: $choices", shown !in choices)
+                assertTrue("$language $layer $value has an empty choice", choices.none { it.isBlank() })
+                assertEquals("$language $layer $value: $choices", choices.toSet().size, choices.size)
+                if (layer == Layer.LETTERS && value in language.letterRows.flatten()) assertEquals("$language $value corner", choices.first(), HeldChoices.corner(key, shifted, language))
+            }
+        }
+    }
+
+    @Test fun lettersOfferTheSignAtTheirPlaceAndTheLanguagesOwnLetters() {
+        assertEquals("_", held(KeyboardLanguage.ENGLISH, "f").first())
+        assertEquals("@", held(KeyboardLanguage.ENGLISH, "a").first())
+        assertEquals("0", held(KeyboardLanguage.ENGLISH, "p").first())
+        assertEquals(listOf("@", "á", "ã", "à", "â"), held(KeyboardLanguage.PORTUGUESE, "a").take(5))
+        assertEquals("ß", held(KeyboardLanguage.GERMAN, "s")[1])
+        assertEquals("ẞ", held(KeyboardLanguage.GERMAN, "s", shifted = true)[1])
+        assertEquals("ڈ", held(KeyboardLanguage.URDU, "د").first())
+        assertEquals("د", held(KeyboardLanguage.URDU, "د", shifted = true).first())
+        assertEquals(listOf("۴", "ڑ"), held(KeyboardLanguage.URDU, "ر").take(2))
+        assertEquals("أ", held(KeyboardLanguage.ARABIC, "ا").first())
+        assertEquals(listOf("ख", "क़"), held(KeyboardLanguage.HINDI, "क").take(2))
+        assertEquals("ъ", held(KeyboardLanguage.RUSSIAN, "ь").first())
+        assertTrue("ё" in held(KeyboardLanguage.RUSSIAN, "е"))
+        assertEquals("1", held(KeyboardLanguage.HINDI, "१", layer = Layer.NUMBERS).first())
+    }
+
+    @Test fun phoneKeysOfferOnlyThePlus() {
+        val keys = KeyLayout.rows(Layer.PHONE, config(KeyboardLanguage.ENGLISH)).flatMap { it.keys }
+        assertEquals(listOf("+"), HeldChoices.of(keys.first { it.id == "key.0" }, false, KeyboardLanguage.ENGLISH))
+        assertTrue(HeldChoices.of(keys.first { it.id == "key.5" }, false, KeyboardLanguage.ENGLISH).isEmpty())
     }
 
     @Test fun spaceIsTheWidestKey() {
@@ -103,7 +145,7 @@ class KeyLayoutTest {
     @Test fun holdingATopRowKeyOffersItsDigitFirst() {
         val e = KeyLayout.rows(Layer.LETTERS, config(KeyboardLanguage.ENGLISH)).first().keys.first { it.id == "key.e" }
         assertEquals("3", e.hint)
-        assertEquals(listOf("3", "é", "è"), KeyLayout.heldChoices(e, shifted = false).take(3))
+        assertEquals(listOf("3", "é", "è"), HeldChoices.of(e, false, KeyboardLanguage.ENGLISH).take(3))
     }
 
     /** Gboard measured on real screens: row pitch, key height and toolbar, in dp. */
