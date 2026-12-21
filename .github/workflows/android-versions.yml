@@ -22,11 +22,12 @@ jobs:
   versions:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        include:
+        suite: [ScreenSizesTest, AppFlowTest]
+        device:
           - { api: 26, name: "8.0" }
           - { api: 28, name: "9" }
           - { api: 29, name: "10" }
@@ -34,9 +35,11 @@ jobs:
           - { api: 31, name: "12" }
           - { api: 33, name: "13" }
           - { api: 34, name: "14" }
-          - { api: 35, name: "15" }
-          - { api: 36, name: "16" }
-    name: Android ${{ matrix.name }}
+          - { api: 35, name: "15", gpu: swangle_indirect }
+          - { api: 35, name: "15 (AOSP)", target: default, gpu: swiftshader_indirect }
+          - { api: 36, name: "16", gpu: swangle_indirect }
+          - { api: 36, name: "16 (AOSP)", target: default, gpu: swiftshader_indirect }
+    name: Android ${{ matrix.device.name }} ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -46,22 +49,22 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Tests on Android ${{ matrix.name }}
+      - name: Tests on Android ${{ matrix.device.name }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
+          api-level: ${{ matrix.device.api }}
+          target: ${{ matrix.device.target || 'google_apis' }}
           arch: x86_64
           profile: pixel_6
           disable-animations: true
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash .github/versions.sh
+          emulator-options: -no-window -gpu ${{ matrix.device.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/versions.sh ${{ matrix.suite }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-${{ matrix.api }}
+          name: android-${{ matrix.device.api }}${{ matrix.device.target && '-aosp' || '' }}-${{ matrix.suite }}
           path: |
             shots/**
             tests.txt

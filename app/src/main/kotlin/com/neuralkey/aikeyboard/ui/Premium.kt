@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -71,8 +72,11 @@ import com.neuralkey.aikeyboard.data.PremiumPlan
         val c = Offset(size.width / 2, size.height * 0.12f)
         drawCircle(Brush.radialGradient(listOf(AppColors.royal.copy(alpha = 0.55f), AppColors.royal.copy(alpha = 0.12f), Color.Transparent), c, size.width * 0.9f), size.width * 0.9f, c)
     }) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(180.c()))
+        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        // Short screens give up the space above the title, so Subscribe is on screen without scrolling.
+        val top = (maxHeight - 530.c()).coerceIn(40.c(), 180.c())
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(top))
             Row(verticalAlignment = Alignment.Top) {
                 Text("Upgrade to Premium", style = textStyle(26f, FontWeight.Bold, 'c'), color = Color.White)
                 AppIcon(R.drawable.premium_sparkles, 21.c(), Color(0xFFFCCE38), Modifier.offset(y = (-4).c()))
@@ -110,6 +114,7 @@ import com.neuralkey.aikeyboard.data.PremiumPlan
                 FooterLink("Restore", onRestore); LinkSeparator(); FooterLink("Terms of Use", onTerms); LinkSeparator(); FooterLink("Privacy Policy", onPrivacy)
             }
             VSpace(14.7f.c())
+        }
         }
         Box(Modifier.statusBarsPadding().padding(top = 8.c(), end = 16.c()).align(Alignment.TopEnd).size(34.c()).pressable(onClick = onClose), contentAlignment = Alignment.Center) {
             Box(Modifier.size(24.c()).clip(RoundedCornerShape(5.c())).background(AppColors.premiumSurface), contentAlignment = Alignment.Center) {

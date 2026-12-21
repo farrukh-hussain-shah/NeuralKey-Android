@@ -13,6 +13,12 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,7 +105,11 @@ private val phrases = listOf("Neural Key" to "AI", "Unlock" to "AI Superpowers",
                 Text("SETUP", style = textStyle(12f, FontWeight.Bold, 'n'), color = Color.White, modifier = Modifier.padding(start = 14.5f.n(), top = 32.n()))
                 SetupCard(state, onEnable, onSelect, onKeyboards, onGetMore, Modifier.padding(horizontal = 12.5f.n()).padding(top = 8.n()))
             }
-            Box(Modifier.padding(horizontal = 12.n(), vertical = 8.n())) { nativeAd() }
+            // No ad between the field and the keyboard on short screens: there is only room for the field.
+            val isShort = LocalConfiguration.current.screenHeightDp < 700
+            if (!(isShort && WindowInsets.ime.getBottom(LocalDensity.current) > 0)) {
+                Box(Modifier.padding(horizontal = 12.n(), vertical = 8.n())) { nativeAd() }
+            }
         }
     }
 }
@@ -132,8 +142,12 @@ private val phrases = listOf("Neural Key" to "AI", "Unlock" to "AI Superpowers",
 /** A real text field, so the user can try Neural Key here (it opens whatever keyboard is chosen). */
 @Composable private fun KeyboardTestField(modifier: Modifier) {
     val shape = RoundedCornerShape(12.n())
+    // On short screens and in landscape the keyboard would cover the field: scroll it into view.
+    val intoView = remember { BringIntoViewRequester() }
+    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(keyboardHeight) { if (keyboardHeight > 0) { delay(60); intoView.bringIntoView() } }
     Box(
-        modifier.fillMaxWidth().height(52.n()).clip(shape).background(AppColors.inputSurface)
+        modifier.bringIntoViewRequester(intoView).fillMaxWidth().height(52.n()).clip(shape).background(AppColors.inputSurface)
             .border(1.5f.n(), Brush.horizontalGradient(listOf(AppColors.royal.copy(alpha = 0.6f), AppColors.cyan.copy(alpha = 0.6f))), shape)
             .padding(horizontal = 13.5f.n()),
         contentAlignment = Alignment.CenterStart,

@@ -5,9 +5,12 @@ adb shell locksettings set-disabled true; adb shell wm dismiss-keyguard; adb she
 adb logcat -G 16M
 adb install -r "$(find apks -name 'app-debug.apk')" && adb install -r -t "$(find apks -name 'app-debug-androidTest.apk')" || exit 1
 adb logcat -c
-timeout 2100 adb shell am instrument -w com.neuralkey.aikeyboard.test/androidx.test.runner.AndroidJUnitRunner | tee tests.txt
-adb pull /data/local/tmp/nkshots shots || true
-adb logcat -d > logcat.txt || true
+# Kept while the tests run: the newest emulators can crash and take their files with them.
+adb logcat > logcat.txt & 
+( while sleep 45; do timeout 40 adb pull /data/local/tmp/nkshots shots >/dev/null 2>&1; done ) &
+timeout 1320 adb shell am instrument -w -e class com.neuralkey.aikeyboard.$1 com.neuralkey.aikeyboard.test/androidx.test.runner.AndroidJUnitRunner | tee tests.txt
+timeout 90 adb pull /data/local/tmp/nkshots shots || true
+kill %1 %2 2>/dev/null
 grep NKSIZE logcat.txt | sed 's/.*NKSIZE *: //' || true
 grep -A30 "FATAL EXCEPTION" logcat.txt | grep -A12 neuralkey | head -60 || true
 grep -E "NKTEST" logcat.txt | cut -c32-240 | head -150 || true

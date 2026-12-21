@@ -31,8 +31,11 @@ class AppFlowTest : UiTest() {
     // ---------- tests ----------
 
     @Test fun test01SplashScreen() {
+        // On a slow emulator the splash can be over before the first look: open the app once more.
         launch(clear = true)
-        assertTrue("The splash shows the app name", has(By.textContains("Neural Key"), 5_000))
+        var shown = has(By.textContains("Neural Key"), 5_000)
+        if (!shown) { launch(clear = true); shown = has(By.textContains("Neural Key"), 5_000) }
+        assertTrue("The splash shows the app name", shown)
         screenshot("01_splash")
     }
 

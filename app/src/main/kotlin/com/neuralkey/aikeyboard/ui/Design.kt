@@ -135,7 +135,8 @@ class AppScale(val width: Float) {
 val LocalAppScale = staticCompositionLocalOf { AppScale(390f) }
 
 @Composable fun ProvideAppScale(content: @Composable () -> Unit) {
-    val width = LocalConfiguration.current.screenWidthDp.toFloat()
+    // In landscape a phone keeps its portrait sizes: its long side would blow everything up.
+    val width = LocalConfiguration.current.let { minOf(it.screenWidthDp, it.smallestScreenWidthDp) }.toFloat()
     val scale = remember(width) { AppScale(width) }
     CompositionLocalProvider(LocalAppScale provides scale, content = content)
 }

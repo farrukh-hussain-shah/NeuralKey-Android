@@ -20,7 +20,8 @@ class ScreenSizesTest : UiTest() {
 
     @After fun restore() {
         shell("wm size reset"); shell("wm density reset")
-        shell("settings put system font_scale 1.0"); shell("settings put system user_rotation 0")
+        shell("settings put system font_scale 1.0")
+        device.setOrientationNatural(); device.unfreezeRotation()
     }
 
     @Test fun tiny() = check(Screen("tiny_480x800", 480, 800, 240))
@@ -35,11 +36,11 @@ class ScreenSizesTest : UiTest() {
     private fun check(s: Screen) {
         shell("wm size ${s.w}x${s.h}"); shell("wm density ${s.dpi}")
         shell("settings put system font_scale ${s.font}")
-        shell("settings put system accelerometer_rotation 0")
-        shell("settings put system user_rotation ${if (s.landscape) 1 else 0}")
+        if (s.landscape) device.setOrientationLeft() else device.setOrientationNatural()
         Thread.sleep(2_500)
         val tag = "api${Build.VERSION.SDK_INT}_${s.name}"
         goHome()
+        if (s.landscape) assertTrue("The screen turned", device.displayWidth > device.displayHeight)
         screenshot("${tag}_1home")
         openKeyboard()
         Thread.sleep(700)
@@ -50,8 +51,13 @@ class ScreenSizesTest : UiTest() {
         Thread.sleep(700)
         screenshot("${tag}_3typing")
         measure(s, "typing", listOf("Improve", "Close suggestions"), listOf("q", "p", "space", "done"))
-        if (!s.landscape) assertTrue("${s.name}: the text stays in view", fieldText().startsWith("hello", ignoreCase = true))
+        assertTrue("${s.name}: the text arrives", fieldText().startsWith("hello", ignoreCase = true))
+        val field = fieldOnScreen()
+        val top = key("q").visibleBounds.top
+        android.util.Log.i("NKSIZE", "api${Build.VERSION.SDK_INT} ${s.name} field $field, keys from $top")
+        assertTrue("${s.name}: the field stays in view: $field, keys from $top", field != null && field.bottom <= top)
         tap("emoji")
+        if (!has(By.desc("ABC"), 8_000)) { android.util.Log.w("NKSIZE", "${s.name}: emoji needed a second tap"); tap("emoji") }
         assertTrue("${s.name}: emoji", has(By.desc("ABC"), 8_000))
         Thread.sleep(1_200)
         screenshot("${tag}_4emoji")
@@ -62,6 +68,8 @@ class ScreenSizesTest : UiTest() {
         measure(s, "numbers", emptyList(), listOf("1", "5", "9", "0", "+", "=", "delete", "done"))
         if (s.name.startsWith("small") || s.landscape || s.name.startsWith("tablet")) {
             launch(open = "premium"); waitFor(By.text("Upgrade to Premium")); Thread.sleep(900); screenshot("${tag}_6premium")
+            // Phones and tablets upright: the button is there without scrolling.
+            if (!s.landscape && s.font == 1f) assertTrue("${s.name}: Subscribe is in view", has(By.text("Subscribe Now"), 3_000))
         }
     }
 

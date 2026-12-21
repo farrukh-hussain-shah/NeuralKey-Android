@@ -131,9 +131,10 @@ abstract class UiTest {
 
     /** Taps a key or button; the top strip can swap toolbar and suggestions while the finder looks. */
     protected fun tap(desc: String) {
-        repeat(4) { attempt ->
+        repeat(8) { attempt ->
             device.waitForIdle(300)
-            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 3) throw e }
+            if (attempt > 0) Thread.sleep(300)
+            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 7) throw e }
         }
     }
 
@@ -163,5 +164,31 @@ abstract class UiTest {
         assertTrue("$what: " + if (configured) "an answer" else "an error with Try Again", shown)
     }
 
-    protected fun fieldText(): String = waitFor(By.clazz("android.widget.EditText").pkg(pkg)).text.orEmpty()
+    /** The app's own text field, read in the app itself: the accessibility tree sometimes leaves it out. */
+    private fun <T> onField(read: (android.widget.EditText) -> T): T {
+        var result: Result<T>? = null
+        for (i in 0 until 20) {
+            instrumentation.runOnMainSync {
+                val activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull()
+                fun search(v: android.view.View?): android.widget.EditText? = when (v) {
+                    is android.widget.EditText -> v
+                    is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { search(v.getChildAt(it)) }
+                    else -> null
+                }
+                search(activity?.window?.decorView)?.let { result = Result.success(read(it)) }
+            }
+            result?.let { return it.getOrThrow() }
+            Thread.sleep(300)
+        }
+        throw AssertionError("The app's text field is not there")
+    }
+
+    protected fun fieldText(): String = onField { it.text.toString() }
+
+    /** Where the field really shows on screen; null when it is scrolled away. */
+    protected fun fieldOnScreen(): android.graphics.Rect? = onField { v ->
+        val r = android.graphics.Rect()
+        if (!v.getGlobalVisibleRect(r)) null else r.takeIf { it.height() >= v.height * 0.9 }
+    }
 }
