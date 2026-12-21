@@ -34,7 +34,8 @@ class Graph(val app: Application) {
     val billing = Billing(app, prefs)
     val ads = Ads(app, remote, prefs)
     val packs = LanguagePacks(app, prefs, remote)
-    val ai = AiService(GeminiClient(AndroidHttp, object : AiSettings {
+    /** The UI tests put an answer of their own here. */
+    @Volatile internal var ai = AiService(GeminiClient(AndroidHttp, object : AiSettings {
         override val apiKey: String? get() = remote.current.aiApiKey
         override val models: List<String> get() = remote.current.aiModels
         override val packageName: String get() = app.packageName

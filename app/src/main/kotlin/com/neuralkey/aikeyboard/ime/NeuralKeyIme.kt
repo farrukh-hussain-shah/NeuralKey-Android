@@ -240,7 +240,15 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
 
     private fun hasSomethingToClose() = ui.panel != Panel.NONE || ui.showRewritesEmpty || ui.voice != VoiceState.Idle
 
-    private fun closeTopmost() { if (languageWindow.isOpen) languageWindow.close() else if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel() }
+    private var closedByBackAt = 0L
+
+    /** One Back can arrive twice on Android 16 (key down, then the callback): the second must not close one layer more. */
+    private fun closeTopmost() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - closedByBackAt < BACK_REPEAT_MILLIS) return
+        closedByBackAt = now
+        if (languageWindow.isOpen) languageWindow.close() else if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel()
+    }
 
     /** The new back system (the back gesture on Android 13+, every Back on 16) sends no key: it calls this instead. */
     private var backCallback: android.window.OnBackInvokedCallback? = null
@@ -264,7 +272,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             // One Back can arrive twice on Android 16 (key down, then key up). Closing the panel on the
             // first must not leave the second to hide the whole keyboard, so let go a moment later.
             val view = root
-            if (shown && view != null) view.postDelayed(release, 350) else release.run()
+            if (shown && view != null) view.postDelayed(release, BACK_REPEAT_MILLIS) else release.run()
         }
     }
 
@@ -589,4 +597,6 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         if (url.isBlank()) return
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
+
+    private companion object { const val BACK_REPEAT_MILLIS = 350L }
 }

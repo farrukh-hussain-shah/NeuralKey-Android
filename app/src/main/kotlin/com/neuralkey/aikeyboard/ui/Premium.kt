@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
@@ -181,7 +182,7 @@ import com.neuralkey.aikeyboard.data.RewriteBalance
                 if (savings != null) Text("$savings% Save", style = oldTextStyle(8), color = Color.White, maxLines = 1)
             }
         }
-        Image(painterResource(if (isSelected) R.drawable.premium_radio_on else R.drawable.premium_radio_off), null, Modifier.align(Alignment.TopEnd).padding(5.old()).size(16.dp))
+        Image(painterResource(if (isSelected) R.drawable.premium_radio_on else R.drawable.premium_radio_off), null, colorFilter = ColorFilter.tint(Color.White.copy(alpha = if (isSelected) 1f else 0.5f)), modifier = Modifier.align(Alignment.TopEnd).padding(5.old()).size(16.dp))
         if (showsBadge && savings != null) {
             Box(Modifier.align(Alignment.TopCenter).offset(y = (-9).dp).width(54.dp).height(18.dp).clip(CircleShape).background(AppColors.brandReversed), contentAlignment = Alignment.Center) {
                 Text("$savings% OFF", style = oldTextStyle(7, FontWeight.Medium, tight = true), color = Color.White, maxLines = 1)

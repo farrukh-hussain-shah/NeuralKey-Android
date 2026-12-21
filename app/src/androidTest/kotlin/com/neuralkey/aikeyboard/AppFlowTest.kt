@@ -17,6 +17,9 @@ import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
+import com.neuralkey.core.ai.AiService
+import com.neuralkey.core.ai.AiSettings
+import com.neuralkey.core.ai.GeminiClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -238,12 +241,46 @@ class AppFlowTest : UiTest() {
         screenshot("21_languages")
         device.pressBack()
         Thread.sleep(1_000)
-        assertTrue("Back closes only the languages", !has(By.text("Select language"), 500) && has(By.desc("Back"), 2_000))
+        assertTrue("Back closes only the languages", !has(By.text("Select language"), 500) && has(By.descStartsWith("Language "), 4_000))
         waitFor(By.descStartsWith("Language ")).click()
         waitFor(By.desc("Choose French")).click()
         assertTrue("The chosen language shows", has(By.descStartsWith("Language French"), 4_000))
         assertTrue("The languages are gone", !has(By.text("Select language"), 500))
         key("Back").click()
+    }
+
+    /** Canned answers, so the cards show without an AI key: a request for a translation gets one, any other three rewrites. */
+    @Test fun test21TranslateCards() {
+        goHome()
+        val graph = (context.applicationContext as App).graph
+        val real = graph.ai
+        val answer = { json: String -> """{"candidates":[{"content":{"parts":[{"text":${kotlinx.serialization.json.JsonPrimitive(json)}}]}}]}""" }
+        graph.ai = AiService(GeminiClient({ _, _, body, _ ->
+            kotlinx.coroutines.delay(1_500)
+            200 to answer(if ("good morning" in body && "translation" in body) """{"translation":"Buenos días a todos"}"""
+                else """{"options":["Good morning, everyone.","Good morning to you all!","Morning, everybody."]}""")
+        }, object : AiSettings {
+            override val apiKey = "test"
+            override val models = listOf("test")
+            override val packageName = pkg
+        }))
+        try {
+            openKeyboard()
+            typeKeys("good morning everyone")
+            showToolbar()
+            openPanel("Translate", By.text("Translate"))
+            assertTrue("The translation shows", has(By.text("Buenos días a todos"), 10_000))
+            screenshot("21_translate_cards")
+            key("Swap").click()
+            Thread.sleep(700)
+            screenshot("21_translate_swapped")
+            key("Swap").click()
+            key("Replace").click()
+            Thread.sleep(1_000)
+            assertEquals("Buenos días a todos", fieldText().trim())
+        } finally {
+            graph.ai = real
+        }
     }
 
     @Test fun test22KeyboardLanguages() {
