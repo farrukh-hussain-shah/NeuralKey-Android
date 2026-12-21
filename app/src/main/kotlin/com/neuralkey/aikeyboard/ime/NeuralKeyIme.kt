@@ -132,7 +132,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             addView(strip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, stripHeight()))
             addView(keysView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        val frame = FrameLayout(ctx).apply {
+        val frame = KeyboardFrame(ctx, column).apply {
             addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addView(popupView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -157,6 +157,18 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             }
         }
         return frame
+    }
+
+    /**
+     * As tall as the toolbar and keys, never more. A plain FrameLayout would take the whole screen,
+     * because the panel and the key previews fill whatever height they are offered.
+     */
+    private class KeyboardFrame(context: android.content.Context, private val column: View) : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            column.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(column.measuredHeight + paddingTop + paddingBottom, MeasureSpec.EXACTLY))
+        }
     }
 
     @androidx.compose.runtime.Composable

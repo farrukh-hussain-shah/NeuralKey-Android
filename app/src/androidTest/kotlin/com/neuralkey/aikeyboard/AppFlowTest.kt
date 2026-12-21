@@ -47,7 +47,9 @@ class AppFlowTest {
 
     /** A slow CI emulator can show "Pixel Launcher isn't responding" over everything: tap Wait. */
     private fun dismissSystemDialogs(): Boolean {
-        val wait = device.findObject(By.res("android:id/aerr_wait")) ?: return false
+        // Also the notification question that follows onboarding: it covers Home.
+        val wait = device.findObject(By.res("android:id/aerr_wait"))
+            ?: device.findObject(By.res("com.android.permissioncontroller:id/permission_allow_button")) ?: return false
         runCatching { wait.click() }
         device.waitForIdle(500)
         return true
@@ -132,7 +134,11 @@ class AppFlowTest {
     private fun tap(desc: String) {
         repeat(4) { attempt ->
             device.waitForIdle(300)
-            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 3) throw e }
+            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) {
+                if (attempt == 3) throw e
+                // Setting the service info drops cached nodes of views that are already gone.
+                instrumentation.uiAutomation.let { it.serviceInfo = it.serviceInfo }
+            }
         }
     }
 
@@ -182,7 +188,7 @@ class AppFlowTest {
         enableKeyboard()
         Thread.sleep(1_500) // the app checks the keyboard state every 0.7 s
         waitFor(By.text("Set Up Keyboard")).click()
-        assertTrue("Home after setup", has(By.text("TEST YOUR KEYBOARD"), 20_000))
+        waitFor(By.text("TEST YOUR KEYBOARD"), 20_000)
         screenshot("03_home")
     }
 
@@ -220,6 +226,11 @@ class AppFlowTest {
             assertTrue("Keyboard shows $d", has(By.desc(d), 3_000))
         }
         screenshot("06_keyboard")
+        // The keyboard sits at the bottom and leaves the app's own field in view.
+        val screen = device.displayHeight
+        assertTrue("Keys are in the lower half", key("q").visibleBounds.top > screen / 2)
+        assertTrue("Space is near the bottom", key("space").visibleBounds.bottom > screen * 0.8)
+        fieldText()
     }
 
     @Test fun test13WordPrediction() {
