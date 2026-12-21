@@ -56,10 +56,10 @@ jobs:
             adb shell locksettings set-disabled true; adb shell wm dismiss-keyguard; adb shell svc power stayon true
             ./gradlew :app:connectedDebugAndroidTest --console=plain || touch ui-tests-failed
             mkdir -p screenshots
-            adb pull /sdcard/Android/data/com.neuralkey.aikeyboard/files/screenshots screenshots/ || true
+            adb pull /data/local/tmp/nkshots screenshots/ || true
             adb logcat -d > logcat.txt || true
             grep -A40 "FATAL EXCEPTION" logcat.txt | head -150 || true
-            grep -A60 "NKTEST" logcat.txt | head -120 || true
+            grep "NKTEST" logcat.txt | cut -c32-260 | head -400 || true
             grep -E "AndroidRuntime|NeuralKey|neuralkey" logcat.txt | grep -iE "error|exception" | head -60 || true
             test ! -f ui-tests-failed
 

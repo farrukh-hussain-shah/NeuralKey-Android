@@ -76,7 +76,7 @@ workflows:
           export PATH="$ANDROID_SDK_ROOT/platform-tools:$PATH"
           ./gradlew :app:connectedDebugAndroidTest --console=plain || STATUS=$?
           mkdir -p screenshots
-          adb pull /sdcard/Android/data/com.neuralkey.aikeyboard/files/screenshots screenshots/ || true
+          adb pull /data/local/tmp/nkshots screenshots/ || true
           adb logcat -d > logcat.txt || true
           exit ${STATUS:-0}
         test_report: app/build/outputs/androidTest-results/connected/**/*.xml

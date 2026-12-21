@@ -20,11 +20,10 @@ import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
-import java.io.File
 
 /**
  * The iOS ScreenCaptureTests, on Android: each test walks a flow of the app or the keyboard,
- * checks what must be on screen and saves a screenshot (files/screenshots, pulled by Codemagic).
+ * checks what must be on screen and saves a screenshot (/data/local/tmp/nkshots, pulled by the CI).
  */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -34,6 +33,8 @@ class AppFlowTest {
     private val context: Context get() = instrumentation.targetContext
     private val pkg = "com.neuralkey.aikeyboard"
     private val ime = "$pkg/.ime.NeuralKeyIme"
+
+    private companion object { const val SHOTS = "/data/local/tmp/nkshots" }
 
     @Before fun wake() {
         device.wakeUp()
@@ -71,11 +72,18 @@ class AppFlowTest {
 
     private fun waitFor(selector: BySelector, timeout: Long = 12_000): UiObject2 =
         find(selector, timeout) ?: run {
-            screenshot("missing")
+            screenshot("missing_${System.currentTimeMillis()}")
             // What is on screen, for the CI log.
             val out = java.io.ByteArrayOutputStream()
             runCatching { device.dumpWindowHierarchy(out) }
-            android.util.Log.e("NKTEST", "Missing $selector; screen: " + out.toString().take(6000))
+            // Only our nodes, one short line each: logcat cuts long entries.
+            android.util.Log.e("NKTEST", "Missing $selector")
+            Regex("<node [^>]*package=\"$pkg\"[^>]*>").findAll(out.toString()).forEach { m ->
+                fun attr(name: String) = Regex(" $name=\"([^\"]*)\"").find(m.value)?.groupValues?.get(1).orEmpty()
+                if ((attr("text") + attr("content-desc")).isNotEmpty() || attr("class").endsWith("EditText")) {
+                    android.util.Log.e("NKTEST", "  ${attr("class").substringAfterLast('.')} text='${attr("text")}' desc='${attr("content-desc")}' ${attr("bounds")}")
+                }
+            }
             throw AssertionError("Not on screen: $selector")
         }
 
@@ -92,8 +100,9 @@ class AppFlowTest {
     }
 
     private fun screenshot(name: String) {
-        val dir = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
-        device.takeScreenshot(File(dir, "$name.png"))
+        // Outside the app's own folder: Gradle uninstalls the app, and its files, after the run.
+        shell("mkdir -p $SHOTS")
+        shell("screencap -p $SHOTS/$name.png")
     }
 
     private fun enableKeyboard() {
