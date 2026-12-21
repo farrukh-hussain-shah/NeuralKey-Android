@@ -49,7 +49,7 @@ workflows:
           set -x
           export PATH="$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
           # The Mac VMs have no nested virtualization (HVF), so the emulator runs without acceleration.
-          ACCEL=""; [ "$(uname)" = "Darwin" ] && ACCEL="-accel off"
+          ACCEL=""; [ "$(uname)" = "Darwin" ] && ACCEL="-accel off"; export ANDROID_I_WANT_MY_TCG=yes
           AVD=""
           if [ -z "$AVD" ]; then
             ARCH=x86_64; [ "$(uname -m)" = "arm64" ] && ARCH=arm64-v8a
