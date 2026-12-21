@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,27 +43,35 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.neuralkey.aikeyboard.R
 import com.neuralkey.aikeyboard.data.KeyboardAppearance
 import com.neuralkey.core.ai.AiTone
 import com.neuralkey.core.ai.AiToneCategory
 import com.neuralkey.core.keyboard.KeyboardLanguage
 
-/** Settings (iOS SettingsView): upgrade card, General, Support & Legal, Keyboard Appearance. */
-@Composable fun SettingsScreen(
+/** The side menu, laid out like the first app's: upgrade card, General, Support & Legal, Keyboard Appearance. */
+@Composable fun MenuScreen(
     primaryTone: String?,
     haptics: Boolean,
+    keyboardLanguages: String,
     language: String,
     appearance: KeyboardAppearance,
     isPremium: Boolean,
-    onBack: () -> Unit,
     onUpgrade: () -> Unit,
     onTones: () -> Unit,
     onHaptics: (Boolean) -> Unit,
+    onKeyboards: () -> Unit,
     onLanguage: () -> Unit,
     onRate: () -> Unit,
     onShare: () -> Unit,
@@ -67,32 +79,30 @@ import com.neuralkey.core.keyboard.KeyboardLanguage
     onSupport: () -> Unit,
     onAppearance: (KeyboardAppearance) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(AppColors.homeBackground).statusBarsPadding().verticalScroll(rememberScrollState())
-        .padding(horizontal = 11.5f.n()).padding(bottom = 32.n()).navigationBarsPadding()) {
-        Row(Modifier.padding(top = 8.n()), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onBack)
-            Spacer(Modifier.width(12.n()))
-            Text("Settings", style = textStyle(22.5f, FontWeight.Bold, 'n'), color = Color.White)
-        }
-        VSpace(15.n())
-        if (!isPremium) UpgradeCard(onUpgrade)
+    val top = maxOf(20.old(), WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 2.dp)
+    Column(Modifier.fillMaxSize().background(AppColors.homeBackground).verticalScroll(rememberScrollState())
+        .padding(start = 10.old(), end = 10.old(), top = top, bottom = 10.old()).navigationBarsPadding()) {
+        Text("Settings", style = oldTextStyle(20, FontWeight.Bold), color = Color.White)
+        if (!isPremium) { VSpace(12.old()); UpgradeCard(onUpgrade) }
         SectionLabel("General")
         Group {
-            NavRow(R.drawable.icon_sliders, "AI Tone Adjustment", primaryTone, onClick = onTones)
+            NavRow(R.drawable.menu_tone, "AI Tone Adjustment", primaryTone, onClick = onTones)
             GroupDivider()
-            ToggleSettingRow(R.drawable.icon_phone, "Haptic Feedback", haptics, onHaptics)
+            MenuRow(R.drawable.menu_haptic, "Haptic Feedback") { AppSwitch(haptics, onHaptics, width = 44.dp, height = 24.dp) }
             GroupDivider()
-            NavRow(R.drawable.icon_globe, "Change Language", language, onClick = onLanguage)
+            NavRow(R.drawable.icon_keyboard, "Keyboard Languages", keyboardLanguages, AppColors.royal, onKeyboards)
+            GroupDivider()
+            NavRow(R.drawable.icon_globe, "Change Language", language, AppColors.royal, onLanguage)
         }
         SectionLabel("Support & Legal")
         Group {
-            NavRow(R.drawable.icon_star, "Rate Us", onClick = onRate)
+            NavRow(R.drawable.menu_star, "Rate Us", onClick = onRate)
             GroupDivider()
-            NavRow(R.drawable.icon_share, "Share App", onClick = onShare)
+            NavRow(R.drawable.menu_share, "Share App", onClick = onShare)
             GroupDivider()
-            NavRow(R.drawable.icon_shield, "Privacy Policy", onClick = onPrivacy)
+            NavRow(R.drawable.menu_shield, "Privacy Policy", onClick = onPrivacy)
             GroupDivider()
-            NavRow(R.drawable.icon_external_link, "Contact Us", onClick = onSupport)
+            NavRow(R.drawable.menu_support, "Help & Support", onClick = onSupport)
         }
         SectionLabel("Keyboard Appearance")
         AppearancePicker(appearance, onAppearance)
@@ -105,85 +115,77 @@ import com.neuralkey.core.keyboard.KeyboardLanguage
 }
 
 @Composable private fun SectionLabel(title: String) {
-    Text(title, style = textStyle(11.5f, FontWeight.SemiBold, 'n'), color = AppColors.settingsSectionLabel,
-        modifier = Modifier.padding(start = 8.n(), top = 19.4f.n(), bottom = 12.n()))
+    Text(title, style = oldTextStyle(10, FontWeight.Bold), color = AppColors.settingsSectionLabel, modifier = Modifier.padding(start = 7.old(), top = 15.old(), bottom = 10.old()))
 }
 
 @Composable private fun Group(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(16.n())
-    Column(Modifier.fillMaxWidth().clip(shape).background(AppColors.settingsSurface).border(1.dp, AppColors.settingsBorder, shape)) { content() }
+    val shape = RoundedCornerShape(12.old())
+    Column(Modifier.fillMaxWidth().clip(shape).background(AppColors.oldCard).border(1.dp, AppColors.oldCard, shape)) { content() }
 }
 
-@Composable private fun GroupDivider() { Box(Modifier.fillMaxWidth().height(1.dp).background(AppColors.settingsBorder)) }
+@Composable private fun GroupDivider() { Box(Modifier.fillMaxWidth().padding(horizontal = 1.dp).height(1.dp).background(AppColors.oldCard)) }
 
-@Composable private fun NavRow(icon: Int, title: String, value: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(52.n()).pressable(onClick = onClick).padding(start = 12.5f.n(), end = 13.n()), verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(icon, 20.n(), AppColors.royal)
-        Spacer(Modifier.width(10.n()))
-        Text(title, style = textStyle(14f, FontWeight.Medium, 'n'), color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
-        if (value != null) { Text(value, style = textStyle(12f, ref = 'n'), color = AppColors.settingsValue, maxLines = 1); Spacer(Modifier.width(5.n())) }
-        AppIcon(R.drawable.icon_chevron_right, 14.n(), AppColors.settingsValue)
+@Composable private fun MenuRow(icon: Int, title: String, modifier: Modifier = Modifier, tint: Color? = null, end: @Composable RowScope.() -> Unit) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 12.old(), vertical = 14.old()), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(icon), null, Modifier.size(20.dp), colorFilter = tint?.let { ColorFilter.tint(it) })
+        Text(title, style = oldTextStyle(12, FontWeight.Medium, tight = true), color = Color.White, maxLines = 1, modifier = Modifier.padding(horizontal = 10.old()))
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically, content = end)
     }
 }
 
-@Composable private fun ToggleSettingRow(icon: Int, title: String, isOn: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(52.n()).padding(start = 12.5f.n(), end = 13.n()), verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(icon, 20.n(), AppColors.royal)
-        Spacer(Modifier.width(10.n()))
-        Text(title, style = textStyle(14f, FontWeight.Medium, 'n'), color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
-        AppSwitch(isOn, onChange, width = 42.n(), height = 25.n())
+@Composable private fun NavRow(icon: Int, title: String, value: String? = null, tint: Color? = null, onClick: () -> Unit) {
+    MenuRow(icon, title, Modifier.pressable(onClick = onClick), tint) {
+        if (value != null) {
+            Text(value, style = oldTextStyle(11).copy(fontFamily = FontFamily.Default), color = AppColors.settingsValue, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(7.old()))
+            Image(painterResource(R.drawable.menu_next), null, Modifier.size(6.dp, 10.dp))
+        } else Image(painterResource(R.drawable.menu_next), null, Modifier.size(10.dp))
     }
 }
 
 @Composable private fun UpgradeCard(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.n())
+    val shape = RoundedCornerShape(12.old())
     Row(
-        Modifier.fillMaxWidth().height(63.5f.n()).clip(shape).background(AppColors.settingsSurface)
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent)))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), shape).pressable(onClick = onClick).padding(start = 14.5f.n(), end = 14.n()),
+        Modifier.fillMaxWidth().height(76.dp).clip(shape).background(AppColors.oldCard).border(1.dp, Color(0x1AFFFFFF), shape).pressable(onClick = onClick).padding(horizontal = 12.old()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(29.5f.n()).clip(CircleShape).background(AppColors.brand), contentAlignment = Alignment.Center) { AppIcon(R.drawable.icon_crown, 15.n(), Color.White) }
-        Spacer(Modifier.width(12.5f.n()))
-        Column(Modifier.weight(1f)) {
-            Text("Unlock Full Access", style = textStyle(14f, FontWeight.Bold, 'n'), color = Color.White, maxLines = 1)
-            Text("Unlimited AI Rewrite & Ad Free", style = textStyle(10.5f, ref = 'n'), color = AppColors.settingsSecondary, maxLines = 1)
+        Image(painterResource(R.drawable.home_premium), null, Modifier.size(36.dp))
+        Column(Modifier.weight(1f).height(36.dp).padding(start = 10.old())) {
+            Text("Unlock Full Access", style = oldTextStyle(12, FontWeight.Bold, tight = true), color = Color.White, maxLines = 1)
+            VSpace(1.old())
+            Text("Unlimited AI Rewrite & Ad Free", style = oldTextStyle(9, FontWeight.Medium, tight = true), color = AppColors.settingsSecondary, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
         }
-        Row(Modifier.height(23.5f.n()).clip(RoundedCornerShape(8.n())).background(Color.White.copy(alpha = 0.1f)).padding(start = 11.n(), end = 9.n()),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text("Upgrade", style = textStyle(10f, FontWeight.SemiBold, 'n'), color = Color.White, maxLines = 1)
-            Spacer(Modifier.width(6.n()))
-            AppIcon(R.drawable.icon_chevron_right, 12.n(), Color.White)
-        }
+        Image(painterResource(R.drawable.menu_upgrade), "Upgrade", Modifier.size(94.dp, 28.dp))
     }
 }
 
 @Composable private fun AppearancePicker(selection: KeyboardAppearance, onSelect: (KeyboardAppearance) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(13.n())) {
+    // The label's own gap and this one together are the first app's 16 dp.
+    Row(Modifier.padding(start = 10.dp, end = 10.dp, top = (16.dp - 10.old()).coerceAtLeast(0.dp), bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         KeyboardAppearance.entries.forEach { a ->
             val selected = a == selection
             Column(Modifier.weight(1f).pressable { onSelect(a) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                val shape = RoundedCornerShape(16.n())
+                val shape = RoundedCornerShape(20.dp)
                 Box(
-                    Modifier.fillMaxWidth().height(84.n()).clip(shape)
+                    Modifier.fillMaxWidth().height(100.dp).clip(shape)
                         .background(when (a) {
-                            KeyboardAppearance.SYSTEM -> Brush.linearGradient(listOf(Color(0xFF1D293D), Color.Black))
-                            KeyboardAppearance.DARK -> Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF1C1C1E)))
-                            KeyboardAppearance.LIGHT -> Brush.linearGradient(listOf(Color(0xFFE6E5EA), Color(0xFFE6E5EA)))
+                            KeyboardAppearance.SYSTEM -> Brush.linearGradient(listOf(Color(0x26FFFFFF), Color(0x1AFFFFFF), Color(0x0DFFFFFF)))
+                            KeyboardAppearance.DARK -> SolidColor(Color(0xFF1C1C1E))
+                            KeyboardAppearance.LIGHT -> SolidColor(Color(0xFFE5E5EA))
                         })
-                        .border(if (selected) 1.5f.n() else 1.dp, if (selected) AppColors.royal else Color.White.copy(alpha = 0.1f), shape),
+                        .then(if (selected) Modifier.border(1.dp, AppColors.royal, shape) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
                     when (a) {
-                        KeyboardAppearance.SYSTEM -> Box(Modifier.size(40.n()).clip(RoundedCornerShape(4.n())).background(Color(0xCC1D293D)), contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(33.5f.n()).clip(RoundedCornerShape(2.n())).background(Color(0x8045556C)))
-                        }
-                        KeyboardAppearance.DARK -> AppIcon(R.drawable.icon_moon, 24.n(), Color(0xFF90A1B9))
-                        KeyboardAppearance.LIGHT -> AppIcon(R.drawable.icon_sun, 24.n(), Color(0xFF62748E))
+                        KeyboardAppearance.SYSTEM -> Image(painterResource(R.drawable.menu_system), null, Modifier.size(50.dp))
+                        KeyboardAppearance.DARK -> Image(painterResource(R.drawable.menu_moon), null, Modifier.size(24.dp))
+                        KeyboardAppearance.LIGHT -> Image(painterResource(R.drawable.menu_sun), null, Modifier.size(24.dp))
                     }
                 }
-                VSpace(8.n())
-                Text(a.title, style = textStyle(11.5f, FontWeight.Medium, 'n'), color = if (selected) AppColors.royal else AppColors.settingsSecondary)
+                VSpace(8.dp)
+                Text(a.title, style = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Medium, fontSize = 14.sp, platformStyle = PlatformTextStyle(includeFontPadding = true)),
+                    color = if (selected) AppColors.royal else Color(0xFFAAAAAA))
             }
         }
     }

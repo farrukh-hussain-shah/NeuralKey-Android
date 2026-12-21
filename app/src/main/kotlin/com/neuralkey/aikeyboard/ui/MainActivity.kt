@@ -15,6 +15,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.play.core.review.ReviewManagerFactory
@@ -54,9 +57,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 enum class Route { SPLASH, LANGUAGE, ONBOARDING, HOME }
-enum class Page { SETTINGS, TONES, KEYBOARDS, PREMIUM, LANGUAGE }
+enum class Page { TONES, KEYBOARDS, PREMIUM, LANGUAGE }
+
+/** Where the user is. Android rebuilds the screen when the phone turns or changes its theme; this outlives that. */
+class Place : ViewModel() {
+    val route = mutableStateOf(Route.SPLASH)
+    val pages = mutableStateOf(listOf<Page>())
+    var menuOpen = false
+}
 
 class MainActivity : ComponentActivity() {
+    private val place by viewModels<Place>()
     private val graph get() = App.graph
     private val enabled = MutableStateFlow(false)
     private val selected = MutableStateFlow(false)
@@ -69,7 +80,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(bars, bars)
         super.onCreate(savedInstanceState)
         graph.start()
-        pendingOpen.value = intent?.getStringExtra(EXTRA_OPEN)
+        if (savedInstanceState == null) pendingOpen.value = intent?.getStringExtra(EXTRA_OPEN)
         refreshKeyboardState()
         // The keyboard picker closing does not resume the activity: check while the screen is shown.
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { refreshKeyboardState(); delay(700) } } }
@@ -102,10 +113,13 @@ class MainActivity : ComponentActivity() {
         val isSelected by selected.collectAsState()
         val open by pendingOpen.collectAsState()
         val native by graph.ads.native.collectAsState()
+        val nativeLoading by graph.ads.nativeLoading.collectAsState()
         val rewardWaiting by graph.ads.rewardedWaiting.collectAsState()
 
-        var route by remember { mutableStateOf(Route.SPLASH) }
-        var pages by remember { mutableStateOf(listOf<Page>()) }
+        var route by place.route
+        val menu = rememberSideMenuState(place.menuOpen)
+        SideEffect { place.menuOpen = menu.isOpen }
+        var pages by place.pages
         var reward by remember { mutableStateOf<Int?>(null) }
         var toast by remember { mutableStateOf<String?>(null) }
         var updateDeferred by remember { mutableStateOf(false) }
@@ -141,10 +155,10 @@ class MainActivity : ComponentActivity() {
             if (route != Route.HOME) return@LaunchedEffect
             pendingOpen.value = null
             when (target) {
-                OPEN_TONES -> pages = listOf(Page.SETTINGS, Page.TONES)
+                OPEN_TONES -> { menu.jump(true); pages = listOf(Page.TONES) }
                 OPEN_KEYBOARDS -> pages = listOf(Page.KEYBOARDS)
                 OPEN_PREMIUM -> pages = listOf(Page.PREMIUM)
-                OPEN_REWARD -> { pages = emptyList(); watchReward() }
+                OPEN_REWARD -> { pages = emptyList(); menu.jump(false); watchReward() }
             }
         }
         LaunchedEffect(route) {
@@ -159,8 +173,8 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(isPremium) { if (isPremium) graph.ads.clearNative() }
 
-        BackHandler(enabled = pages.isNotEmpty() || route == Route.LANGUAGE) {
-            if (pages.isNotEmpty()) pop() else if (route == Route.LANGUAGE) { prefs.languageChosen = true; route = Route.ONBOARDING }
+        BackHandler(enabled = pages.isNotEmpty() || menu.isOpen || route == Route.LANGUAGE) {
+            if (pages.isNotEmpty()) pop() else if (menu.isOpen) menu.close() else if (route == Route.LANGUAGE) { prefs.languageChosen = true; route = Route.ONBOARDING }
         }
 
         Box(Modifier.fillMaxSize()) {
@@ -185,17 +199,28 @@ class MainActivity : ComponentActivity() {
                         onOpenUrl = { openUrl(it) },
                         onFinished = { prefs.onboardingDone = true; graph.analytics.log("onboarding_done"); route = Route.HOME },
                     )
-                    Route.HOME -> HomeScreen(
-                        HomeState(isEnabled, isSelected, prefs.keyboardLanguages.joinToString(", ") { it.nativeName },
-                            graph.balance.left, graph.balance.isUnlimited, rewardWaiting && reward == null),
-                        nativeAd = { if (!isPremium && pages.isEmpty()) native?.let { NativeAdCard(it) } },
-                        onPremium = { push(Page.PREMIUM) },
-                        onMenu = { graph.ads.showInterstitial(this@MainActivity) { push(Page.SETTINGS) } },
-                        onEnable = { openInputSettings() },
-                        onSelect = { if (isEnabled) showPicker() else openInputSettings() },
-                        onKeyboards = { push(Page.KEYBOARDS) },
-                        onGetMore = { watchReward() },
-                    )
+                    Route.HOME -> SideMenu(menu, onDragStart = { hideKeyboard() }, menu = {
+                        MenuScreen(
+                            primaryTone = (AiToneCategory.PROFESSIONAL.tones.firstOrNull { it in prefs.selectedTones } ?: prefs.selectedTones.firstOrNull())?.title,
+                            haptics = prefs.haptics, keyboardLanguages = prefs.keyboardLanguages.joinToString(", ") { it.nativeName },
+                            language = AppLanguage.of(prefs.appLanguage).title, appearance = prefs.appearance, isPremium = isPremium,
+                            onUpgrade = { push(Page.PREMIUM) }, onTones = { push(Page.TONES) },
+                            onHaptics = { prefs.haptics = it }, onKeyboards = { push(Page.KEYBOARDS) }, onLanguage = { push(Page.LANGUAGE) },
+                            onRate = { rateApp() }, onShare = { shareApp() }, onPrivacy = { openUrl(remote.privacyPolicyUrl) },
+                            onSupport = { contactSupport() }, onAppearance = { prefs.appearance = it },
+                        )
+                    }) {
+                        HomeScreen(
+                            HomeState(isEnabled, isSelected, graph.balance.left, graph.balance.isUnlimited, rewardWaiting && reward == null),
+                            nativeAd = { if (!isPremium && pages.isEmpty()) native.let { if (it != null) NativeAdCard(it) else if (nativeLoading) NativeAdPlaceholder() } },
+                            onPremium = { push(Page.PREMIUM) },
+                            onMenu = { hideKeyboard(); graph.ads.showInterstitial(this@MainActivity) { menu.open() } },
+                            onEnable = { openInputSettings() },
+                            onSelect = { if (isEnabled) showPicker() else openInputSettings() },
+                            onSwitch = { showPicker() },
+                            onGetMore = { watchReward() },
+                        )
+                    }
                 }
             }
 
@@ -203,14 +228,6 @@ class MainActivity : ComponentActivity() {
                 AnimatedVisibility(remember(page, index) { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }, enter = if (page == Page.PREMIUM) slideInVertically(tween(320)) { it } else slideInHorizontally(tween(280)) { it }) {
                     Box(Modifier.fillMaxSize()) {
                         when (page) {
-                            Page.SETTINGS -> SettingsScreen(
-                                primaryTone = (AiToneCategory.PROFESSIONAL.tones.firstOrNull { it in prefs.selectedTones } ?: prefs.selectedTones.firstOrNull())?.title,
-                                haptics = prefs.haptics, language = AppLanguage.of(prefs.appLanguage).title, appearance = prefs.appearance, isPremium = isPremium,
-                                onBack = { pop() }, onUpgrade = { push(Page.PREMIUM) }, onTones = { push(Page.TONES) },
-                                onHaptics = { prefs.haptics = it }, onLanguage = { push(Page.LANGUAGE) },
-                                onRate = { rateApp() }, onShare = { shareApp() }, onPrivacy = { openUrl(remote.privacyPolicyUrl) },
-                                onSupport = { contactSupport() }, onAppearance = { prefs.appearance = it },
-                            )
                             Page.TONES -> TonesScreen(prefs.selectedTones, onBack = { pop() }) { tones ->
                                 tones.filter { it !in prefs.selectedTones }.forEach { graph.analytics.log("tone_added", "tone" to it.id) }
                                 prefs.selectedTones = tones
@@ -259,6 +276,12 @@ class MainActivity : ComponentActivity() {
     private fun openInputSettings() {
         runCatching { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onFailure { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+    }
+
+    private fun hideKeyboard() {
+        val focused = currentFocus ?: return
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(focused.windowToken, 0)
+        focused.clearFocus()
     }
 
     private fun showPicker() {

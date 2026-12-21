@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -78,12 +79,9 @@ object AppColors {
     val cardBorder = Color(0xFF23272E)
     val iconTile = Color(0xFF1C2331)
     val selectedSurface = Color(0xFF131C2E)
-    val inputSurface = Color(0xFF1B1B1B)
-    val controlSurface = Color(0xFF1E1E24)
     val groupedSurface = Color(0xFF15181E)
     val groupedBorder = Color(0xFF212124)
     val groupedDivider = Color(0xFF24272D)
-    val groupedFooter = Color(0xFF181B24)
     val progressTrack = Color(0xFF1C2331)
     val indicatorInactive = Color(0xFF2A3344)
     val stepConnector = Color(0xFF232C3B)
@@ -98,6 +96,9 @@ object AppColors {
     val optionSubtitle = Color(0xFFA3A7B0)
     val optionSubtitleSelected = Color(0xFFB4C7EC)
     val radioBorder = Color(0xFF656973)
+    /** Cards of Home and the side menu. */
+    val oldCard = Color(0x80282E39)
+    val oldDivider = Color(0x1A9CA6BA)
     val settingsSurface = Color(0xFF161920)
     val settingsBorder = Color.White.copy(alpha = 0.05f)
     val settingsSectionLabel = Color.White.copy(alpha = 0.6f)
@@ -130,6 +131,8 @@ class AppScale(val width: Float) {
     val standard = f(390f)
     val compact = f(375f)
     val narrow = f(360f)
+    /** The first app's own unit (its "sdp" and "ssp"): 1 on a 300 dp wide phone, growing in steps of 30 dp. */
+    val old = ((width / 30f).toInt() * 30 / 300f).coerceIn(1f, 1.56f)
 }
 
 val LocalAppScale = staticCompositionLocalOf { AppScale(390f) }
@@ -145,6 +148,8 @@ val LocalAppScale = staticCompositionLocalOf { AppScale(390f) }
 @Composable fun Float.s(): Dp = (this * LocalAppScale.current.standard).dp
 @Composable fun Float.c(): Dp = (this * LocalAppScale.current.compact).dp
 @Composable fun Float.n(): Dp = (this * LocalAppScale.current.narrow).dp
+/** The first app's sdp, for Home and the side menu, which copy its layout. */
+@Composable fun Int.old(): Dp = (this * LocalAppScale.current.old).dp
 @Composable fun Int.s(): Dp = toFloat().s()
 @Composable fun Int.c(): Dp = toFloat().c()
 @Composable fun Int.n(): Dp = toFloat().n()
@@ -160,6 +165,12 @@ val LocalAppScale = staticCompositionLocalOf { AppScale(390f) }
         lineHeight = lineHeight?.let { (it * factor).sp } ?: TextUnit.Unspecified,
     )
 }
+
+/** Text of the first app: its ssp sizes, with Android's own space above and below the letters unless [tight]. */
+@Composable fun oldTextStyle(size: Int, weight: FontWeight = FontWeight.Normal, tight: Boolean = false): TextStyle = TextStyle(
+    fontFamily = SpaceGrotesk, fontWeight = weight, fontSize = (size * LocalAppScale.current.old).sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = !tight),
+)
 
 /** Shrinks a little while pressed, like the iOS PressableButtonStyle. */
 @Composable fun Modifier.pressable(enabled: Boolean = true, role: Role = Role.Button, onClick: () -> Unit): Modifier {
@@ -202,16 +213,6 @@ val LocalAppScale = staticCompositionLocalOf { AppScale(390f) }
             if (trailingIcon != null) AppIcon(trailingIcon, 18.s(), Color.White)
         }
     }
-}
-
-/** A round button with one icon (Premium crown, menu, back). */
-@Composable fun CircleIconButton(icon: Int, size: Dp, iconSize: Dp, background: Brush, modifier: Modifier = Modifier, tint: Color = Color.White, border: Color? = null, onClick: () -> Unit) {
-    Box(
-        modifier.size(size).clip(CircleShape).background(background)
-            .then(if (border != null) Modifier.border(1.dp, border, CircleShape) else Modifier)
-            .pressable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { AppIcon(icon, iconSize, tint) }
 }
 
 /** The small square tile behind a row's icon (onboarding cards, Home's setup rows). */

@@ -1,8 +1,13 @@
 name: Android versions and screen sizes
 
-# The keyboard and main screens on every supported Android version. Start it by hand (Actions tab).
+# The keyboard and main screens on Android 16, or on every supported version. Start it by hand (Actions tab).
 on:
   workflow_dispatch:
+    inputs:
+      all_versions:
+        description: "Every Android version, 8 to 16 (otherwise only 16)"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -27,16 +32,7 @@ jobs:
       fail-fast: false
       matrix:
         suite: [ScreenSizesTest, AppFlowTest]
-        device:
-          - { api: 26, name: "8.0" }
-          - { api: 28, name: "9" }
-          - { api: 29, name: "10" }
-          - { api: 30, name: "11" }
-          - { api: 31, name: "12" }
-          - { api: 33, name: "13" }
-          - { api: 34, name: "14", gpu: swangle_indirect }
-          - { api: 35, name: "15", gpu: swangle_indirect }
-          - { api: 36, name: "16", gpu: swangle_indirect }
+        device: ${{ fromJSON(inputs.all_versions && '[{"api":26,"name":"8.0"},{"api":28,"name":"9"},{"api":29,"name":"10"},{"api":30,"name":"11"},{"api":31,"name":"12"},{"api":33,"name":"13"},{"api":34,"name":"14","gpu":"swangle_indirect"},{"api":35,"name":"15","gpu":"swangle_indirect"},{"api":36,"name":"16","gpu":"swangle_indirect"}]' || '[{"api":36,"name":"16","gpu":"swangle_indirect"}]') }}
     name: Android ${{ matrix.device.name }} ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v4

@@ -95,6 +95,26 @@ class AppFlowTest : UiTest() {
         screenshot("05_settings")
     }
 
+    @Test fun test06SideMenuSlides() {
+        goHome()
+        val w = device.displayWidth; val y = device.displayHeight / 2
+        fun slideIn() { device.swipe(w * 9 / 10, y, w / 5, y, 12) }
+        slideIn()
+        waitFor(By.text("Support & Legal"))
+        assertTrue("Home is covered", !has(By.text("TEST YOUR KEYBOARD"), 500))
+        screenshot("06_menu")
+        device.swipe(w / 4, y, w * 9 / 10, y, 12)
+        waitFor(By.text("TEST YOUR KEYBOARD"))
+        assertTrue("The menu is gone", !has(By.text("Support & Legal"), 500))
+        slideIn()
+        waitFor(By.text("Support & Legal"))
+        device.pressBack()
+        waitFor(By.text("TEST YOUR KEYBOARD"))
+        // From the very edge: with gesture navigation the system would take it for Back.
+        device.swipe(w - 3, y, w / 3, y, 25)
+        waitFor(By.text("Support & Legal"))
+    }
+
     @Test fun test06InAppKeyboard() {
         goHome()
         openKeyboard()

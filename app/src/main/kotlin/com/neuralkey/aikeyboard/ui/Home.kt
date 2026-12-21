@@ -1,5 +1,6 @@
 package com.neuralkey.aikeyboard.ui
 
+import android.view.Gravity
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.compose.animation.AnimatedContent
@@ -12,7 +13,22 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -33,7 +49,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -53,8 +68,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -65,19 +86,19 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import com.neuralkey.aikeyboard.R
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 data class HomeState(
     val isEnabled: Boolean,
     val isSelected: Boolean,
-    val keyboardLanguages: String,
     val rewritesLeft: Int,
     val isUnlimited: Boolean,
     val isLoadingReward: Boolean,
 )
 
-private val phrases = listOf("Neural Key" to "AI", "Unlock" to "AI Superpowers", "Type Less" to "Do More", "Thinking" to "Forward", "Better" to "Replies")
+private val phrases = listOf("Neural Key" to "AI", "Unlock" to "AI Superpowers", "Type Less" to "Do More", "Thinking" to "Forward")
 
-/** Home (iOS HomeView): header, rotating headline, a field to test the keyboard, setup rows, rewrites. */
+/** Home, laid out like the first app's: logo, rotating headline, a field to test the keyboard, setup rows, rewrites. */
 @Composable fun HomeScreen(
     state: HomeState,
     nativeAd: @Composable () -> Unit,
@@ -85,150 +106,177 @@ private val phrases = listOf("Neural Key" to "AI", "Unlock" to "AI Superpowers",
     onMenu: () -> Unit,
     onEnable: () -> Unit,
     onSelect: () -> Unit,
-    onKeyboards: () -> Unit,
+    onSwitch: () -> Unit,
     onGetMore: () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(AppColors.homeBackground)) {
-        // Blue glow at the top-left, as on iOS.
-        Box(Modifier.offset((-160).s(), (-260).s()).size(440.s()).background(Brush.radialGradient(listOf(AppColors.royal.copy(alpha = 0.22f), AppColors.royal.copy(alpha = 0.08f), Color.Transparent))))
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.n())) {
+    Box(Modifier.fillMaxSize().background(AppColors.homeBackground).clipToBounds()) {
+        Image(painterResource(R.drawable.home_glow), null, Modifier.offset((-90).dp, (-180).dp).requiredSizeFromTop(240.old(), 382.old()), contentScale = ContentScale.FillBounds)
+        Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 20.old())) {
                 HomeHeader(onPremium, onMenu)
-                Column(Modifier.padding(horizontal = 16.n()).padding(top = 28.n())) {
+                Column(Modifier.padding(start = 13.old(), end = 10.old())) {
+                    VSpace(10.old())
                     RotatingHeadline()
-                    VSpace(8.7f.n())
-                    Text("Smart Typing. AI Powered.\nPerfectly Personalized.", style = textStyle(14f, ref = 'n', lineHeight = 17.5f), color = AppColors.homeTextSecondary)
+                    VSpace(5.old())
+                    Text("Smart Typing. AI Powered.\nPerfectly Personalized.", style = oldTextStyle(12), color = AppColors.textSecondary)
+                    VSpace(25.old())
+                    Text("TEST YOUR KEYBOARD", style = oldTextStyle(10, FontWeight.Medium), color = AppColors.textSecondary)
+                    VSpace(5.old())
                 }
-                Text("TEST YOUR KEYBOARD", style = textStyle(12f, FontWeight.Medium, 'n', tracking = -0.15f), color = AppColors.homeTextSecondary,
-                    modifier = Modifier.padding(start = 15.5f.n(), top = 31.n()))
-                KeyboardTestField(Modifier.padding(horizontal = 16.5f.n()).padding(top = 13.n()))
-                Text("SETUP", style = textStyle(12f, FontWeight.Bold, 'n'), color = Color.White, modifier = Modifier.padding(start = 14.5f.n(), top = 32.n()))
-                SetupCard(state, onEnable, onSelect, onKeyboards, onGetMore, Modifier.padding(horizontal = 12.5f.n()).padding(top = 8.n()))
+                KeyboardTestField()
+                Text("SETUP", style = headingStyle(), color = Color.White, modifier = Modifier.padding(start = 12.old()))
+                SetupCard(state, onEnable, onSelect, onSwitch, onGetMore, Modifier.padding(horizontal = 11.old()).padding(top = 7.old()))
+                if (state.isUnlimited) AiHub()
             }
-            // No ad between the field and the keyboard on short screens: there is only room for the field.
-            val isShort = LocalConfiguration.current.screenHeightDp < 700
-            if (!(isShort && WindowInsets.ime.getBottom(LocalDensity.current) > 0)) {
-                Box(Modifier.padding(horizontal = 12.n(), vertical = 8.n())) { nativeAd() }
-            }
+            // No ad on a phone held sideways, nor between the field and the keyboard on short screens: there is no room.
+            val height = LocalConfiguration.current.screenHeightDp
+            if (height >= 480 && !(height < 700 && WindowInsets.ime.getBottom(LocalDensity.current) > 0)) nativeAd()
         }
     }
 }
 
+@Composable private fun headingStyle() = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 14.sp, platformStyle = PlatformTextStyle(includeFontPadding = true))
+
+/** Its real size even where the screen is smaller, starting at the top left. */
+private fun Modifier.requiredSizeFromTop(width: Dp, height: Dp) = wrapContentSize(Alignment.TopStart, unbounded = true).size(width, height)
+
+/** Takes [by] less room and moves up by it, like the first app's labels with a negative top margin. */
+private fun Modifier.raised(by: Dp) = layout { measurable, constraints ->
+    val p = measurable.measure(constraints)
+    layout(p.width, (p.height - by.roundToPx()).coerceAtLeast(0)) { p.placeRelative(0, -by.roundToPx()) }
+}
+
 @Composable private fun HomeHeader(onPremium: () -> Unit, onMenu: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 20.n(), end = 14.n(), top = 14.n()), verticalAlignment = Alignment.CenterVertically) {
-        AppLogo(28.n(), 7.n())
-        Text("Neural Key", style = textStyle(14f, FontWeight.Bold, 'n'), color = Color.White, modifier = Modifier.padding(start = 8.n()))
-        Spacer(Modifier.weight(1f))
-        CircleIconButton(R.drawable.icon_crown, 30.n(), 14.n(), AppColors.brand, onClick = onPremium)
-        Spacer(Modifier.width(20.5f.n()))
-        CircleIconButton(R.drawable.icon_menu, 32.n(), 15.n(), Brush.linearGradient(listOf(AppColors.controlSurface, AppColors.controlSurface)), onClick = onMenu)
+    // The first app hid the clock; here it stays, so the logo keeps clear of it.
+    val top = maxOf(25.old(), WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+    Row(Modifier.fillMaxWidth().padding(start = 8.old(), end = 12.dp, top = top).height(45.old()), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.home_logo), null, Modifier.size(45.old()))
+        Text("Neural Key", style = oldTextStyle(12, FontWeight.Bold), color = Color.White, maxLines = 1, modifier = Modifier.weight(1f).padding(start = 5.old()))
+        HeaderButton(R.drawable.home_premium, "Premium", 36.dp + 8.old(), 36.dp, onPremium)
+        Spacer(Modifier.width(10.old()))
+        HeaderButton(R.drawable.home_menu, "Menu", 40.dp + 6.old(), 40.dp, onMenu)
+    }
+}
+
+@Composable private fun HeaderButton(image: Int, label: String, size: Dp, imageSize: Dp, onClick: () -> Unit) {
+    Box(Modifier.size(size).pressable(onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Image(painterResource(image), null, Modifier.size(imageSize))
     }
 }
 
 @Composable private fun RotatingHeadline() {
     var index by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(3_000); index = (index + 1) % phrases.size } }
+    LaunchedEffect(Unit) { while (true) { delay(4_000); index = (index + 1) % phrases.size } }
     Box(Modifier.fillMaxWidth().clipToBounds()) {
         AnimatedContent(index, transitionSpec = {
             (slideInVertically(tween(600)) { it } + fadeIn(tween(600))) togetherWith (slideOutVertically(tween(600)) { -it } + fadeOut(tween(600)))
         }, label = "headline") { i ->
             val (primary, accent) = phrases[i]
             Text(buildAnnotatedString { append(primary); append(" "); withStyle(SpanStyle(color = AppColors.royal)) { append(accent) } },
-                style = textStyle(25f, FontWeight.Bold, 'n'), color = Color.White, maxLines = 1)
+                style = oldTextStyle(22, FontWeight.Bold), color = Color.White, maxLines = 1)
         }
     }
 }
 
 /** A real text field, so the user can try Neural Key here (it opens whatever keyboard is chosen). */
-@Composable private fun KeyboardTestField(modifier: Modifier) {
-    val shape = RoundedCornerShape(12.n())
+@Composable private fun KeyboardTestField() {
     // On short screens and in landscape the keyboard would cover the field: scroll it into view.
     val intoView = remember { BringIntoViewRequester() }
     val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
     LaunchedEffect(keyboardHeight) { if (keyboardHeight > 0) { delay(60); intoView.bringIntoView() } }
-    Box(
-        modifier.bringIntoViewRequester(intoView).fillMaxWidth().height(52.n()).clip(shape).background(AppColors.inputSurface)
-            .border(1.5f.n(), Brush.horizontalGradient(listOf(AppColors.royal.copy(alpha = 0.6f), AppColors.cyan.copy(alpha = 0.6f))), shape)
-            .padding(horizontal = 13.5f.n()),
-        contentAlignment = Alignment.CenterStart,
-    ) {
+    val size = 12 * LocalAppScale.current.old
+    val density = LocalDensity.current
+    val side = with(density) { 25.old().roundToPx() }
+    val top = with(density) { 15.old().roundToPx() }
+    val frame = ImageBitmap.imageResource(R.drawable.home_field)
+    Box(Modifier.bringIntoViewRequester(intoView).fillMaxWidth().height(70.old()).drawBehind { drawFrame(frame) }) {
         AndroidView(factory = { ctx ->
             EditText(ctx).apply {
                 background = null
                 hint = "Type something..."
-                setHintTextColor(AppColors.textPlaceholder.toArgb())
-                setTextColor(Color.White.toArgb())
-                textSize = 14f
+                setHintTextColor(0x80FFFFFF.toInt())
+                setTextColor(0xE6FFFFFF.toInt())
                 typeface = ResourcesCompat.getFont(ctx, R.font.sg_regular)
                 isSingleLine = true
                 imeOptions = EditorInfo.IME_ACTION_DONE
-                setPadding(0, 0, 0, 0)
+                gravity = Gravity.TOP or Gravity.START
                 contentDescription = "Test your keyboard"
             }
-        }, modifier = Modifier.fillMaxWidth())
+        }, update = { it.textSize = size; it.setPadding(side, top, side, 0) }, modifier = Modifier.fillMaxSize())
     }
 }
 
-@Composable private fun SetupCard(state: HomeState, onEnable: () -> Unit, onSelect: () -> Unit, onKeyboards: () -> Unit, onGetMore: () -> Unit, modifier: Modifier) {
-    val shape = RoundedCornerShape(12.n())
-    Column(modifier.fillMaxWidth().clip(shape).background(AppColors.groupedSurface).border(1.dp, AppColors.groupedBorder, shape)) {
-        ToggleRow(R.drawable.icon_toggle, "Enable Keyboard", if (state.isEnabled) "Keyboard Enabled ✓" else "Keyboard Disabled", state.isEnabled, onEnable)
+/** The glowing frame. Its ends keep their shape on wide screens; only the middle stretches. */
+private fun DrawScope.drawFrame(image: ImageBitmap) {
+    val scale = minOf(size.width / image.width, size.height / image.height * 1.1f)
+    val end = 90
+    val endWidth = (end * scale).roundToInt()
+    val w = size.width.roundToInt()
+    val h = size.height.roundToInt()
+    fun piece(from: Int, width: Int, x: Int, toWidth: Int) =
+        drawImage(image, IntOffset(from, 0), IntSize(width, image.height), IntOffset(x, 0), IntSize(toWidth, h), filterQuality = FilterQuality.Medium)
+    piece(0, end, 0, endWidth)
+    piece(end, image.width - 2 * end, endWidth, w - 2 * endWidth)
+    piece(image.width - end, end, w - endWidth, endWidth)
+}
+
+@Composable private fun SetupCard(state: HomeState, onEnable: () -> Unit, onSelect: () -> Unit, onSwitch: () -> Unit, onGetMore: () -> Unit, modifier: Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(AppColors.oldCard).border(1.dp, AppColors.oldCard, shape)) {
+        SetupRow(R.drawable.home_enable, "Enable Keyboard", if (state.isEnabled) "Keyboard Enabled ✓" else "Step 1: System Settings", onEnable) { AppSwitch(state.isEnabled, { onEnable() }, width = 44.dp, height = 24.dp) }
         Divider()
-        ToggleRow(R.drawable.icon_keyboard, "Select Keyboard", if (state.isSelected) "Neural Key Selected ✓" else "Not Selected", state.isSelected, onSelect)
-        Divider()
-        Row(Modifier.fillMaxWidth().height(60.n()).pressable(onClick = onKeyboards).padding(horizontal = 12.n()), verticalAlignment = Alignment.CenterVertically) {
-            RowLabel(R.drawable.icon_globe, "Keyboard Languages", state.keyboardLanguages, Modifier.weight(1f))
-            AppIcon(R.drawable.icon_chevron_right, 15.n(), AppColors.textSubdued)
+        SetupRow(R.drawable.home_select, "Select Keyboard", if (state.isSelected) "Keyboard Selected ✓" else "Step 2: Set Default", onSelect, Modifier.alpha(if (state.isEnabled) 1f else 0.5f)) {
+            AppSwitch(state.isSelected, { onSelect() }, width = 44.dp, height = 24.dp)
         }
         Divider()
-        Row(Modifier.fillMaxWidth().height(56.n()).background(AppColors.groupedFooter).padding(horizontal = 12.n()), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(R.drawable.icon_bolt)
-            Spacer(Modifier.width(10.n()))
-            Text(buildAnnotatedString {
-                if (state.isUnlimited) { append("Rewrites: "); withStyle(SpanStyle(color = AppColors.royal)) { append("Unlimited") } }
-                else { append("Rewrites left: "); withStyle(SpanStyle(color = AppColors.royal)) { append("${state.rewritesLeft}") } }
-            }, style = textStyle(15f, FontWeight.Medium, 'n'), color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
-            if (!state.isUnlimited) {
+        SetupRow(R.drawable.home_switch, "Switch Keyboard", "Switch Current Input Method", onSwitch) { Image(painterResource(R.drawable.home_next), null, Modifier.size(20.dp, 24.dp)) }
+        if (state.isUnlimited) {
+            Row(Modifier.fillMaxWidth().background(Color(0xFF44301B)).padding(10.old()), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.home_rewrites_pro), null, Modifier.size(35.dp))
+                Text(buildAnnotatedString { append("You have "); withStyle(SpanStyle(color = Color(0xFFFFA325))) { append("Unlimited") }; append(" Pro Rewrites") },
+                    style = oldTextStyle(12, FontWeight.Medium), color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 7.old()))
+            }
+        } else {
+            Divider()
+            Row(Modifier.fillMaxWidth().background(Color(0x991A202C)).padding(10.old()), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.home_rewrites), null, Modifier.size(35.dp))
+                Text(buildAnnotatedString { append("Rewrites left: "); withStyle(SpanStyle(color = AppColors.royal, fontWeight = FontWeight.Bold)) { append("${state.rewritesLeft}") } },
+                    style = oldTextStyle(13, FontWeight.Medium), color = Color.White, maxLines = 1, modifier = Modifier.weight(1f).padding(start = 7.old()))
                 Row(
-                    Modifier.height(24.n()).clip(CircleShape).background(AppColors.royal).pressable(enabled = !state.isLoadingReward, onClick = onGetMore)
-                        .padding(start = 8.5f.n(), end = 8.n()),
+                    Modifier.clip(RoundedCornerShape(14.dp)).background(AppColors.royal).pressable(enabled = !state.isLoadingReward, onClick = onGetMore)
+                        .padding(horizontal = 7.old(), vertical = 3.old()),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (state.isLoadingReward) CircularProgressIndicator(Modifier.size(12.n()), color = Color.White, strokeWidth = 1.5.dp)
-                    else {
-                        Text("Get More", style = textStyle(10f, FontWeight.Medium, 'n'), color = Color.White, maxLines = 1)
-                        Spacer(Modifier.width(4.n()))
-                        AdMark()
-                    }
+                    Text("Get More", style = headingStyle().copy(fontWeight = FontWeight.Medium, fontSize = 12.sp), color = Color(0xE6FFFFFF), maxLines = 1)
+                    Spacer(Modifier.width(3.old()))
+                    if (state.isLoadingReward) CircularProgressIndicator(Modifier.size(14.dp, 12.dp), color = Color.White, strokeWidth = 1.5.dp)
+                    else Image(painterResource(R.drawable.home_watch_ad), null, Modifier.size(14.dp, 12.dp))
                 }
             }
         }
     }
 }
 
-@Composable fun AdMark() {
-    Box(Modifier.width(13.n()).height(10.n()).border(0.8.dp, Color.White, RoundedCornerShape(2.n())), contentAlignment = Alignment.Center) {
-        Text("AD", style = textStyle(5.5f, FontWeight.Bold, 'n'), color = Color.White, maxLines = 1)
-    }
-}
+@Composable private fun Divider() { Box(Modifier.fillMaxWidth().height(1.dp).background(AppColors.oldDivider)) }
 
-@Composable private fun Divider() { Box(Modifier.fillMaxWidth().height(1.dp).background(AppColors.groupedDivider)) }
-
-@Composable private fun RowLabel(icon: Int, title: String, subtitle: String, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        IconTile(icon)
-        Spacer(Modifier.width(10.n()))
-        Column {
-            Text(title, style = textStyle(15f, FontWeight.Medium, 'n'), color = Color.White, maxLines = 1)
-            Text(subtitle, style = textStyle(10.5f, ref = 'n'), color = AppColors.textSubdued, maxLines = 1)
+@Composable private fun SetupRow(image: Int, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth().pressable(onClick = onClick).padding(10.old()), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(image), null, Modifier.size(35.dp))
+        Column(Modifier.weight(1f).padding(start = 7.old(), end = 10.old()).raised(5.dp)) {
+            Text(title, style = oldTextStyle(13, FontWeight.Medium), color = Color.White, maxLines = 1)
+            Text(subtitle, style = oldTextStyle(9), color = AppColors.textSecondary, maxLines = 1)
         }
+        end()
     }
 }
 
-@Composable private fun ToggleRow(icon: Int, title: String, subtitle: String, isOn: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(60.n()).pressable(onClick = onClick).padding(horizontal = 12.n()), verticalAlignment = Alignment.CenterVertically) {
-        RowLabel(icon, title, subtitle, Modifier.weight(1f))
-        AppSwitch(isOn, { onClick() }, width = 42.n(), height = 25.n())
+/** What Premium gives, as the first app shows it to subscribers. */
+@Composable private fun AiHub() {
+    Text("AI Hub", style = headingStyle(), color = Color.White, modifier = Modifier.padding(start = 12.old(), top = 15.old()))
+    Row(Modifier.padding(top = 7.old()).horizontalScroll(rememberScrollState()).padding(horizontal = 11.old()), horizontalArrangement = Arrangement.spacedBy(10.old())) {
+        Image(painterResource(R.drawable.home_hub1), "Smart Rewrite: refine grammar instantly", Modifier.size(256.dp, 144.dp))
+        Image(painterResource(R.drawable.home_hub2), "Tone Shift: adjust message tone", Modifier.size(256.dp, 144.dp))
+        Image(painterResource(R.drawable.home_hub3), "Live Translate: real-time typing translation", Modifier.size(256.dp, 144.dp))
     }
 }
 
@@ -275,7 +323,7 @@ private val phrases = listOf("Neural Key" to "AI", "Unlock" to "AI Superpowers",
             Row(Modifier.fillMaxWidth().height(50.n()).clip(RoundedCornerShape(16.n())).background(AppColors.royal).pressable(enabled = !isLoadingAd, onClick = onGetMore),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 if (isLoadingAd) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
-                else { Text("Get $moreAmount More Rewrites", style = textStyle(16f, FontWeight.SemiBold, 'n'), color = Color.White, maxLines = 1); Spacer(Modifier.width(6.dp)); AdMark() }
+                else { Text("Get $moreAmount More Rewrites", style = textStyle(16f, FontWeight.SemiBold, 'n'), color = Color.White, maxLines = 1); Spacer(Modifier.width(6.dp)); Image(painterResource(R.drawable.home_watch_ad), null, Modifier.size(14.dp, 12.dp)) }
             }
             VSpace(4.n())
             Box(Modifier.fillMaxWidth().height(44.n()).pressable(enabled = !isLoadingAd, onClick = onClose), contentAlignment = Alignment.Center) {

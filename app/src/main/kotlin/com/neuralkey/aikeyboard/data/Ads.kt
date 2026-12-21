@@ -2,6 +2,8 @@ package com.neuralkey.aikeyboard.data
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import com.google.android.gms.ads.AdListener
@@ -29,11 +31,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class Ads(private val context: Context, private val remote: RemoteConfigRepo, private val prefs: Prefs) {
     private val initialized = AtomicBoolean(false)
+    private val main = Handler(Looper.getMainLooper())
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
     private var loadingRewarded = false
     private val _native = MutableStateFlow<NativeAd?>(null)
     val native: StateFlow<NativeAd?> = _native.asStateFlow()
+    private val _nativeLoading = MutableStateFlow(false)
+    val nativeLoading: StateFlow<Boolean> = _nativeLoading.asStateFlow()
     private val _rewardedWaiting = MutableStateFlow(false)
     val rewardedWaiting: StateFlow<Boolean> = _rewardedWaiting.asStateFlow()
 
@@ -57,16 +62,31 @@ class Ads(private val context: Context, private val remote: RemoteConfigRepo, pr
 
     fun loadNative() {
         val id = remote.current.nativeAdId
-        if (!enabled || id.isBlank() || !initialized.get() || _native.value != null) return
-        runCatching {
-            AdLoader.Builder(context, id)
-                .forNativeAd { ad -> _native.value?.destroy(); _native.value = ad }
-                .withAdListener(object : AdListener() { override fun onAdFailedToLoad(e: LoadAdError) { Log.d(TAG, "native: ${e.code}") } })
-                .build().loadAd(AdRequest.Builder().build())
-        }
+        if (!enabled || id.isBlank() || !initialized.get() || _native.value != null || _nativeLoading.value) return
+        _nativeLoading.value = true
+        requestNative(id, 1)
     }
 
-    fun clearNative() { _native.value?.destroy(); _native.value = null }
+    /** Asks again twice when Google has no ad or a broken one, then gives up until Home is next opened. */
+    private fun requestNative(id: String, attempt: Int) {
+        runCatching {
+            AdLoader.Builder(context, id)
+                .forNativeAd { ad ->
+                    if (!enabled) { ad.destroy(); return@forNativeAd }
+                    _native.value?.destroy(); _native.value = ad; _nativeLoading.value = false
+                }
+                .withAdListener(object : AdListener() {
+                    override fun onAdFailedToLoad(e: LoadAdError) {
+                        Log.d(TAG, "native: ${e.code}")
+                        if (attempt < 3 && _nativeLoading.value) main.postDelayed({ if (_nativeLoading.value) requestNative(id, attempt + 1) }, 2_000L * attempt)
+                        else _nativeLoading.value = false
+                    }
+                })
+                .build().loadAd(AdRequest.Builder().build())
+        }.onFailure { _nativeLoading.value = false }
+    }
+
+    fun clearNative() { _nativeLoading.value = false; _native.value?.destroy(); _native.value = null }
 
     fun preloadInterstitial() {
         val id = remote.current.interstitialAdId
