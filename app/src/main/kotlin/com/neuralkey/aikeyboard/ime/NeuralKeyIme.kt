@@ -510,6 +510,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     }
 
     override fun clipboard() { clipboardStore.refresh(); ui.panel = Panel.CLIPBOARD }
+    override fun emoji() = onEmoji()
     override fun settings() { openApp(null) }
 
     override fun closePanel() { closePanelState(); controller.refresh() }

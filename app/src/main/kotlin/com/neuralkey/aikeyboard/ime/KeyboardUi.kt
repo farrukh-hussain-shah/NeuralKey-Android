@@ -2,12 +2,15 @@ package com.neuralkey.aikeyboard.ime
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -15,6 +18,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -126,6 +131,7 @@ interface ImeActions {
     fun translate()
     fun voice()
     fun clipboard()
+    fun emoji()
     fun settings()
     fun closePanel()
     fun pick(s: Suggestion)
@@ -195,41 +201,54 @@ private fun CircleButton(icon: Int, label: String, iconSize: Float = 18f, diamet
 @Composable
 fun TopStrip(controller: KeyboardController, ui: ImeUiState, actions: ImeActions) {
     val t = LocalKb.current
-    Box(Modifier.fillMaxSize().background(t.panelC)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(t.panelC)) {
         val voice = ui.voice
         val showSuggestions = controller.isTyping && !ui.suggestionsHidden && controller.strip.slots.any { it != null }
+        // Small phones: the buttons stand closer, and Improve gives its word's room to a notice.
+        val tight = maxWidth < 360.dp || (ui.banner != null && maxWidth < 400.dp)
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            // Outside of what changes: always first at the left, where it shrinks to its icon while typing.
+            if (voice == VoiceState.Idle) ImproveButton(withLabel = !showSuggestions && !(tight && ui.banner != null), actions::improve)
             AnimatedContent(
                 targetState = when { voice != VoiceState.Idle -> 2; showSuggestions -> 1; else -> 0 },
                 modifier = Modifier.weight(1f),
-                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                transitionSpec = {
+                    // The toolbar leaves to and comes back from the left, the words from the right.
+                    fun side(mode: Int) = if (mode == 0) -SLIDE_PX else SLIDE_PX
+                    val into = targetState; val from = initialState
+                    (slideInHorizontally(tween(STRIP_MS, easing = LinearOutSlowInEasing)) { side(into) } + fadeIn(tween(STRIP_MS))) togetherWith
+                        (slideOutHorizontally(tween(STRIP_MS, easing = LinearOutSlowInEasing)) { side(from) } + fadeOut(tween(STRIP_MS))) using
+                        SizeTransform(clip = true) { _, _ -> snap() }
+                },
                 label = "strip",
             ) { mode ->
                 when (mode) {
                     2 -> VoiceBar(ui, actions)
                     1 -> SuggestionRow(controller, actions)
-                    else -> Toolbar(ui, actions)
+                    else -> Toolbar(ui, if (tight) 38.dp else 46.dp, actions)
                 }
             }
-            // One button outside of what changes, so it is always in the same place at the right.
-            if (voice == VoiceState.Idle) ImproveButton(withLabel = !showSuggestions && ui.banner == null, actions::improve)
         }
         ui.toast?.let { Toast(it, Modifier.align(Alignment.Center)) }
     }
 }
 
+// The first AI Keyboard's change between toolbar and words.
+private const val STRIP_MS = 200
+private const val SLIDE_PX = 50
+
 @Composable
 private fun ImproveButton(withLabel: Boolean, onClick: () -> Unit) {
     val t = LocalKb.current
     Row(
-        Modifier.padding(start = 4.dp, end = 6.dp).height(32.dp).widthIn(min = 32.dp).clip(toolShape).background(t.accentC)
-            .press(onClick, label = "Improve").padding(horizontal = 9.dp),
+        Modifier.padding(start = 8.dp).height(32.dp).widthIn(min = 32.dp).clip(toolShape).background(t.accentC)
+            .press(onClick, label = "Improve").padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
         Icon(R.drawable.kb_t_improve, 14.dp, Color.White)
-        AnimatedVisibility(withLabel, enter = expandHorizontally(tween(160)) + fadeIn(tween(160)), exit = shrinkHorizontally(tween(120)) + fadeOut(tween(80))) {
-            Text("Improve", style = TextStyle(fontFamily = SpaceGrotesk, fontSize = 13.sp, fontWeight = FontWeight.Medium), color = Color.White, maxLines = 1, softWrap = false,
-                modifier = Modifier.padding(start = 5.dp))
+        AnimatedVisibility(withLabel, enter = expandHorizontally(tween(STRIP_MS), Alignment.Start) + fadeIn(tween(STRIP_MS)), exit = shrinkHorizontally(tween(STRIP_MS), Alignment.Start) + fadeOut(tween(120))) {
+            Text("Improve", style = TextStyle(fontFamily = SpaceGrotesk, fontSize = 12.5.sp), color = Color.White, maxLines = 1, softWrap = false,
+                modifier = Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -238,10 +257,10 @@ private val toolShape = RoundedCornerShape(8.dp)
 
 /** A toolbar button of the first AI Keyboard: a rounded square, blue for the AI tools and outlined for the others. */
 @Composable
-private fun ToolButton(icon: Int, label: String, filled: Boolean, onClick: () -> Unit) {
+private fun ToolButton(icon: Int, label: String, filled: Boolean, width: Dp, onClick: () -> Unit) {
     val t = LocalKb.current
     // The square is 32 dp; the area that takes the tap is larger.
-    Box(Modifier.width(40.dp).fillMaxHeight().press(onClick, label = label), contentAlignment = Alignment.Center) {
+    Box(Modifier.width(width).fillMaxHeight().press(onClick, label = label), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(32.dp).clip(toolShape).background(if (filled) t.accentC else t.toolFill)
                 .then(if (filled) Modifier else Modifier.border(1.dp, t.toolStroke, toolShape)),
@@ -249,19 +268,20 @@ private fun ToolButton(icon: Int, label: String, filled: Boolean, onClick: () ->
     }
 }
 
-/** Translate, voice and clipboard at the left, settings at the right beside Improve. */
+/** After Improve: Translate, voice, clipboard and emoji, with settings at the right end. */
 @Composable
-private fun Toolbar(ui: ImeUiState, actions: ImeActions) {
-    Row(Modifier.fillMaxSize().padding(start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        ToolButton(R.drawable.kb_t_translate, "Translate", filled = true, actions::translate)
-        ToolButton(R.drawable.kb_t_mic, "Voice typing", filled = true, actions::voice)
-        ToolButton(R.drawable.kb_t_clipboard, "Clipboard", filled = false, actions::clipboard)
+private fun Toolbar(ui: ImeUiState, slot: Dp, actions: ImeActions) {
+    Row(Modifier.fillMaxSize().padding(start = if (slot < 46.dp) 2.dp else 5.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ToolButton(R.drawable.kb_t_translate, "Translate", filled = true, slot, actions::translate)
+        ToolButton(R.drawable.kb_t_mic, "Voice typing", filled = true, slot, actions::voice)
+        ToolButton(R.drawable.kb_t_clipboard, "Clipboard", filled = false, slot, actions::clipboard)
+        ToolButton(R.drawable.kb_t_emoji, "Emoji panel", filled = false, slot, actions::emoji)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             androidx.compose.animation.AnimatedVisibility(ui.banner != null, enter = scaleIn(initialScale = 0.85f) + fadeIn(), exit = scaleOut(targetScale = 0.85f) + fadeOut()) {
                 ui.banner?.let { NoticeChip(it, actions::bannerAction) }
             }
         }
-        ToolButton(R.drawable.kb_t_settings, "Settings", filled = false, actions::settings)
+        ToolButton(R.drawable.kb_t_settings, "Settings", filled = false, slot, actions::settings)
     }
 }
 
@@ -291,14 +311,11 @@ private fun NoticeChip(banner: KeyboardBanner, onClick: () -> Unit) {
     }
 }
 
-/** Gboard's suggestions: the round toolbar button and three words with thin lines between them. */
+/** Three words with thin lines between them, and the round cross that brings the toolbar back. */
 @Composable
 private fun SuggestionRow(controller: KeyboardController, actions: ImeActions) {
     val t = LocalKb.current
-    Row(Modifier.fillMaxSize().padding(start = 5.7.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(34.dp).clip(CircleShape).background(t.chip).press(actions::hideSuggestions, label = "Show toolbar"), contentAlignment = Alignment.Center) {
-            Icon(R.drawable.kb_g_apps, 22.dp, t.toolbarIcon)
-        }
+    Row(Modifier.fillMaxSize().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             controller.strip.slots.forEachIndexed { i, s ->
                 if (i > 0) Box(Modifier.width(1.dp).height(23.dp).background(t.divider))
@@ -321,6 +338,9 @@ private fun SuggestionRow(controller: KeyboardController, actions: ImeActions) {
                     }
                 }
             }
+        }
+        Box(Modifier.width(40.dp).fillMaxHeight().press(actions::hideSuggestions, label = "Show toolbar"), contentAlignment = Alignment.Center) {
+            Icon(R.drawable.kb_t_close, 26.dp, t.toolbarIcon)
         }
     }
 }

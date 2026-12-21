@@ -153,7 +153,7 @@ abstract class UiTest {
         }
     }
 
-    /** Back from suggestions to the toolbar (the round button before the suggestions). */
+    /** Back from suggestions to the toolbar (the round cross after the suggestions). */
     protected fun showToolbar() {
         repeat(3) {
             if (has(By.desc("Translate"), 1_500)) return
@@ -167,14 +167,14 @@ abstract class UiTest {
         val firstRow = key("q").visibleBounds
         val strip = (60 * context.resources.displayMetrics.density).toInt()
         val found = android.graphics.Rect()
-        for (y in maxOf(0, firstRow.top - strip) until firstRow.top step 3) for (x in shot.width * 3 / 5 until shot.width step 3) {
-            val c = shot.getPixel(x, y)
-            val blue = kotlin.math.abs(android.graphics.Color.red(c) - 0x0D) < 12 && kotlin.math.abs(android.graphics.Color.green(c) - 0x59) < 12 &&
-                kotlin.math.abs(android.graphics.Color.blue(c) - 0xF2) < 12
-            if (blue) found.union(x, y, x + 1, y + 1)
+        for (y in maxOf(0, firstRow.top - strip) until firstRow.top step 3) for (x in 0 until (40 * context.resources.displayMetrics.density).toInt() step 3) {
+            if (isBlue(shot.getPixel(x, y))) found.union(x, y, x + 1, y + 1)
         }
         return found.takeIf { it.width() > 20 }
     }
+
+    private fun isBlue(c: Int) = kotlin.math.abs(android.graphics.Color.red(c) - 0x0D) < 12 && kotlin.math.abs(android.graphics.Color.green(c) - 0x59) < 12 &&
+        kotlin.math.abs(android.graphics.Color.blue(c) - 0xF2) < 12
 
     /** Opens Improve or Translate and waits for [shown]; taps what is really on screen if the finder is out of date. */
     protected fun openPanel(desc: String, shown: BySelector) {
@@ -184,10 +184,14 @@ abstract class UiTest {
         val density = context.resources.displayMetrics.density
         val blue = improveOnScreen() ?: throw AssertionError("No Improve button on screen")
         if (desc == "Translate") {
-            // First in the toolbar; while suggestions show, the button that brings the toolbar back is in the same place.
-            val x = (22 * density).toInt()
-            if (runCatching { key("Show toolbar") }.isSuccess) { device.click(x, blue.centerY()); Thread.sleep(1_500) }
-            device.click(x, blue.centerY())
+            // The next blue button after Improve; while suggestions show, the cross at the right end brings the toolbar back.
+            if (runCatching { key("Show toolbar") }.isSuccess) { device.click(device.displayWidth - (24 * density).toInt(), blue.centerY()); Thread.sleep(1_500) }
+            val shot = instrumentation.uiAutomation.takeScreenshot() ?: throw AssertionError("No picture of the screen")
+            val y = blue.top + (4 * density).toInt() // above the icon and the word
+            var x = blue.centerX()
+            while (x < shot.width - 1 && isBlue(shot.getPixel(x, y))) x++
+            while (x < shot.width - 1 && !isBlue(shot.getPixel(x, y))) x++
+            device.click(x + (12 * density).toInt(), blue.centerY())
         } else device.click(blue.centerX(), blue.centerY())
         assertTrue("$desc panel", has(shown, 8_000))
     }
