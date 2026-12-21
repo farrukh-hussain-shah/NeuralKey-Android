@@ -680,7 +680,8 @@ private fun EmojiPanel(ui: ImeUiState, controller: KeyboardController, actions: 
     val recents = remember(ui.panel) { prefs.recentEmojis }
     val sections: List<Pair<EmojiCategory, List<String>>> = remember(catalog, recents) {
         val c = catalog ?: return@remember emptyList()
-        listOf(EmojiCategory.RECENT to recents) + c.filterKeys { it != EmojiCategory.RECENT }.map { (cat, list) -> cat to list.map { it.value } }
+        // Nothing used yet: start with the smileys, not with an empty column.
+        (if (recents.isEmpty()) emptyList() else listOf(EmojiCategory.RECENT to recents)) + c.filterKeys { it != EmojiCategory.RECENT }.map { (cat, list) -> cat to list.map { it.value } }
     }
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -703,11 +704,10 @@ private fun EmojiPanel(ui: ImeUiState, controller: KeyboardController, actions: 
             ) {
                 sections.forEach { (cat, list) ->
                     item(key = "h_${cat.id}", span = { GridItemSpan(maxLineSpan) }) {
-                        Box(Modifier.fillMaxHeight().width(k(26f)), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.fillMaxHeight().width(k(if (cat == sections.first().first) 2f else 26f)), contentAlignment = Alignment.TopCenter) {
                             Text(cat.title.uppercase().take(1), style = style(1f), color = Color.Transparent)
                         }
                     }
-                    if (cat == EmojiCategory.RECENT && list.isEmpty()) return@forEach
                     items(list, key = { "${cat.id}_$it" }) { e ->
                         Box(Modifier.size(cell).press({ actions.insert(e); prefs.addRecentEmoji(e) }, label = e), contentAlignment = Alignment.Center) {
                             Text(e, fontSize = ks(28f))

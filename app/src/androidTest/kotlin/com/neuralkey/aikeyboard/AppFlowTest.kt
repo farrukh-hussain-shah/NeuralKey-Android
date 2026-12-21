@@ -158,6 +158,14 @@ class AppFlowTest {
         }
     }
 
+    /** A real answer where the build has Firebase (the AI key); elsewhere a readable error, never an endless wait. */
+    private fun assertAiAnswer(what: String, answer: BySelector, shot: String) {
+        val configured = context.resources.getIdentifier("google_app_id", "string", pkg) != 0
+        val shown = has(if (configured) answer else By.text("Try Again"), 30_000)
+        screenshot(shot)
+        assertTrue("$what: " + if (configured) "an answer" else "an error with Try Again", shown)
+    }
+
     private fun fieldText(): String = waitFor(By.clazz("android.widget.EditText").pkg(pkg)).text.orEmpty()
 
     // ---------- tests ----------
@@ -249,8 +257,8 @@ class AppFlowTest {
         openKeyboard()
         typeKeys("hi there")
         tap("Improve")
-        assertTrue("Improve panel", has(By.text("Add Tone"), 6_000))
-        screenshot("17_improve")
+        assertTrue("Improve panel", has(By.desc("Rephrase"), 6_000))
+        assertAiAnswer("Improve", By.descStartsWith("Option 1:"), "17_improve")
         device.pressBack()
         assertTrue("Back closes the panel", has(By.desc("space"), 6_000))
     }
@@ -261,8 +269,8 @@ class AppFlowTest {
         typeKeys("good morning")
         showToolbar()
         tap("Translate")
-        assertTrue("Translate panel", has(By.text("Original"), 6_000))
-        screenshot("21_translate")
+        assertTrue("Translate panel", has(By.text("Translate"), 6_000))
+        assertAiAnswer("Translate", By.text("Translated"), "21_translate")
         key("Back").click()
     }
 
