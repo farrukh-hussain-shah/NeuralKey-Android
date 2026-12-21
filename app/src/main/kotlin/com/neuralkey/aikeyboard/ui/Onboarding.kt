@@ -180,7 +180,7 @@ data class SetupStep(val number: Int, val title: String, val detail: String, val
     var page by remember { mutableIntStateOf(0) }
     var started by remember { mutableStateOf(false) }
     LaunchedEffect(isEnabled, isSelected, page, started) {
-        if (page == 1 && isEnabled && started) page = 2
+        if (page == 1 && isEnabled) page = 2
         if (page == 2 && isEnabled && isSelected) { delay(350); onFinished() }
     }
     val action = when (page) { 0 -> "Set Up Keyboard"; 1 -> "Open Settings"; else -> "Choose Neural Key" }

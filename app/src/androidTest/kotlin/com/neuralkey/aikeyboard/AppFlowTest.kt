@@ -100,17 +100,31 @@ class AppFlowTest {
 
     private fun key(desc: String) = waitFor(By.desc(desc), 5_000)
 
+    /** Taps a key or button; the top strip can swap toolbar and suggestions while the finder looks. */
+    private fun tap(desc: String) {
+        repeat(4) { attempt ->
+            device.waitForIdle(300)
+            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 3) throw e }
+        }
+    }
+
+    /** Back from suggestions to the toolbar (the x at the end of the suggestion row). */
+    private fun showToolbar() {
+        if (has(By.desc("Close suggestions"), 1_500)) tap("Close suggestions")
+        device.waitForIdle(400)
+    }
+
     private fun typeKeys(text: String) {
         for (c in text) {
             when (c) {
-                ' ' -> key("space").click()
-                else -> key(c.toString()).click()
+                ' ' -> tap("space")
+                else -> tap(c.toString())
             }
             device.waitForIdle(200)
         }
     }
 
-    private fun fieldText(): String = waitFor(By.desc("Test your keyboard")).text.orEmpty()
+    private fun fieldText(): String = waitFor(By.clazz("android.widget.EditText").pkg(pkg)).text.orEmpty()
 
     // ---------- tests ----------
 
@@ -138,6 +152,7 @@ class AppFlowTest {
         screenshot("03_onboarding_welcome")
         // Turn the keyboard on and pick it, as the user would in the phone's settings and picker.
         enableKeyboard()
+        Thread.sleep(1_500) // the app checks the keyboard state every 0.7 s
         waitFor(By.text("Set Up Keyboard")).click()
         assertTrue("Home after setup", has(By.text("TEST YOUR KEYBOARD"), 20_000))
         screenshot("03_home")
@@ -172,7 +187,8 @@ class AppFlowTest {
     @Test fun test06InAppKeyboard() {
         goHome()
         openKeyboard()
-        for (d in listOf("Improve", "Translate", "Voice typing", "Clipboard", "Settings", "emoji", "delete", "return")) {
+        assertTrue("Keyboard shows return", has(By.desc("done"), 3_000) || has(By.desc("return"), 1_000))
+        for (d in listOf("Improve", "Translate", "Voice typing", "Clipboard", "Settings", "emoji", "delete", "?123")) {
             assertTrue("Keyboard shows $d", has(By.desc(d), 3_000))
         }
         screenshot("06_keyboard")
@@ -193,7 +209,7 @@ class AppFlowTest {
         goHome()
         openKeyboard()
         typeKeys("hi there")
-        key("Improve").click()
+        tap("Improve")
         assertTrue("Improve panel", has(By.text("Add Tone"), 6_000))
         screenshot("17_improve")
         device.pressBack()
@@ -204,7 +220,8 @@ class AppFlowTest {
         goHome()
         openKeyboard()
         typeKeys("good morning")
-        key("Translate").click()
+        showToolbar()
+        tap("Translate")
         assertTrue("Translate panel", has(By.text("Original"), 6_000))
         screenshot("21_translate")
         key("Back").click()
@@ -224,7 +241,8 @@ class AppFlowTest {
         instrumentation.runOnMainSync {
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("test", "Copied by the test"))
         }
-        key("Clipboard").click()
+        showToolbar()
+        tap("Clipboard")
         assertTrue("Copied text is listed", has(By.text("Copied by the test"), 6_000))
         screenshot("23_clipboard")
         waitFor(By.text("Copied by the test")).click()
@@ -234,10 +252,11 @@ class AppFlowTest {
     @Test fun test43EmojiPanel() {
         goHome()
         openKeyboard()
-        key("emoji").click()
+        tap("emoji")
         val abc = waitFor(By.desc("ABC"), 6_000)
         screenshot("43_emoji")
         waitFor(By.desc("😀"), 8_000).click()
+        device.waitForIdle(500)
         assertTrue("Emoji typed", fieldText().contains("😀"))
         abc.click()
         assertTrue(has(By.desc("space"), 4_000))
@@ -254,8 +273,8 @@ class AppFlowTest {
     @Test fun test56NumberPad() {
         goHome()
         openKeyboard()
-        key("123").click()
-        key("number pad").click()
+        tap("?123")
+        tap("number pad")
         for (d in listOf("1", "5", "9", "0", "+", "=")) assertTrue("Number pad has $d", has(By.desc(d), 3_000))
         screenshot("56_number_pad")
     }
@@ -263,9 +282,9 @@ class AppFlowTest {
     @Test fun test60NumberPadCalculator() {
         goHome()
         openKeyboard()
-        key("123").click()
-        key("number pad").click()
-        for (d in listOf("1", "2", "+", "5", "6", "=")) { key(d).click(); device.waitForIdle(200) }
+        tap("?123")
+        tap("number pad")
+        for (d in listOf("1", "2", "+", "5", "6", "=")) { tap(d) }
         assertEquals("12+56=68 ", fieldText())
         screenshot("60_calculator")
     }
