@@ -268,6 +268,8 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         keys?.theme = theme
         root?.setBackgroundColor(theme.panel)
         window?.window?.navigationBarColor = theme.panel
+        // The phone's own hide and switch-keyboard icons sit on our panel: dark ones on the light theme.
+        window?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightNavigationBars = !dark }
     }
 
     private fun applyLayout() {

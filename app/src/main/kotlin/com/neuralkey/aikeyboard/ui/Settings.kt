@@ -288,7 +288,7 @@ fun toneIcon(id: String): Int = when (id) {
                     DonePill(onDone)
                 }
                 VSpace(12.c())
-                Text("Turn on the languages you type in. Tap 🌐 on the keyboard to switch between them.", style = textStyle(12f, ref = 'c'), color = AppColors.optionSubtitle)
+                Text("Turn on the languages you type in. Hold 🌐 on the keyboard to switch between them.", style = textStyle(12f, ref = 'c'), color = AppColors.optionSubtitle)
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.c()).padding(top = 20.c(), bottom = 16.c()).navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(8.c())) {
