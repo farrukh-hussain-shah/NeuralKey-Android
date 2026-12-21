@@ -127,10 +127,13 @@ abstract class UiTest {
         return field
     }
 
-    /** True once [selector] has left the screen; Android 9 can report it a little longer. */
-    protected fun gone(selector: BySelector): Boolean {
-        repeat(10) { if (!has(selector, 300)) return true; Thread.sleep(500) }
-        return false
+    /**
+     * True once the panel with [selector] has closed. Android 8 and 9 can keep reporting it after it left
+     * the screen, so there the picture decides: the blue Improve button is back in the strip above the keys.
+     */
+    protected fun panelClosed(selector: BySelector): Boolean {
+        repeat(6) { if (!has(selector, 300)) return true; Thread.sleep(500) }
+        return android.os.Build.VERSION.SDK_INT <= 28 && improveOnScreen() != null
     }
 
     /** Ours only: Android's own "copied" pop-up is called Clipboard too. */

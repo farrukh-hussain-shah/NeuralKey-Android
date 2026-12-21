@@ -126,7 +126,7 @@ class AppFlowTest : UiTest() {
         Thread.sleep(1_000)
         screenshot("17_after_back")
         assertTrue("The keyboard stays after Back", has(By.desc("space"), 1_000))
-        assertTrue("The panel is gone", gone(By.desc("Rephrase")))
+        assertTrue("The panel is gone", panelClosed(By.desc("Rephrase")))
         device.pressBack()
         Thread.sleep(1_500)
         assertTrue("A second Back hides the keyboard", !has(By.desc("space"), 500))
