@@ -91,9 +91,13 @@ class AppFlowTest {
 
     private fun has(selector: BySelector, timeout: Long = 4_000) = find(selector, timeout) != null
 
+    /** Setting the service info drops cached nodes, so a swapped toolbar or suggestion row is seen at once. */
+    private fun freshNodes() = instrumentation.uiAutomation.let { it.serviceInfo = it.serviceInfo }
+
     private fun find(selector: BySelector, timeout: Long): UiObject2? {
         val end = System.currentTimeMillis() + timeout
         while (true) {
+            freshNodes()
             val left = end - System.currentTimeMillis()
             device.wait(Until.findObject(selector), minOf(2_000L, maxOf(left, 1L)))?.let { return it }
             if (dismissSystemDialogs()) continue
@@ -134,18 +138,16 @@ class AppFlowTest {
     private fun tap(desc: String) {
         repeat(4) { attempt ->
             device.waitForIdle(300)
-            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) {
-                if (attempt == 3) throw e
-                // Setting the service info drops cached nodes of views that are already gone.
-                instrumentation.uiAutomation.let { it.serviceInfo = it.serviceInfo }
-            }
+            try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 3) throw e }
         }
     }
 
     /** Back from suggestions to the toolbar (the x at the end of the suggestion row). */
     private fun showToolbar() {
-        if (has(By.desc("Close suggestions"), 1_500)) tap("Close suggestions")
-        device.waitForIdle(400)
+        repeat(3) {
+            if (has(By.desc("Translate"), 1_500)) return
+            if (has(By.desc("Close suggestions"), 1_500)) tap("Close suggestions")
+        }
     }
 
     private fun typeKeys(text: String) {
