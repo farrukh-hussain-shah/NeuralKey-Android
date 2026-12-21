@@ -54,18 +54,26 @@ jobs:
             mkdir -p screenshots
             adb pull /sdcard/Android/data/com.neuralkey.aikeyboard/files/screenshots screenshots/ || true
             adb logcat -d > logcat.txt || true
+            grep -A40 "FATAL EXCEPTION" logcat.txt | head -150 || true
+            grep -E "AndroidRuntime|NeuralKey|neuralkey" logcat.txt | grep -iE "error|exception" | head -60 || true
             test ! -f ui-tests-failed
 
-      - name: Upload results
+      - name: Upload test results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: neuralkey-results
           path: |
-            app/build/outputs/apk/**/*.apk
-            app/build/reports/**
+            app/build/reports/androidTests/**
             app/build/outputs/androidTest-results/**
-            core/build/reports/**
             screenshots/**
             logcat.txt
+          if-no-files-found: ignore
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuralkey-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
