@@ -260,7 +260,9 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
                     smallPaint.color = if (color == theme.label) theme.hint else color
                     // In the corner; on wide keys (landscape) a little further in.
                     val inset = if (r.width() > 60f * density) 9.5f else 4f
-                    drawCentered(canvas, it, r.right - inset * density, r.top + 8.5f * unit, smallPaint)
+                    // Wide letters (ओ, ص) stay inside the key.
+                    val half = maxOf(inset * density, smallPaint.measureText(it) / 2 + 2f * density)
+                    drawCentered(canvas, it, r.right - half, r.top + 8.5f * unit, smallPaint)
                 }
             }
             KeyAction.Space -> {
