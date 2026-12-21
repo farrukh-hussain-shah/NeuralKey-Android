@@ -148,14 +148,20 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             setViewTreeViewModelStoreOwner(this@NeuralKeyIme)
             setViewTreeSavedStateRegistryOwner(this@NeuralKeyIme)
         }
-        ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
+        fun makeRoom(insets: WindowInsetsCompat) {
             val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
             var bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
             // Android 15+ reports only the thin gesture bar, but still draws its hide and switch buttons
             // above it: leave room, so they do not touch the last row.
             if (Build.VERSION.SDK_INT >= 35 && bottom > 0) bottom = maxOf(bottom, (40 * resources.displayMetrics.density).roundToInt())
-            v.setPadding(bars.left, 0, bars.right, bottom)
-            insets
+            frame.setPadding(bars.left, 0, bars.right, bottom)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { _, insets -> makeRoom(insets); insets }
+        // Android 15+ draws the keyboard behind the system bar, and can report that bar only after the
+        // keyboard is on screen: start with the room it will need, so the keys do not jump up.
+        if (Build.VERSION.SDK_INT >= 35) runCatching {
+            val now = getSystemService(android.view.WindowManager::class.java).currentWindowMetrics.windowInsets
+            makeRoom(WindowInsetsCompat.toWindowInsetsCompat(now))
         }
         root = frame; keys = keysView; stripView = strip; panelView = panel; popup = popupView
         popupView.keyboardTop = above.toFloat()
