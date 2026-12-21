@@ -66,8 +66,7 @@ class AppFlowTest {
             // What is on screen, for the CI log.
             val out = java.io.ByteArrayOutputStream()
             runCatching { device.dumpWindowHierarchy(out) }
-            android.util.Log.e("NKTEST", "Missing $selector; screen:
-" + out.toString().take(6000))
+            android.util.Log.e("NKTEST", "Missing $selector; screen: " + out.toString().take(6000))
             throw AssertionError("Not on screen: $selector")
         }
 
