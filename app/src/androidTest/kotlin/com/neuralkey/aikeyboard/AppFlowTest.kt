@@ -31,10 +31,16 @@ class AppFlowTest : UiTest() {
     // ---------- tests ----------
 
     @Test fun test01SplashScreen() {
-        // On a slow emulator the splash can be over before the first look: open the app once more.
-        launch(clear = true)
-        var shown = has(By.textContains("Neural Key"), 5_000)
-        if (!shown) { launch(clear = true); shown = has(By.textContains("Neural Key"), 5_000) }
+        // Looks from the moment the app is started: on a slow emulator the splash is over before launch() returns.
+        var shown = false
+        for (attempt in 1..3) {
+            context.getSharedPreferences("neuralkey", Context.MODE_PRIVATE).edit().clear().commit()
+            context.startActivity(context.packageManager.getLaunchIntentForPackage(pkg)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            val end = System.currentTimeMillis() + 10_000
+            while (!shown && System.currentTimeMillis() < end) shown = runCatching { device.hasObject(By.textContains("Neural Key")) }.getOrDefault(false)
+            if (shown) break
+            screenshot("01_no_splash_$attempt")
+        }
         assertTrue("The splash shows the app name", shown)
         screenshot("01_splash")
     }

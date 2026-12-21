@@ -2,6 +2,8 @@
 # Installs the APKs, runs every UI test on the running emulator, and collects pictures and logs.
 sleep 20
 adb shell locksettings set-disabled true; adb shell wm dismiss-keyguard; adb shell svc power stayon true
+# A busy emulator's own apps stop answering; the box Android then shows would take the taps meant for the keyboard.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -G 16M
 # Emulators have a physical keyboard; Android then hides on-screen keyboards unless this is on.
 echo "HARDKB show_ime_with_hard_keyboard was: $(adb shell settings get secure show_ime_with_hard_keyboard) config: $(adb shell am get-config | head -1 | cut -c1-160)" | tee hardkb.txt
@@ -16,5 +18,7 @@ timeout 90 adb pull /data/local/tmp/nkshots shots || true
 kill %1 %2 2>/dev/null
 grep NKSIZE logcat.txt | sed 's/.*NKSIZE *: //' || true
 grep -A30 "FATAL EXCEPTION" logcat.txt | grep -A12 neuralkey | head -60 || true
+# With those boxes hidden, our own app not answering must still fail the run.
+grep "ANR in com.neuralkey" logcat.txt && ANR=1
 grep -E "NKTEST" logcat.txt | cut -c32-240 | head -150 || true
-grep -q "^OK (" tests.txt
+[ -z "$ANR" ] && grep -q "^OK (" tests.txt
