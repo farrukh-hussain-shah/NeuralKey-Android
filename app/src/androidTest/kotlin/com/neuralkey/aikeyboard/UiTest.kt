@@ -127,7 +127,8 @@ abstract class UiTest {
         return field
     }
 
-    protected fun key(desc: String) = waitFor(By.desc(desc), 5_000)
+    /** Ours only: Android's own "copied" pop-up is called Clipboard too. */
+    protected fun key(desc: String) = waitFor(By.desc(desc).pkg(pkg), 5_000)
 
     /** Taps a key or button; the top strip can swap toolbar and suggestions while the finder looks. */
     protected fun tap(desc: String) {
@@ -136,6 +137,7 @@ abstract class UiTest {
             if (attempt > 0) Thread.sleep(300)
             try { key(desc).click(); return } catch (e: androidx.test.uiautomator.StaleObjectException) { if (attempt == 7) {
                 // Android 8 can keep handing out a stale node; this finder looks and taps in one step.
+                screenshot("stale_${desc}_${System.currentTimeMillis()}")
                 if (!device.findObject(androidx.test.uiautomator.UiSelector().description(desc)).click()) throw e
                 return
             } }

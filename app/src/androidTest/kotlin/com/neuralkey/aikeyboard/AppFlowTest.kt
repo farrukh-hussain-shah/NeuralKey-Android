@@ -124,6 +124,13 @@ class AppFlowTest : UiTest() {
         assertAiAnswer("Improve", By.descStartsWith("Option 1:"), "17_improve")
         device.pressBack()
         assertTrue("Back closes the panel", has(By.desc("space"), 6_000))
+        Thread.sleep(1_000)
+        screenshot("17_after_back")
+        assertTrue("The keyboard stays after Back", has(By.desc("space"), 1_000))
+        assertTrue("The panel is gone", !has(By.desc("Rephrase"), 500))
+        device.pressBack()
+        Thread.sleep(1_500)
+        assertTrue("A second Back hides the keyboard", !has(By.desc("space"), 500))
     }
 
     @Test fun test21TranslateFlow() {

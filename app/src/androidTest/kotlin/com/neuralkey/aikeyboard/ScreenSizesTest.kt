@@ -52,6 +52,7 @@ class ScreenSizesTest : UiTest() {
         screenshot("${tag}_2letters")
         measure(s, "letters", listOf("Improve", "Translate", "Voice typing", "Clipboard", "Settings"),
             "qwertyuiopasdfghjklzxcvbnm".map { it.toString() } + listOf("delete", "?123", "emoji", "space", "done"))
+        dismissSystemDialogs()
         typeKeys("hello th")
         Thread.sleep(700)
         screenshot("${tag}_3typing")

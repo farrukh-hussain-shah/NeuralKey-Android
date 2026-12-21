@@ -219,8 +219,16 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
             dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
             backCallback = callback
         } else if (!wanted && current != null) {
-            dispatcher.unregisterOnBackInvokedCallback(current)
-            backCallback = null
+            val release = Runnable {
+                if (backCallback === current && (!shown || !hasSomethingToClose())) {
+                    dispatcher.unregisterOnBackInvokedCallback(current)
+                    backCallback = null
+                }
+            }
+            // One Back can arrive twice on Android 16 (key down, then key up). Closing the panel on the
+            // first must not leave the second to hide the whole keyboard, so let go a moment later.
+            val view = root
+            if (shown && view != null) view.postDelayed(release, 350) else release.run()
         }
     }
 
