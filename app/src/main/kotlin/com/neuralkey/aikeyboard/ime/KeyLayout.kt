@@ -22,6 +22,26 @@ sealed interface KeyAction {
 
 enum class KeyStyle { CHARACTER, FUNCTION, PRIMARY, TRANSPARENT }
 
+/**
+ * One size for every part of the keyboard (toolbar, keys, panels), so they always fit together.
+ * It follows the screen's width like iOS, and is held back where that would make the keyboard too
+ * tall: tablets, landscape and short phones.
+ */
+object KeyboardMetrics {
+    const val STRIP = 50f
+    const val KEYS = 4 * 55f + 4f
+    private const val MAX_PORTRAIT = 0.44f
+    private const val MAX_LANDSCAPE = 0.56f
+
+    /** Pixels for one design point. */
+    fun unit(widthPx: Int, heightPx: Int, density: Float): Float {
+        val share = if (widthPx > heightPx) MAX_LANDSCAPE else MAX_PORTRAIT
+        return minOf(widthPx / KeyLayout.DESIGN_WIDTH, density * 1.25f, heightPx * share / (STRIP + KEYS))
+    }
+
+    fun unit(metrics: android.util.DisplayMetrics): Float = unit(metrics.widthPixels, metrics.heightPixels, metrics.density)
+}
+
 /** One key in design points of the 402 pt iOS keyboard; [gapAfter] is the space to the next key. */
 data class Key(
     val id: String,

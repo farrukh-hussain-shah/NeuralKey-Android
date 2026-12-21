@@ -1,0 +1,91 @@
+package com.neuralkey.aikeyboard
+
+import android.graphics.Rect
+import android.os.Build
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The keyboard and the main screens on small, normal, large and tablet screens, in landscape and
+ * with large fonts. The CI runs it on every Android version we support. It measures the keyboard
+ * (nothing cut off, no overlaps, not too tall) and saves pictures to look at.
+ */
+@RunWith(AndroidJUnit4::class)
+class ScreenSizesTest : UiTest() {
+    private data class Screen(val name: String, val w: Int, val h: Int, val dpi: Int, val font: Float = 1f, val landscape: Boolean = false)
+
+    @After fun restore() {
+        shell("wm size reset"); shell("wm density reset")
+        shell("settings put system font_scale 1.0"); shell("settings put system user_rotation 0")
+    }
+
+    @Test fun tiny() = check(Screen("tiny_480x800", 480, 800, 240))
+    @Test fun small() = check(Screen("small_720x1280", 720, 1280, 320))
+    @Test fun smallBigFont() = check(Screen("small_bigfont", 720, 1280, 320, font = 1.3f))
+    @Test fun tallHd() = check(Screen("hd_720x1600", 720, 1600, 280))
+    @Test fun fullHd() = check(Screen("fhd_1080x2400", 1080, 2400, 420))
+    @Test fun large() = check(Screen("large_1440x3120", 1440, 3120, 560))
+    @Test fun tablet() = check(Screen("tablet_1600x2560", 1600, 2560, 320))
+    @Test fun landscape() = check(Screen("landscape", 1080, 2400, 420, landscape = true))
+
+    private fun check(s: Screen) {
+        shell("wm size ${s.w}x${s.h}"); shell("wm density ${s.dpi}")
+        shell("settings put system font_scale ${s.font}")
+        shell("settings put system accelerometer_rotation 0")
+        shell("settings put system user_rotation ${if (s.landscape) 1 else 0}")
+        Thread.sleep(2_500)
+        val tag = "api${Build.VERSION.SDK_INT}_${s.name}"
+        goHome()
+        screenshot("${tag}_1home")
+        openKeyboard()
+        Thread.sleep(700)
+        screenshot("${tag}_2letters")
+        measure(s, "letters", listOf("Improve", "Translate", "Voice typing", "Clipboard", "Settings"),
+            "qwertyuiopasdfghjklzxcvbnm".map { it.toString() } + listOf("delete", "?123", "emoji", "space", "done"))
+        typeKeys("hello th")
+        Thread.sleep(700)
+        screenshot("${tag}_3typing")
+        measure(s, "typing", listOf("Improve", "Close suggestions"), listOf("q", "p", "space", "done"))
+        if (!s.landscape) assertTrue("${s.name}: the text stays in view", fieldText().startsWith("hello", ignoreCase = true))
+        tap("emoji")
+        assertTrue("${s.name}: emoji", has(By.desc("ABC"), 8_000))
+        Thread.sleep(1_200)
+        screenshot("${tag}_4emoji")
+        tap("ABC")
+        tap("?123"); tap("number pad")
+        Thread.sleep(500)
+        screenshot("${tag}_5numbers")
+        measure(s, "numbers", emptyList(), listOf("1", "5", "9", "0", "+", "=", "delete", "done"))
+        if (s.name.startsWith("small") || s.landscape || s.name.startsWith("tablet")) {
+            launch(open = "premium"); waitFor(By.text("Upgrade to Premium")); Thread.sleep(900); screenshot("${tag}_6premium")
+        }
+    }
+
+    /** Every part is on screen, nothing overlaps, and the keyboard leaves room for the app. */
+    private fun measure(s: Screen, what: String, strip: List<String>, keys: List<String>) {
+        freshNodes()
+        val w = device.displayWidth
+        val h = device.displayHeight
+        fun bounds(d: String): Rect = key(d).visibleBounds
+        val keyRects = keys.associateWith(::bounds)
+        val stripRects = strip.associateWith(::bounds)
+        val all = keyRects + stripRects
+        for ((d, r) in all) {
+            assertTrue("${s.name} $what: '$d' is on screen: $r in ${w}x$h", r.left >= 0 && r.top >= 0 && r.right <= w && r.bottom <= h && r.width() > 0 && r.height() > 0)
+        }
+        val list = all.entries.toList()
+        for (i in list.indices) for (j in i + 1 until list.size) {
+            assertTrue("${s.name} $what: '${list[i].key}' and '${list[j].key}' overlap", !Rect.intersects(list[i].value, list[j].value))
+        }
+        val top = all.values.minOf { it.top }
+        val bottom = keyRects.values.maxOf { it.bottom }
+        val share = (bottom - top) * 100 / h
+        android.util.Log.i("NKSIZE", "api${Build.VERSION.SDK_INT} ${s.name} $what: keyboard $share% of ${w}x$h, key ${keyRects.values.minOf { it.width() }}x${keyRects.values.minOf { it.height() }}")
+        assertTrue("${s.name} $what: the keyboard takes $share% of the screen", share <= if (s.landscape) 58 else 46)
+        assertTrue("${s.name} $what: the keyboard sits at the bottom", bottom > h * (if (s.landscape) 0.75 else 0.82))
+    }
+}

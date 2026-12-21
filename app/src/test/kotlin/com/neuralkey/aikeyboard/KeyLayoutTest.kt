@@ -100,4 +100,13 @@ class KeyLayoutTest {
             assertTrue(abs(space.width) >= 90f)
         }
     }
+
+    /** Phones, tablets and landscape: the keyboard keeps to its share of the screen. */
+    @Test fun keyboardNeverTakesTooMuchOfTheScreen() {
+        val m = com.neuralkey.aikeyboard.ime.KeyboardMetrics
+        for ((w, h, d) in listOf(Triple(480, 800, 1.5f), Triple(720, 1280, 2f), Triple(1080, 2400, 2.625f), Triple(1600, 2560, 2f), Triple(2400, 1080, 2.625f), Triple(1280, 720, 2f))) {
+            val share = m.unit(w, h, d) * (m.STRIP + m.KEYS) / h
+            org.junit.Assert.assertTrue("${w}x$h: $share", share <= if (w > h) 0.561f else 0.441f)
+        }
+    }
 }

@@ -96,7 +96,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Sizes on the keyboard scale with its width, like iOS ("keyboardScaled", 402 pt design). */
+/** Design points to dp for the Compose parts; [factor] comes from [KeyboardMetrics], as for the keys. */
 class KbScale(val factor: Float) {
     fun dp(v: Float): Dp = (v * factor).dp
     fun sp(v: Float): TextUnit = (v * factor).sp
@@ -134,8 +134,15 @@ interface ImeActions {
 }
 
 @Composable
-fun KbTheming(theme: KbTheme, widthDp: Float, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalKb provides theme, LocalKbScale provides KbScale((widthDp / 402f).coerceIn(0.75f, 1.35f)), content = content)
+fun KbTheming(theme: KbTheme, unitDp: Float, content: @Composable () -> Unit) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        LocalKb provides theme,
+        LocalKbScale provides KbScale(unitDp),
+        // The keyboard has a fixed height: the phone's large-font setting must not push its text out.
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 1f),
+        content = content,
+    )
 }
 
 // ---------- Small parts ----------

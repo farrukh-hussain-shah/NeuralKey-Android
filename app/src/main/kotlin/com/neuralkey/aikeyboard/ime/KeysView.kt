@@ -129,15 +129,10 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
 
     /** Keyboard height for a width (rows of 45 pt with 10 pt gaps on the 402 pt keyboard, capped for tablets). */
     fun heightFor(width: Int): Int {
-        val u = unitFor(width)
-        return (4 * (45f * u + 10f * u) + 4f * u).roundToInt()
+        return (KeyboardMetrics.KEYS * unitFor(width)).roundToInt()
     }
 
-    private fun unitFor(width: Int): Float {
-        val byWidth = width / KeyLayout.DESIGN_WIDTH
-        // On wide screens the keys keep a phone-like height.
-        return min(byWidth, density * 1.25f)
-    }
+    private fun unitFor(width: Int): Float = min(width / KeyLayout.DESIGN_WIDTH, KeyboardMetrics.unit(resources.displayMetrics))
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)

@@ -173,15 +173,11 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
 
     @androidx.compose.runtime.Composable
     private fun Themed(content: @androidx.compose.runtime.Composable () -> Unit) {
-        val widthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
-        KbTheming(ui.theme, widthDp, content)
+        val d = resources.displayMetrics
+        KbTheming(ui.theme, KeyboardMetrics.unit(d) / d.density, content)
     }
 
-    private fun stripHeight(): Int {
-        val d = resources.displayMetrics
-        val unit = minOf(d.widthPixels / 402f, d.density * 1.25f)
-        return (50f * unit).roundToInt()
-    }
+    private fun stripHeight(): Int = (KeyboardMetrics.STRIP * KeyboardMetrics.unit(resources.displayMetrics)).roundToInt()
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
