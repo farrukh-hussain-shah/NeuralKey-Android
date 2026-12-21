@@ -41,6 +41,15 @@ class AppFlowTest {
         shell("locksettings set-disabled true")
         shell("wm dismiss-keyguard")
         shell("input keyevent 82")
+        dismissSystemDialogs()
+    }
+
+    /** A slow CI emulator can show "Pixel Launcher isn't responding" over everything: tap Wait. */
+    private fun dismissSystemDialogs(): Boolean {
+        val wait = device.findObject(By.res("android:id/aerr_wait")) ?: return false
+        runCatching { wait.click() }
+        device.waitForIdle(500)
+        return true
     }
 
     // ---------- helpers ----------
@@ -61,7 +70,7 @@ class AppFlowTest {
     }
 
     private fun waitFor(selector: BySelector, timeout: Long = 12_000): UiObject2 =
-        device.wait(Until.findObject(selector), timeout) ?: run {
+        find(selector, timeout) ?: run {
             screenshot("missing")
             // What is on screen, for the CI log.
             val out = java.io.ByteArrayOutputStream()
@@ -70,7 +79,17 @@ class AppFlowTest {
             throw AssertionError("Not on screen: $selector")
         }
 
-    private fun has(selector: BySelector, timeout: Long = 4_000) = device.wait(Until.hasObject(selector), timeout) == true
+    private fun has(selector: BySelector, timeout: Long = 4_000) = find(selector, timeout) != null
+
+    private fun find(selector: BySelector, timeout: Long): UiObject2? {
+        val end = System.currentTimeMillis() + timeout
+        while (true) {
+            val left = end - System.currentTimeMillis()
+            device.wait(Until.findObject(selector), minOf(2_000L, maxOf(left, 1L)))?.let { return it }
+            if (dismissSystemDialogs()) continue
+            if (System.currentTimeMillis() >= end) return null
+        }
+    }
 
     private fun screenshot(name: String) {
         val dir = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
