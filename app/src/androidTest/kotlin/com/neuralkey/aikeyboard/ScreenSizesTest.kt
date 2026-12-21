@@ -53,7 +53,12 @@ class ScreenSizesTest : UiTest() {
         measure(s, "letters", listOf("Improve", "Translate", "Voice typing", "Clipboard", "Emoji panel", "Settings"),
             "qwertyuiopasdfghjklzxcvbnm".map { it.toString() } + listOf("delete", "?123", "emoji", "space", "done"))
         dismissSystemDialogs()
-        typeKeys("hello th")
+        // Again only when the system moved the keyboard: a letter lost on a keyboard that stood still must fail.
+        for (attempt in 1..3) {
+            val moved = typeKeysWatching("hello th")
+            if (!moved || fieldText().startsWith("hello", ignoreCase = true) || attempt == 3) break
+            clearField()
+        }
         Thread.sleep(700)
         screenshot("${tag}_3typing")
         measure(s, "typing", listOf("Improve", "Show toolbar"), listOf("q", "p", "space", "done"))

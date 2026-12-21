@@ -196,6 +196,27 @@ abstract class UiTest {
         assertTrue("$desc panel", has(shown, 8_000))
     }
 
+    /**
+     * Types [text] and returns true if the whole keyboard moved meanwhile. After a change of screen size the emulator's
+     * navigation bar can come and go; the keyboard makes room for it, and a tap on its way then lands beside the key.
+     */
+    protected fun typeKeysWatching(text: String): Boolean {
+        fun name(c: Char) = if (c == ' ') "space" else c.toString()
+        val places = text.toSet().associateWith { key(name(it)).visibleBounds }
+        var moved = false
+        for (c in text) {
+            device.waitForIdle(300)
+            // The very place that is tapped is the one compared.
+            val at = key(name(c)).visibleBounds
+            if (at != places[c]) { moved = true; android.util.Log.w("NKSIZE", "the keyboard moved: ${name(c)} at $at, was ${places[c]}") }
+            device.click(at.centerX(), at.centerY())
+            device.waitForIdle(200)
+        }
+        return moved || places.any { (c, at) -> key(name(c)).visibleBounds != at }
+    }
+
+    protected fun clearField() { onField { it.text.clear() }; Thread.sleep(700) }
+
     protected fun typeKeys(text: String) {
         for (c in text) {
             when (c) {
