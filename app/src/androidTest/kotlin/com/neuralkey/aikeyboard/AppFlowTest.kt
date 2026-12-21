@@ -37,6 +37,9 @@ class AppFlowTest {
 
     @Before fun wake() {
         device.wakeUp()
+        shell("svc power stayon true")
+        shell("locksettings set-disabled true")
+        shell("wm dismiss-keyguard")
         shell("input keyevent 82")
     }
 
@@ -60,6 +63,11 @@ class AppFlowTest {
     private fun waitFor(selector: BySelector, timeout: Long = 12_000): UiObject2 =
         device.wait(Until.findObject(selector), timeout) ?: run {
             screenshot("missing")
+            // What is on screen, for the CI log.
+            val out = java.io.ByteArrayOutputStream()
+            runCatching { device.dumpWindowHierarchy(out) }
+            android.util.Log.e("NKTEST", "Missing $selector; screen:
+" + out.toString().take(6000))
             throw AssertionError("Not on screen: $selector")
         }
 
