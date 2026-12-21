@@ -42,7 +42,7 @@ class Ads(private val context: Context, private val remote: RemoteConfigRepo, pr
     private val _rewardedWaiting = MutableStateFlow(false)
     val rewardedWaiting: StateFlow<Boolean> = _rewardedWaiting.asStateFlow()
 
-    private val enabled: Boolean get() = remote.current.adsEnabled && !prefs.isPremium && !remote.current.isFreeMode
+    val enabled: Boolean get() = remote.current.adsEnabled && !prefs.hasPremium && !remote.current.isFreeMode
 
     /** Asks for consent if needed, then starts the SDK. Call from an Activity. */
     fun start(activity: Activity, onReady: () -> Unit = {}) {
@@ -132,7 +132,7 @@ class Ads(private val context: Context, private val remote: RemoteConfigRepo, pr
     sealed class RewardOutcome { data class Rewarded(val amount: Int) : RewardOutcome(); object ClosedEarly : RewardOutcome(); object Unavailable : RewardOutcome() }
 
     /** Shows a rewarded ad (waiting up to a few seconds for one to load) and adds rewrites when earned. */
-    fun showRewarded(activity: Activity, balance: RewriteBalance, done: (RewardOutcome) -> Unit) {
+    fun showRewarded(activity: Activity, onEarned: () -> Int, done: (RewardOutcome) -> Unit) {
         fun present(ad: RewardedAd) {
             rewarded = null
             var earned = 0
@@ -142,7 +142,7 @@ class Ads(private val context: Context, private val remote: RemoteConfigRepo, pr
                 }
                 override fun onAdFailedToShowFullScreenContent(e: com.google.android.gms.ads.AdError) { done(RewardOutcome.Unavailable) }
             }
-            runCatching { ad.show(activity) { earned = balance.addReward() } }.onFailure { done(RewardOutcome.Unavailable) }
+            runCatching { ad.show(activity) { earned = onEarned() } }.onFailure { done(RewardOutcome.Unavailable) }
         }
         rewarded?.let { present(it); return }
         _rewardedWaiting.value = true

@@ -49,6 +49,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.neuralkey.aikeyboard.App
 import com.neuralkey.aikeyboard.BuildConfig
+import com.neuralkey.aikeyboard.data.RewriteBalance
 import com.neuralkey.aikeyboard.data.Ads
 import com.neuralkey.aikeyboard.data.Billing
 import com.neuralkey.core.ai.AiToneCategory
@@ -106,7 +107,7 @@ class MainActivity : ComponentActivity() {
         val prefs = graph.prefs
         val changes by prefs.changes.collectAsState()
         val remote by graph.remote.settings.collectAsState()
-        val isPremium by graph.billing.isPremium.collectAsState()
+        val subscribed by graph.billing.isPremium.collectAsState()
         val prices by graph.billing.prices.collectAsState()
         val busy by graph.billing.busy.collectAsState()
         val isEnabled by enabled.collectAsState()
@@ -125,14 +126,30 @@ class MainActivity : ComponentActivity() {
         var updateDeferred by remember { mutableStateOf(false) }
         var alert by remember { mutableStateOf<String?>(null) }
         @Suppress("UNUSED_EXPRESSION") changes
+        val isPremium = subscribed || prefs.hasPremium
 
         fun push(p: Page) { pages = pages + p }
         fun pop() { pages = pages.dropLast(1) }
         fun showToast(text: String) { toast = text; lifecycleScope.launch { delay(3_000); if (toast == text) toast = null } }
         fun watchReward() {
-            graph.ads.showRewarded(this@MainActivity, graph.balance) { outcome ->
+            graph.ads.showRewarded(this@MainActivity, graph.balance::addReward) { outcome ->
                 when (outcome) {
                     is Ads.RewardOutcome.Rewarded -> { reward = outcome.amount; graph.analytics.log("rewarded_ad_earned") }
+                    Ads.RewardOutcome.ClosedEarly -> {}
+                    Ads.RewardOutcome.Unavailable -> showToast("Ad not available right now. Please try again in a moment.")
+                }
+            }
+        }
+
+        /** Five watched ads give a week of Premium, as in the first app. */
+        fun watchForPremium() {
+            var started = false
+            graph.ads.showRewarded(this@MainActivity, { started = graph.balance.addPremiumAd(); 1 }) { outcome ->
+                when (outcome) {
+                    is Ads.RewardOutcome.Rewarded -> {
+                        graph.analytics.log("premium_ad_earned")
+                        if (started) { pages = pages.filter { it != Page.PREMIUM }; showToast("Premium unlocked for ${RewriteBalance.PREMIUM_DAYS} days!") }
+                    }
                     Ads.RewardOutcome.ClosedEarly -> {}
                     Ads.RewardOutcome.Unavailable -> showToast("Ad not available right now. Please try again in a moment.")
                 }
@@ -237,7 +254,8 @@ class MainActivity : ComponentActivity() {
                                 prefs.keyboardLanguages = if (on) prefs.keyboardLanguages + kb else prefs.keyboardLanguages - kb
                                 if (on) { graph.analytics.log("keyboard_language_added", "language" to kb.code); lifecycleScope.launch { graph.packs.sync() } }
                             }) { pop() }
-                            Page.PREMIUM -> PremiumScreen(prices, isPremium, busy, onClose = { pop() },
+                            Page.PREMIUM -> PremiumScreen(prices, subscribed, busy, onClose = { pop() },
+                                adsWatched = if (graph.ads.enabled) prefs.premiumAds else null, isAdLoading = rewardWaiting, onWatchAd = { watchForPremium() },
                                 onSubscribe = { graph.billing.purchase(this@MainActivity, it) },
                                 onManage = { openUrl("https://play.google.com/store/account/subscriptions?sku=${Billing.PRODUCT_ID}&package=$packageName") },
                                 onRestore = { graph.billing.restore() }, onTerms = { openUrl(remote.termsUrl) }, onPrivacy = { openUrl(remote.privacyPolicyUrl) })

@@ -82,12 +82,27 @@ class AppFlowTest : UiTest() {
         goHome()
         launch(open = "premium")
         waitFor(By.text("Upgrade to Premium"))
-        assertTrue(has(By.text("Unlimited AI Rewrites")))
+        assertTrue(has(By.text("Unlimited Rewrites")))
         assertTrue(has(By.textContains("Subscribe Now")) || has(By.textContains("Manage Subscription")))
         assertTrue(has(By.text("Restore")))
         screenshot("04_premium")
         device.pressBack()
         waitFor(By.text("TEST YOUR KEYBOARD"))
+    }
+
+    @Test fun test04WatchedAdsGivePremium() {
+        goHome()
+        val graph = (context.applicationContext as App).graph
+        graph.prefs.premiumAds = 0
+        try {
+            repeat(4) { assertTrue("Ad ${it + 1} is not enough", !graph.balance.addPremiumAd() && !graph.prefs.hasPremium) }
+            assertTrue("The fifth ad starts Premium", graph.balance.addPremiumAd() && graph.balance.isUnlimited)
+            waitFor(By.textContains("Unlimited Pro Rewrites"))
+            screenshot("04_home_premium")
+        } finally {
+            graph.prefs.adPremiumUntil = 0
+        }
+        waitFor(By.textContains("Rewrites left"))
     }
 
     @Test fun test05SettingsAndAITones() {
@@ -144,7 +159,7 @@ class AppFlowTest : UiTest() {
         for (attempt in 1..4) {
             val answered = CountDownLatch(1)
             instrumentation.runOnMainSync {
-                AdLoader.Builder(context, "ca-app-pub-3940256099942544/2247696110")
+                AdLoader.Builder(context, "ca-app-pub-3940256099942544/" + if (attempt % 2 == 1) "1044960115" else "2247696110") // with video, without
                     .forNativeAd { ad = it; answered.countDown() }
                     .withAdListener(object : AdListener() {
                         override fun onAdFailedToLoad(e: LoadAdError) { android.util.Log.i("NKTEST", "sample ad: $e"); answered.countDown() }
@@ -217,6 +232,17 @@ class AppFlowTest : UiTest() {
         showToolbar()
         openPanel("Translate", By.text("Translate"))
         assertAiAnswer("Translate", By.text("Translated"), "21_translate")
+        waitFor(By.descStartsWith("Language ")).click()
+        waitFor(By.text("Select language"))
+        Thread.sleep(700)
+        screenshot("21_languages")
+        device.pressBack()
+        Thread.sleep(1_000)
+        assertTrue("Back closes only the languages", !has(By.text("Select language"), 500) && has(By.desc("Back"), 2_000))
+        waitFor(By.descStartsWith("Language ")).click()
+        waitFor(By.desc("Choose French")).click()
+        assertTrue("The chosen language shows", has(By.descStartsWith("Language French"), 4_000))
+        assertTrue("The languages are gone", !has(By.text("Select language"), 500))
         key("Back").click()
     }
 
@@ -231,13 +257,30 @@ class AppFlowTest : UiTest() {
     @Test fun test23ClipboardFlow() {
         goHome()
         openKeyboard()
-        instrumentation.runOnMainSync {
-            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("test", "Copied by the test"))
+        for (text in listOf("https://neuralkey.app/invite", "Meeting moved to 4 pm. Please bring the signed papers and the two copies we talked about.", "+1 555 0100",
+            "Thank you so much for your help today, it really made a difference for the whole team!", "Copied by the test")) {
+            instrumentation.runOnMainSync {
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("test", text))
+            }
+            Thread.sleep(400)
         }
         showToolbar()
         tap("Clipboard")
         assertTrue("Copied text is listed", has(By.text("Copied by the test").pkg(pkg), 6_000))
         screenshot("23_clipboard")
+        val first = waitFor(By.text("Copied by the test").pkg(pkg)).visibleBounds
+        val second = waitFor(By.textStartsWith("Thank you").pkg(pkg)).visibleBounds
+        assertTrue("Two columns: $first $second", first.top == second.top && second.left > first.right)
+        waitFor(By.text("+1 555 0100").pkg(pkg)).longClick()
+        waitFor(By.desc("Delete"))
+        screenshot("23_clipboard_menu")
+        waitFor(By.desc("Pin")).click()
+        assertTrue("The menu closes", !has(By.desc("Delete"), 500))
+        waitFor(By.text("+1 555 0100").pkg(pkg)).longClick()
+        waitFor(By.desc("Unpin"))
+        waitFor(By.desc("Delete")).click()
+        Thread.sleep(800)
+        assertTrue("The text is deleted", !has(By.text("+1 555 0100").pkg(pkg), 500))
         waitFor(By.text("Copied by the test").pkg(pkg)).click()
         val end = System.currentTimeMillis() + 5_000
         while (!fieldText().contains("Copied by the test") && System.currentTimeMillis() < end) Thread.sleep(200)

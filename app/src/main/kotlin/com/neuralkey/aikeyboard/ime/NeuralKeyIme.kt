@@ -38,6 +38,7 @@ import com.neuralkey.aikeyboard.App
 import com.neuralkey.aikeyboard.BuildConfig
 import com.neuralkey.aikeyboard.data.KeyboardAppearance
 import com.neuralkey.aikeyboard.ui.MainActivity
+import com.neuralkey.core.ai.RewriteLanguage
 import com.neuralkey.core.keyboard.KeyboardLanguage
 import com.neuralkey.core.prediction.Suggestion
 import com.neuralkey.core.prediction.TextPredictionEngine
@@ -86,6 +87,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     private var stripView: ComposeView? = null
     private var panelView: ComposeView? = null
     private var popup: KeyPopupView? = null
+    private val languageWindow = LanguageWindow(this)
 
     private var lexiconJob: Job? = null
     private var loadedLanguage: KeyboardLanguage? = null
@@ -238,7 +240,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
 
     private fun hasSomethingToClose() = ui.panel != Panel.NONE || ui.showRewritesEmpty || ui.voice != VoiceState.Idle
 
-    private fun closeTopmost() { if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel() }
+    private fun closeTopmost() { if (languageWindow.isOpen) languageWindow.close() else if (ui.voice != VoiceState.Idle) stopVoice(false) else closePanel() }
 
     /** The new back system (the back gesture on Android 13+, every Back on 16) sends no key: it calls this instead. */
     private var backCallback: android.window.OnBackInvokedCallback? = null
@@ -286,6 +288,7 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         keys?.cancelTouches()
+        languageWindow.close()
         if (ui.voice != VoiceState.Idle) stopVoice(false)
         updateBackCallback(shown = false)
         saveDictionary()
@@ -298,11 +301,13 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        languageWindow.close()
         super.onConfigurationChanged(newConfig)
         applyTheme()
     }
 
     override fun onDestroy() {
+        languageWindow.close()
         saveDictionary()
         runCatching { clipboard?.removePrimaryClipChangedListener(clipListener) }
         voice?.cancel()
@@ -509,6 +514,11 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         }
     }
 
+    override fun chooseLanguage(selected: RewriteLanguage, includeDetect: Boolean, onSelect: (RewriteLanguage) -> Unit) {
+        val anchor = root ?: return
+        languageWindow.show(anchor, ui.theme, RewriteLanguage.ALL.filter { includeDetect || !it.isDetect }, selected, onSelect)
+    }
+
     override fun clipboard() { clipboardStore.refresh(); ui.panel = Panel.CLIPBOARD }
     override fun emoji() = onEmoji()
     override fun settings() { openApp(null) }
@@ -518,9 +528,8 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
     private fun closePanelState() {
         improve.cancel()
         translate.cancel()
-        improve.choosingLanguage = false
-        translate.choosingLanguage = false
-        clipboardStore.selecting = false
+        languageWindow.close()
+        clipboardStore.pinning = false
         clipboardStore.confirmClear = false
         ui.panel = Panel.NONE
         ui.showRewritesEmpty = false

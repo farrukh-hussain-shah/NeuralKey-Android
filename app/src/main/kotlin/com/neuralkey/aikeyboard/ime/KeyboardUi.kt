@@ -44,6 +44,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -63,6 +71,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -101,6 +111,7 @@ import com.neuralkey.aikeyboard.ui.SpaceGrotesk
 import com.neuralkey.aikeyboard.ui.toneIcon
 import com.neuralkey.core.ai.RewriteLanguage
 import com.neuralkey.core.ai.RewriteTone
+import com.neuralkey.core.rules.ClipboardItem
 import com.neuralkey.core.keyboard.KeyboardLanguage
 import com.neuralkey.core.prediction.Suggestion
 import com.neuralkey.core.rules.KeyboardBanner
@@ -131,6 +142,7 @@ interface ImeActions {
     fun translate()
     fun voice()
     fun clipboard()
+    fun chooseLanguage(selected: RewriteLanguage, includeDetect: Boolean, onSelect: (RewriteLanguage) -> Unit)
     fun emoji()
     fun settings()
     fun closePanel()
@@ -400,7 +412,7 @@ fun PanelHost(controller: KeyboardController, ui: ImeUiState, improve: ImproveSe
 }
 
 @Composable
-private fun PanelHeader(title: String, languageName: String?, onBack: () -> Unit, onLanguage: (() -> Unit)?) {
+private fun PanelHeader(title: String, languageName: String? = null, onBack: () -> Unit, onLanguage: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
     val t = LocalKb.current
     Row(Modifier.fillMaxWidth().padding(end = k(6.5f), top = k(5f)).height(k(40f)), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.fillMaxHeight().press(onBack, label = "Back").padding(start = k(8f), end = k(12f)), verticalAlignment = Alignment.CenterVertically) {
@@ -420,6 +432,7 @@ private fun PanelHeader(title: String, languageName: String?, onBack: () -> Unit
                 }
             }
         }
+        trailing()
     }
 }
 
@@ -482,31 +495,9 @@ private fun MessageCard(message: String, canRetry: Boolean, onRetry: () -> Unit)
 }
 
 @Composable
-private fun LanguageList(selected: RewriteLanguage, includeDetect: Boolean, onSelect: (RewriteLanguage) -> Unit) {
-    val t = LocalKb.current
-    val list = RewriteLanguage.ALL.filter { includeDetect || !it.isDetect }
-    val state = rememberLazyListState(list.indexOf(selected).coerceAtLeast(0))
-    LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = k(8f), vertical = k(6f))) {
-        items(list, key = { it.id }) { l ->
-            Row(
-                Modifier.fillMaxWidth().height(k(44f)).clip(RoundedCornerShape(k(10f)))
-                    .background(if (l == selected) t.accentSoft else Color.Transparent).press({ onSelect(l) }, label = l.name).padding(horizontal = k(12f)),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(l.name, style = panelStyle(15f, if (l == selected) FontWeight.SemiBold else FontWeight.Normal), color = t.glassText, modifier = Modifier.weight(1f))
-                if (l == selected) Icon(R.drawable.kb_checkmark, k(16f), t.accentC)
-            }
-        }
-    }
-}
-
-@Composable
 private fun ImprovePanel(s: ImproveSession, actions: ImeActions) {
     Column(Modifier.fillMaxSize()) {
-        PanelHeader(if (s.choosingLanguage) "Language" else s.tone.title, s.language.shortName, onBack = { if (s.choosingLanguage) s.choosingLanguage = false else actions.closePanel() }) {
-            s.choosingLanguage = !s.choosingLanguage
-        }
-        if (s.choosingLanguage) { LanguageList(s.language, includeDetect = true, onSelect = s::selectLanguage); return@Column }
+        PanelHeader(s.tone.title, s.language.shortName, onBack = actions::closePanel, onLanguage = { actions.chooseLanguage(s.language, includeDetect = true, s::selectLanguage) })
         val rowState = rememberLazyListState()
         LaunchedEffect(s.tone) { val i = s.tones.indexOf(s.tone); if (i >= 0) rowState.animateScrollToItem(maxOf(0, i - 1)) }
         LazyRow(Modifier.fillMaxWidth().padding(vertical = k(6.5f)).height(k(34f)), state = rowState, contentPadding = PaddingValues(horizontal = k(6.5f)),
@@ -567,36 +558,28 @@ private fun OptionCard(number: Int, text: String, onApply: () -> Unit, onCopy: (
     }
 }
 
+/** Original above, the translation below, and a round button between them that swaps the two. */
 @Composable
 private fun TranslatePanel(s: TranslateSession, actions: ImeActions) {
     val t = LocalKb.current
     Column(Modifier.fillMaxSize()) {
-        PanelHeader(if (s.choosingLanguage) "Translate to" else "Translate", s.language.shortName, onBack = { if (s.choosingLanguage) s.choosingLanguage = false else actions.closePanel() }) {
-            s.choosingLanguage = !s.choosingLanguage
-        }
-        if (s.choosingLanguage) { LanguageList(s.language, includeDetect = false, onSelect = s::selectLanguage); return@Column }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = k(8f)).padding(top = k(14f), bottom = k(6f))) {
+        PanelHeader("Translate", s.language.shortName, onBack = actions::closePanel, onLanguage = { actions.chooseLanguage(s.language, includeDetect = false, s::selectLanguage) })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = k(6.5f)).padding(top = k(6f), bottom = k(8f)), horizontalAlignment = Alignment.CenterHorizontally) {
             val failure = s.failure
             if (failure != null) { MessageCard(failure.message, failure.canRetry, s::retry); return@Column }
-            Box {
-                Column(verticalArrangement = Arrangement.spacedBy(k(6f))) {
-                    TranslateCard("Original", s.original)
-                    val tr = s.translation
-                    if (tr != null) TranslateCard("Translated", tr) else ShimmerCards(1, 68f)
-                }
-                Box(Modifier.align(Alignment.CenterEnd).padding(end = k(16f))) {
-                    Glass(CircleShape, Modifier.size(k(32f)).alpha(if (s.translation == null) 0.5f else 1f).press({ s.swap() }, label = "Swap"), fill = t.menu) {
-                        Icon(R.drawable.kb_swap, k(16f), t.toolbarIcon)
-                    }
-                }
+            val translation = s.translation
+            TranslateCard("Original", s.original)
+            Box(Modifier.padding(vertical = k(4f)).size(k(32f)).clip(CircleShape).background(t.swap).border(1.dp, t.glassText.copy(alpha = 0.07f), CircleShape)
+                .alpha(if (translation == null) 0.5f else 1f).press({ s.swap() }, label = "Swap"), contentAlignment = Alignment.Center) {
+                Icon(R.drawable.kb_t_swap, k(32f), t.glassText.copy(alpha = 0.52f))
             }
-            Spacer(Modifier.height(k(10f)))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (s.translation == null) 0.5f else 1f)) {
-                CircleButton(R.drawable.kb_copy, "Copy", 18f) { s.translation?.let(actions::copy) }
+            if (translation == null) { ShimmerCards(1, 62f); return@Column }
+            TranslateCard("Translated", translation)
+            Row(Modifier.fillMaxWidth().padding(top = k(8f)).clip(cardShape).background(t.actionBar).padding(horizontal = k(8f), vertical = k(5f)), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(k(36f)).press({ actions.copy(translation) }, label = "Copy"), contentAlignment = Alignment.Center) { Icon(R.drawable.kb_t_copy, k(26f), t.glassText.copy(alpha = 0.5f)) }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.height(k(36f)).widthIn(min = k(110f)).clip(CircleShape).background(t.replace).press({ s.translation?.let(actions::applyText) }, label = "Replace"),
-                    contentAlignment = Alignment.Center) {
-                    Text("Replace", style = style(15f, FontWeight.SemiBold), color = if (t.isDark) Color(0xFF8FB3FF) else t.accentC, modifier = Modifier.padding(horizontal = k(18f)))
+                Box(Modifier.height(k(32f)).clip(RoundedCornerShape(k(7f))).background(t.accentC).press({ actions.applyText(translation) }, label = "Replace").padding(horizontal = k(16f)), contentAlignment = Alignment.Center) {
+                    Text("Replace", style = style(13f, FontWeight.Medium), color = Color.White)
                 }
             }
         }
@@ -606,78 +589,108 @@ private fun TranslatePanel(s: TranslateSession, actions: ImeActions) {
 @Composable
 private fun TranslateCard(label: String, text: String) {
     val t = LocalKb.current
-    AiCard(Modifier.heightIn(min = k(68f))) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = k(10.5f), vertical = k(9f))) {
-            Text(label, style = panelStyle(12f), color = t.glassText.copy(alpha = 0.5f))
-            Spacer(Modifier.height(k(4f)))
-            Text(text, style = panelStyle(15.5f), color = t.glassText, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = k(36f)))
+    AiCard {
+        Column(Modifier.fillMaxWidth().padding(vertical = k(6f))) {
+            Text(label, style = panelStyle(11f), color = t.glassText.copy(alpha = 0.5f), modifier = Modifier.padding(horizontal = k(8f)))
+            Box(Modifier.padding(vertical = k(5f)).fillMaxWidth().height(1.dp).background(t.glassText.copy(alpha = 0.1f)))
+            Text(text, style = panelStyle(14.5f), color = t.glassText, maxLines = 10, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = k(8f)))
+        }
+    }
+}
+
+/** The copied texts in two staggered columns, as in the first AI Keyboard. Holding one offers Pin and Delete. */
+@Composable
+private fun ClipboardPanel(store: ClipboardStore, actions: ImeActions) {
+    val t = LocalKb.current
+    LaunchedEffect(Unit) { store.refresh() }
+    var held by remember { mutableStateOf<Pair<String, Rect>?>(null) }
+    var area by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    Box(Modifier.fillMaxSize().onGloballyPositioned { area = it }) {
+        if (store.items.isEmpty()) {
+            Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                Icon(R.drawable.kb_t_copy, k(24f), t.glassText.copy(alpha = 0.4f))
+                Text("No Clipboard history found", style = panelStyle(12f, FontWeight.Medium), color = t.glassText.copy(alpha = 0.5f), modifier = Modifier.padding(start = k(4f)))
+            }
+        }
+        Column(Modifier.fillMaxSize()) {
+            PanelHeader("Clipboard", onBack = actions::closePanel) {
+                if (store.items.isNotEmpty()) Box(Modifier.size(k(40f)).press({ store.pinning = !store.pinning }, label = if (store.pinning) "Stop pinning" else "Pin texts"), contentAlignment = Alignment.Center) {
+                    Icon(if (store.pinning) R.drawable.kb_t_pinned else R.drawable.kb_t_pin, k(20f), if (store.pinning) t.accentC else t.glassText)
+                }
+            }
+            if (store.items.isEmpty()) return@Column
+            Row(Modifier.fillMaxWidth().height(k(28f)), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (store.pinning) "Tap a text to pin it" else "Recent", style = panelStyle(12f, FontWeight.Medium), color = t.glassText.copy(alpha = 0.5f), modifier = Modifier.padding(start = k(10f)).weight(1f))
+                if (store.hasUnpinned) Box(Modifier.fillMaxHeight().press({ store.confirmClear = true }, label = "Clear all").padding(horizontal = k(10f)), contentAlignment = Alignment.Center) {
+                    Text("Clear all", style = panelStyle(12f, FontWeight.Medium), color = t.glassText.copy(alpha = 0.5f))
+                }
+            }
+            LazyVerticalStaggeredGrid(
+                StaggeredGridCells.Fixed(2), Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = k(8f), end = k(8f), top = k(2f), bottom = k(13f)), verticalItemSpacing = k(8f), horizontalArrangement = Arrangement.spacedBy(k(8f)),
+            ) {
+                items(store.items, key = { it.id }) { item ->
+                    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                    ClipCard(
+                        item, store.pinning, Modifier.animateItem().onGloballyPositioned { place = it },
+                        onClick = { if (store.pinning) store.togglePin(item.id) else { actions.insert(item.text); actions.closePanel() } },
+                        onHold = {
+                            val from = area; val card = place
+                            if (from != null && card != null && from.isAttached && card.isAttached) { actions.haptic(); held = item.id to from.localBoundingBoxOf(card) }
+                        },
+                    )
+                }
+            }
+        }
+        held?.let { (id, card) ->
+            val item = store.items.firstOrNull { it.id == id }
+            if (item == null) held = null
+            else ClipMenu(card, item.isPinned, onClose = { held = null }, onPin = { held = null; store.togglePin(id) }, onDelete = { held = null; store.delete(id) })
+        }
+        if (store.confirmClear) ConfirmCard("Are you sure you want to clear all?", "Pinned texts stay.", "Clear", onConfirm = { store.clearUnpinned() }, onCancel = { store.confirmClear = false })
+    }
+}
+
+@Composable
+private fun ClipCard(item: ClipboardItem, pinning: Boolean, modifier: Modifier, onClick: () -> Unit, onHold: () -> Unit) {
+    val t = LocalKb.current
+    val shape = RoundedCornerShape(k(8f))
+    Box(modifier.fillMaxWidth().clip(shape).background(t.card).border(1.dp, t.cardStroke, shape).press(onClick, onHold, label = "Paste ${item.text.take(40)}")) {
+        val marked = pinning || item.isPinned
+        Text(item.text, style = panelStyle(13f), color = t.glassText, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(k(9f)).padding(end = if (marked) k(12f) else 0.dp))
+        if (marked) Icon(if (item.isPinned) R.drawable.kb_t_pinned else R.drawable.kb_t_pin, k(13f), if (item.isPinned) t.accentC else t.glassText, Modifier.align(Alignment.TopEnd).padding(top = k(5f), end = k(5f)))
+    }
+}
+
+/** Pin and Delete, above the held text or, without room there, over it. */
+@Composable
+private fun ClipMenu(card: Rect, isPinned: Boolean, onClose: () -> Unit, onPin: () -> Unit, onDelete: () -> Unit) {
+    val t = LocalKb.current
+    val gap = k(6f)
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onClose)) {
+        val shape = RoundedCornerShape(k(14f))
+        Column(
+            Modifier.layout { measurable, constraints ->
+                val menu = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    val x = (card.center.x - menu.width / 2f).toInt().coerceIn(0, maxOf(0, constraints.maxWidth - menu.width))
+                    val y = (card.top - menu.height - gap.toPx()).toInt().coerceIn(0, maxOf(0, constraints.maxHeight - menu.height))
+                    menu.place(x, y)
+                }
+            }.width(k(150f)).shadow(8.dp, shape).background(t.menu, shape).padding(vertical = k(4f)),
+        ) {
+            ClipMenuRow(if (isPinned) R.drawable.kb_t_pinned else R.drawable.kb_t_pin, if (isPinned) "Unpin" else "Pin", t.glassText, onPin)
+            Box(Modifier.padding(horizontal = k(10f)).fillMaxWidth().height(0.5.dp).background(t.glassText.copy(alpha = 0.12f)))
+            ClipMenuRow(R.drawable.kb_t_bin, "Delete", Color(0xFFE53935), onDelete)
         }
     }
 }
 
 @Composable
-private fun ClipboardPanel(store: ClipboardStore, actions: ImeActions) {
-    val t = LocalKb.current
-    LaunchedEffect(Unit) { store.refresh() }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = k(6f), end = k(10f), top = k(8f)), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(k(36f)).press(actions::closePanel, label = "Back"), contentAlignment = Alignment.Center) { Icon(R.drawable.kb_back, k(19f), t.glassText) }
-            Spacer(Modifier.width(k(4f)))
-            Text(if (store.selecting) "Select to Pin" else "Clipboard", style = style(17f, FontWeight.SemiBold), color = t.glassText, modifier = Modifier.weight(1f))
-            if (store.items.isNotEmpty()) {
-                if (store.selecting) {
-                    PillButton("Done", accent = true) { store.finishSelecting() }
-                } else {
-                    Box(Modifier.size(k(36f)).press({ store.startSelecting() }, label = "Select to Pin"), contentAlignment = Alignment.Center) { Icon(R.drawable.kb_pin, k(18f), t.glassMutedIcon) }
-                    if (store.hasUnpinned) PillButton("Clear all") { store.confirmClear = true }
-                }
-            }
-        }
-        if (store.items.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(k(24f)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(R.drawable.kb_clipboard, k(30f), t.glassMutedIcon)
-                Spacer(Modifier.height(k(10f)))
-                Text("Nothing copied yet", style = style(16f, FontWeight.SemiBold), color = t.glassText)
-                Spacer(Modifier.height(k(4f)))
-                Text("Texts you copy stay here for 30 minutes. Pin the ones you want to keep.", style = style(13f), color = t.glassSecondary, textAlign = TextAlign.Center)
-            }
-            return@Column
-        }
-        Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(k(8f)), verticalArrangement = Arrangement.spacedBy(k(6f))) {
-                items(store.items, key = { it.id }) { item ->
-                    val isSelected = item.id in store.selected
-                    Glass(cardShape, Modifier.fillMaxWidth().animateItem(), fill = if (store.selecting && isSelected) t.accentSoft else null) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                item.text, style = style(15f), color = t.glassText, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f).press({
-                                    if (store.selecting) store.selected = if (isSelected) store.selected - item.id else store.selected + item.id
-                                    else actions.insert(item.text)
-                                }, label = "Paste ${item.text.take(40)}").padding(start = k(14f), top = k(12f), bottom = k(12f), end = k(6f)),
-                            )
-                            if (store.selecting) {
-                                Box(Modifier.padding(end = k(14f)).size(k(22f)).clip(CircleShape).background(if (isSelected) t.accentC else Color.Transparent)
-                                    .border(1.5.dp, if (isSelected) t.accentC else t.glassMutedIcon, CircleShape), contentAlignment = Alignment.Center) {
-                                    if (isSelected) Icon(R.drawable.kb_checkmark, k(12f), Color.White)
-                                }
-                            } else {
-                                Box(Modifier.size(k(38f)).press({ store.togglePin(item.id) }, label = if (item.isPinned) "Unpin" else "Pin"), contentAlignment = Alignment.Center) {
-                                    Icon(if (item.isPinned) R.drawable.kb_pin_filled else R.drawable.kb_pin, k(17f), if (item.isPinned) t.accentC else t.glassMutedIcon)
-                                }
-                                Box(Modifier.size(k(38f)).padding(end = k(4f)).press({ store.delete(item.id) }, label = "Delete"), contentAlignment = Alignment.Center) {
-                                    Icon(R.drawable.kb_trash, k(17f), t.glassMutedIcon)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (store.confirmClear) ConfirmCard(
-                "Clear all texts?", "Every copied text will be removed. Pinned texts stay.", "Clear all",
-                onConfirm = { store.clearUnpinned() }, onCancel = { store.confirmClear = false },
-            )
-        }
+private fun ClipMenuRow(icon: Int, title: String, tint: Color, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(k(44f)).press(onClick, label = title).padding(start = k(34f)), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, k(19f), tint)
+        Text(title, style = style(13.5f), color = tint, modifier = Modifier.padding(start = k(11f)))
     }
 }
 
@@ -734,7 +747,7 @@ private fun RewritesEmptyDialog(actions: ImeActions) {
 private fun KeyboardLanguagesPanel(languages: List<KeyboardLanguage>, current: KeyboardLanguage, actions: ImeActions) {
     val t = LocalKb.current
     Column(Modifier.fillMaxSize()) {
-        PanelHeader("Keyboard Languages", null, actions::closePanel, null)
+        PanelHeader("Keyboard Languages", onBack = actions::closePanel)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = k(8f), vertical = k(8f)), verticalArrangement = Arrangement.spacedBy(k(6f))) {
             items(languages, key = { it.code }) { l ->
                 val isCurrent = l == current

@@ -112,7 +112,6 @@ object AppColors {
     val toneChipBorderSelected = Color(0xFF007FFF).copy(alpha = 0.8f)
     val premiumBackground = Color(0xFF050505)
     val premiumSurface = Color.White.copy(alpha = 0.1f)
-    val premiumFinePrint = Color(0xFF666666)
     val adBadge = Color(0xFFFEA613)
     val brand = Brush.horizontalGradient(listOf(royal, cyan))
     val brandReversed = Brush.horizontalGradient(listOf(cyan, royal))

@@ -5,7 +5,7 @@ package com.neuralkey.aikeyboard.data
  * rewarded_ad_words. Premium or free mode: unlimited (iOS RewriteBalance).
  */
 class RewriteBalance(private val prefs: Prefs, private val remote: RemoteConfigRepo) {
-    val isUnlimited: Boolean get() = prefs.isPremium || remote.current.isFreeMode
+    val isUnlimited: Boolean get() = prefs.hasPremium || remote.current.isFreeMode
 
     val left: Int
         get() {
@@ -22,5 +22,19 @@ class RewriteBalance(private val prefs: Prefs, private val remote: RemoteConfigR
         val amount = remote.current.rewardedAdWords
         prefs.balance = left + amount
         return amount
+    }
+
+    /** Counts an ad watched on the Premium screen; the last one starts a week of Premium. True when it starts. */
+    fun addPremiumAd(): Boolean {
+        val watched = prefs.premiumAds + 1
+        if (watched < PREMIUM_ADS) { prefs.premiumAds = watched; return false }
+        prefs.premiumAds = 0
+        prefs.adPremiumUntil = System.currentTimeMillis() + PREMIUM_DAYS * 24L * 60 * 60 * 1000
+        return true
+    }
+
+    companion object {
+        const val PREMIUM_ADS = 5
+        const val PREMIUM_DAYS = 7
     }
 }

@@ -59,7 +59,6 @@ class ImproveSession(private val graph: Graph, private val scope: CoroutineScope
         private set
     var phase by mutableStateOf<Phase>(Phase.Loading)
         private set
-    var choosingLanguage by mutableStateOf(false)
     private var source = ""
     private var job: Job? = null
 
@@ -67,7 +66,6 @@ class ImproveSession(private val graph: Graph, private val scope: CoroutineScope
         tones = RewriteTone.available(graph.prefs.selectedTones, graph.prefs.toneUsage)
         tone = tones.firstOrNull { it.id == initialTone.id } ?: RewriteTone.Improve
         language = graph.prefs.improveLanguage
-        choosingLanguage = false
         source = text.take(GeminiClient.MAX_INPUT_LENGTH)
         run()
     }
@@ -75,7 +73,6 @@ class ImproveSession(private val graph: Graph, private val scope: CoroutineScope
     fun select(t: RewriteTone) { if (t != tone) { tone = t; run() } }
 
     fun selectLanguage(l: RewriteLanguage) {
-        choosingLanguage = false
         if (l == language) return
         language = l
         graph.prefs.improveLanguage = l
@@ -120,18 +117,15 @@ class TranslateSession(private val graph: Graph, private val scope: CoroutineSco
         private set
     var failure by mutableStateOf<Phase.Failed?>(null)
         private set
-    var choosingLanguage by mutableStateOf(false)
     private var job: Job? = null
 
     fun start(text: String) {
         original = text.take(GeminiClient.MAX_INPUT_LENGTH)
         language = graph.prefs.translateLanguage
-        choosingLanguage = false
         run()
     }
 
     fun selectLanguage(l: RewriteLanguage) {
-        choosingLanguage = false
         if (l == language) return
         language = l
         graph.prefs.translateLanguage = l
@@ -178,8 +172,8 @@ class ClipboardStore(private val graph: Graph) {
     private val history = ClipboardHistory(load())
     var items by mutableStateOf(history.visibleItems)
         private set
-    var selecting by mutableStateOf(false)
-    var selected by mutableStateOf(setOf<String>())
+    /** While on, a tap pins a text instead of pasting it. */
+    var pinning by mutableStateOf(false)
     var confirmClear by mutableStateOf(false)
 
     private fun load(): List<ClipboardItem> = runCatching {
@@ -201,8 +195,6 @@ class ClipboardStore(private val graph: Graph) {
     fun togglePin(id: String) { history.togglePin(id); save() }
     fun delete(id: String) { history.delete(id); save() }
     fun clearUnpinned() { history.clearUnpinned(); confirmClear = false; save() }
-    fun startSelecting() { selected = items.filter { it.isPinned }.map { it.id }.toSet(); selecting = true }
-    fun finishSelecting() { history.setPinned(selected); selecting = false; save() }
     val hasUnpinned get() = history.hasUnpinned
 
     @Suppress("unused") private fun unused() = buildJsonArray { add("") }

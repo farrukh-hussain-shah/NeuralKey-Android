@@ -99,6 +99,15 @@ class Prefs(context: Context) {
     var isPremium: Boolean
         get() = sp.getBoolean("isPremium", false)
         set(v) = edit { putBoolean("isPremium", v) }
+    /** Ads watched so far towards the free week of Premium, and when such a week ends. */
+    var premiumAds: Int
+        get() = sp.getInt("premiumAds", 0)
+        set(v) = edit { putInt("premiumAds", v) }
+    var adPremiumUntil: Long
+        get() = sp.getLong("adPremiumUntil", 0)
+        set(v) = edit { putLong("adPremiumUntil", v) }
+    /** Premium from a subscription or from watched ads. */
+    val hasPremium: Boolean get() = isPremium || adPremiumUntil > System.currentTimeMillis()
 
     // Keyboard data
     var clipboardJson: String?
