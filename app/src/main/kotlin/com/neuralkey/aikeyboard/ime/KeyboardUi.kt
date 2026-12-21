@@ -9,10 +9,12 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,6 +25,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,10 +67,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -85,6 +92,7 @@ import com.neuralkey.aikeyboard.data.Emoji
 import com.neuralkey.aikeyboard.data.EmojiCatalog
 import com.neuralkey.aikeyboard.data.EmojiCategory
 import com.neuralkey.aikeyboard.ui.AppLanguage
+import com.neuralkey.aikeyboard.ui.SpaceGrotesk
 import com.neuralkey.aikeyboard.ui.toneIcon
 import com.neuralkey.core.ai.RewriteLanguage
 import com.neuralkey.core.ai.RewriteTone
@@ -190,52 +198,70 @@ fun TopStrip(controller: KeyboardController, ui: ImeUiState, actions: ImeActions
     Box(Modifier.fillMaxSize().background(t.panelC)) {
         val voice = ui.voice
         val showSuggestions = controller.isTyping && !ui.suggestionsHidden && controller.strip.slots.any { it != null }
-        AnimatedContent(
-            targetState = when { voice != VoiceState.Idle -> 2; showSuggestions -> 1; else -> 0 },
-            transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
-            label = "strip",
-        ) { mode ->
-            when (mode) {
-                2 -> VoiceBar(ui, actions)
-                1 -> SuggestionRow(controller, actions)
-                else -> Toolbar(ui, actions)
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            AnimatedContent(
+                targetState = when { voice != VoiceState.Idle -> 2; showSuggestions -> 1; else -> 0 },
+                modifier = Modifier.weight(1f),
+                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                label = "strip",
+            ) { mode ->
+                when (mode) {
+                    2 -> VoiceBar(ui, actions)
+                    1 -> SuggestionRow(controller, actions)
+                    else -> Toolbar(ui, actions)
+                }
             }
+            // One button outside of what changes, so it is always in the same place at the right.
+            if (voice == VoiceState.Idle) ImproveButton(withLabel = !showSuggestions && ui.banner == null, actions::improve)
         }
         ui.toast?.let { Toast(it, Modifier.align(Alignment.Center)) }
     }
 }
 
-/** One of Gboard's toolbar chips. */
 @Composable
-private fun ToolChip(icon: Int, label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun ImproveButton(withLabel: Boolean, onClick: () -> Unit) {
     val t = LocalKb.current
-    Box(modifier.height(32.dp).clip(RoundedCornerShape(12.dp)).background(t.chip).press(onClick, label = label), contentAlignment = Alignment.Center) {
-        Icon(icon, 22.dp, t.toolbarIcon)
+    Row(
+        Modifier.padding(start = 4.dp, end = 6.dp).height(32.dp).widthIn(min = 32.dp).clip(toolShape).background(t.accentC)
+            .press(onClick, label = "Improve").padding(horizontal = 9.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(R.drawable.kb_t_improve, 14.dp, Color.White)
+        AnimatedVisibility(withLabel, enter = expandHorizontally(tween(160)) + fadeIn(tween(160)), exit = shrinkHorizontally(tween(120)) + fadeOut(tween(80))) {
+            Text("Improve", style = TextStyle(fontFamily = SpaceGrotesk, fontSize = 13.sp, fontWeight = FontWeight.Medium), color = Color.White, maxLines = 1, softWrap = false,
+                modifier = Modifier.padding(start = 5.dp))
+        }
     }
 }
 
-/** Gboard's toolbar: chips of one height with 6 dp between them, and a bare microphone at the end. */
+private val toolShape = RoundedCornerShape(8.dp)
+
+/** A toolbar button of the first AI Keyboard: a rounded square, blue for the AI tools and outlined for the others. */
+@Composable
+private fun ToolButton(icon: Int, label: String, filled: Boolean, onClick: () -> Unit) {
+    val t = LocalKb.current
+    // The square is 32 dp; the area that takes the tap is larger.
+    Box(Modifier.width(40.dp).fillMaxHeight().press(onClick, label = label), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(32.dp).clip(toolShape).background(if (filled) t.accentC else t.toolFill)
+                .then(if (filled) Modifier else Modifier.border(1.dp, t.toolStroke, toolShape)),
+        ) { Icon(icon, 32.dp, if (filled) Color.White else t.toolbarIcon) }
+    }
+}
+
+/** Translate, voice and clipboard at the left, settings at the right beside Improve. */
 @Composable
 private fun Toolbar(ui: ImeUiState, actions: ImeActions) {
-    val t = LocalKb.current
-    Row(Modifier.fillMaxSize().padding(start = 5.dp, end = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            Modifier.height(32.dp).clip(RoundedCornerShape(12.dp)).background(t.accentC).press(actions::improve, label = "Improve").padding(horizontal = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(R.drawable.kb_improve, 18.dp, Color.White)
-            Spacer(Modifier.width(6.dp))
-            Text("Improve", style = TextStyle(fontFamily = keyFamily, fontSize = 15.sp, fontWeight = FontWeight.Medium), color = Color.White, maxLines = 1)
+    Row(Modifier.fillMaxSize().padding(start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        ToolButton(R.drawable.kb_t_translate, "Translate", filled = true, actions::translate)
+        ToolButton(R.drawable.kb_t_mic, "Voice typing", filled = true, actions::voice)
+        ToolButton(R.drawable.kb_t_clipboard, "Clipboard", filled = false, actions::clipboard)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            androidx.compose.animation.AnimatedVisibility(ui.banner != null, enter = scaleIn(initialScale = 0.85f) + fadeIn(), exit = scaleOut(targetScale = 0.85f) + fadeOut()) {
+                ui.banner?.let { NoticeChip(it, actions::bannerAction) }
+            }
         }
-        ToolChip(R.drawable.kb_g_translate, "Translate", Modifier.weight(1f), actions::translate)
-        ToolChip(R.drawable.kb_g_clipboard, "Clipboard", Modifier.weight(1f), actions::clipboard)
-        ToolChip(R.drawable.kb_g_settings, "Settings", Modifier.weight(1f), actions::settings)
-        AnimatedVisibility(ui.banner != null, enter = scaleIn(initialScale = 0.85f) + fadeIn(), exit = scaleOut(targetScale = 0.85f) + fadeOut()) {
-            ui.banner?.let { NoticeChip(it, actions::bannerAction) }
-        }
-        Box(Modifier.width(40.dp).fillMaxHeight().press(actions::voice, label = "Voice typing"), contentAlignment = Alignment.Center) {
-            Icon(R.drawable.kb_g_mic, 24.dp, Color(t.label))
-        }
+        ToolButton(R.drawable.kb_t_settings, "Settings", filled = false, actions::settings)
     }
 }
 
@@ -265,11 +291,11 @@ private fun NoticeChip(banner: KeyboardBanner, onClick: () -> Unit) {
     }
 }
 
-/** Gboard's suggestions: the round toolbar button, three words with thin lines between them, and Improve at the end. */
+/** Gboard's suggestions: the round toolbar button and three words with thin lines between them. */
 @Composable
 private fun SuggestionRow(controller: KeyboardController, actions: ImeActions) {
     val t = LocalKb.current
-    Row(Modifier.fillMaxSize().padding(horizontal = 5.7.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxSize().padding(start = 5.7.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).clip(CircleShape).background(t.chip).press(actions::hideSuggestions, label = "Show toolbar"), contentAlignment = Alignment.Center) {
             Icon(R.drawable.kb_g_apps, 22.dp, t.toolbarIcon)
         }
@@ -295,9 +321,6 @@ private fun SuggestionRow(controller: KeyboardController, actions: ImeActions) {
                     }
                 }
             }
-        }
-        Box(Modifier.size(34.dp).clip(CircleShape).background(t.accentC).press(actions::improve, label = "Improve"), contentAlignment = Alignment.Center) {
-            Icon(R.drawable.kb_improve, 18.dp, Color.White)
         }
     }
 }
@@ -359,50 +382,79 @@ fun PanelHost(controller: KeyboardController, ui: ImeUiState, improve: ImproveSe
 @Composable
 private fun PanelHeader(title: String, languageName: String?, onBack: () -> Unit, onLanguage: (() -> Unit)?) {
     val t = LocalKb.current
-    Row(Modifier.fillMaxWidth().padding(start = k(6f), end = k(10f), top = k(8f)), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(k(36f)).press(onBack, label = "Back"), contentAlignment = Alignment.Center) { Icon(R.drawable.kb_back, k(19f), t.glassText) }
-        Spacer(Modifier.width(k(4f)))
-        Text(title, style = style(17f, FontWeight.SemiBold), color = t.glassText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().padding(end = k(6.5f), top = k(5f)).height(k(40f)), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxHeight().press(onBack, label = "Back").padding(start = k(8f), end = k(12f)), verticalAlignment = Alignment.CenterVertically) {
+            Icon(R.drawable.kb_t_back, k(20f), t.glassText)
+            Spacer(Modifier.width(k(9f)))
+            Text(title, style = panelStyle(18f, FontWeight.Medium), color = t.glassText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.weight(1f))
         if (languageName != null && onLanguage != null) {
-            Glass(CircleShape, Modifier.height(k(34f)).press(onLanguage, label = "Language $languageName")) {
-                Row(Modifier.padding(horizontal = k(11f)), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(R.drawable.kb_language, k(17f), t.glassMutedIcon)
-                    Spacer(Modifier.width(k(6f)))
-                    Text(languageName, style = style(14f, FontWeight.Medium), color = t.glassText, maxLines = 1)
-                    Spacer(Modifier.width(k(4f)))
-                    Icon(R.drawable.kb_up_down, k(14f), t.glassMutedIcon)
+            Row(Modifier.fillMaxHeight().press(onLanguage, label = "Language $languageName"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(R.drawable.kb_t_language, k(20f), t.glassText)
+                Spacer(Modifier.width(k(6f)))
+                Row(Modifier.height(k(32f)).clip(cardShape).border(1.dp, t.accentC, cardShape).padding(horizontal = k(12f)), verticalAlignment = Alignment.CenterVertically) {
+                    Text(languageName, style = panelStyle(14f, FontWeight.Medium), color = t.glassText, maxLines = 1)
+                    Spacer(Modifier.width(k(8f)))
+                    Icon(R.drawable.kb_t_down, k(10f), t.glassText)
                 }
             }
         }
     }
 }
 
-private val cardShape @Composable get() = RoundedCornerShape(k(14f))
+private val cardShape @Composable get() = RoundedCornerShape(k(10f))
 
+/** The Improve and Translate screens use the first AI Keyboard's typeface. */
+@Composable private fun panelStyle(size: Float, weight: FontWeight = FontWeight.Normal) = style(size, weight).copy(fontFamily = SpaceGrotesk)
+
+/** An answer's card: a thin outline and small round corners. */
 @Composable
-private fun Shimmer(height: Float) {
+private fun AiCard(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val t = LocalKb.current
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val x by transition.animateFloat(-1f, 2f, infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "x")
-    Box(
-        Modifier.fillMaxWidth().height(k(height)).clip(cardShape).background(t.glass).drawWithContent {
+    Box(modifier.fillMaxWidth().clip(cardShape).background(t.card).border(1.dp, t.cardStroke, cardShape)) { content() }
+}
+
+/** The first AI Keyboard's waiting cards: faint, with one slanted band of full color passing over all of them. */
+@Composable
+private fun ShimmerCards(count: Int, height: Float) {
+    val t = LocalKb.current
+    val progress = rememberInfiniteTransition(label = "shimmer").animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "x")
+    Column(
+        Modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
             drawContent()
-            val w = size.width
-            drawRect(Brush.linearGradient(listOf(Color.Transparent, t.shimmer, Color.Transparent), Offset(w * x - w * 0.4f, 0f), Offset(w * x, size.height)))
+            val tan = 0.364f // 20 degrees
+            val cos = 0.94f
+            val sin = 0.342f
+            val travel = size.width + tan * size.height
+            val dx = travel * (2 * progress.value - 1)
+            fun turned(x: Float): Offset {
+                val rx = x - size.width / 2
+                val ry = -size.height / 2
+                return Offset(size.width / 2 + rx * cos - ry * sin, size.height / 2 + rx * sin + ry * cos)
+            }
+            val faint = Color.Black.copy(alpha = 0.3f)
+            drawRect(
+                Brush.linearGradient(0.25f to faint, 0.5f to Color.Black, 0.75f to faint, start = turned(dx), end = turned(dx + size.width)),
+                blendMode = BlendMode.DstIn,
+            )
         },
-    )
+        verticalArrangement = Arrangement.spacedBy(k(8f)),
+    ) {
+        repeat(count) { Box(Modifier.fillMaxWidth().height(k(height)).clip(cardShape).background(t.waitingCard)) }
+    }
 }
 
 @Composable
 private fun MessageCard(message: String, canRetry: Boolean, onRetry: () -> Unit) {
     val t = LocalKb.current
-    Glass(cardShape, Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(k(14f)), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(message, style = style(14f), color = t.glassText, textAlign = TextAlign.Center)
+    AiCard {
+        Column(Modifier.fillMaxWidth().padding(k(14f)), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(message, style = panelStyle(14f), color = t.glassText, textAlign = TextAlign.Center)
             if (canRetry) {
                 Spacer(Modifier.height(k(10f)))
-                Box(Modifier.height(k(32f)).clip(CircleShape).background(t.accentC).press(onRetry, label = "Try Again").padding(horizontal = k(16f)), contentAlignment = Alignment.Center) {
-                    Text("Try Again", style = style(14f, FontWeight.SemiBold), color = Color.White)
+                Box(Modifier.height(k(34f)).clip(cardShape).background(t.accentC).press(onRetry, label = "Try Again").padding(horizontal = k(16f)), contentAlignment = Alignment.Center) {
+                    Text("Try Again", style = panelStyle(14f, FontWeight.SemiBold), color = Color.White)
                 }
             }
         }
@@ -421,7 +473,7 @@ private fun LanguageList(selected: RewriteLanguage, includeDetect: Boolean, onSe
                     .background(if (l == selected) t.accentSoft else Color.Transparent).press({ onSelect(l) }, label = l.name).padding(horizontal = k(12f)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(l.name, style = style(15f, if (l == selected) FontWeight.SemiBold else FontWeight.Normal), color = t.glassText, modifier = Modifier.weight(1f))
+                Text(l.name, style = panelStyle(15f, if (l == selected) FontWeight.SemiBold else FontWeight.Normal), color = t.glassText, modifier = Modifier.weight(1f))
                 if (l == selected) Icon(R.drawable.kb_checkmark, k(16f), t.accentC)
             }
         }
@@ -430,7 +482,6 @@ private fun LanguageList(selected: RewriteLanguage, includeDetect: Boolean, onSe
 
 @Composable
 private fun ImprovePanel(s: ImproveSession, actions: ImeActions) {
-    val t = LocalKb.current
     Column(Modifier.fillMaxSize()) {
         PanelHeader(if (s.choosingLanguage) "Language" else s.tone.title, s.language.shortName, onBack = { if (s.choosingLanguage) s.choosingLanguage = false else actions.closePanel() }) {
             s.choosingLanguage = !s.choosingLanguage
@@ -438,64 +489,61 @@ private fun ImprovePanel(s: ImproveSession, actions: ImeActions) {
         if (s.choosingLanguage) { LanguageList(s.language, includeDetect = true, onSelect = s::selectLanguage); return@Column }
         val rowState = rememberLazyListState()
         LaunchedEffect(s.tone) { val i = s.tones.indexOf(s.tone); if (i >= 0) rowState.animateScrollToItem(maxOf(0, i - 1)) }
-        LazyRow(Modifier.fillMaxWidth().padding(top = k(12f)).height(k(34f)), state = rowState, contentPadding = PaddingValues(horizontal = k(8f)),
-            horizontalArrangement = Arrangement.spacedBy(k(8f))) {
+        LazyRow(Modifier.fillMaxWidth().padding(vertical = k(6.5f)).height(k(34f)), state = rowState, contentPadding = PaddingValues(horizontal = k(6.5f)),
+            horizontalArrangement = Arrangement.spacedBy(k(6.5f))) {
             items(s.tones, key = { it.id }) { tone -> ToneChip(tone, tone == s.tone) { s.select(tone) } }
             item(key = "add") { AddToneChip(actions::addTone) }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = k(8f)).padding(top = k(10f), bottom = k(6f)),
-            verticalArrangement = Arrangement.spacedBy(k(6f))) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = k(6.5f)).padding(top = k(4f), bottom = k(6f)),
+            verticalArrangement = Arrangement.spacedBy(k(8f))) {
             when (val p = s.phase) {
-                Phase.Loading -> repeat(3) { Shimmer(54f) }
+                Phase.Loading -> ShimmerCards(3, 56f)
                 is Phase.Loaded -> p.options.forEachIndexed { i, option -> OptionCard(i + 1, option, { actions.applyText(option) }, { actions.copy(option) }) }
                 is Phase.Failed -> MessageCard(p.message, p.canRetry, s::retry)
             }
         }
-        @Suppress("UNUSED_EXPRESSION") t
     }
 }
 
 @Composable
 private fun ToneChip(tone: RewriteTone, selected: Boolean, onClick: () -> Unit) {
-    val t = LocalKb.current
     val icon = when (tone) {
-        RewriteTone.Improve -> R.drawable.kb_improve
-        RewriteTone.Rephrase -> R.drawable.kb_sparkle
+        RewriteTone.Improve -> R.drawable.kb_t_ai
+        RewriteTone.Rephrase -> R.drawable.kb_t_rephrase
         is RewriteTone.Tone -> toneIcon(tone.tone.id)
     }
-    Glass(CircleShape, Modifier.height(k(34f)).press(onClick, label = tone.title), fill = if (selected) t.accentC else null) {
-        Row(Modifier.padding(horizontal = k(11f)), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, k(16f), if (selected) Color.White else t.glassMutedIcon)
-            Spacer(Modifier.width(k(6f)))
-            Text(tone.title, style = style(14f, FontWeight.Medium), color = if (selected) Color.White else t.glassText, maxLines = 1)
-        }
-    }
+    AiChip(icon, tone.title, selected, onClick)
 }
 
 @Composable
-private fun AddToneChip(onClick: () -> Unit) {
+private fun AddToneChip(onClick: () -> Unit) = AiChip(R.drawable.kb_plus, "Add Tone", false, onClick)
+
+/** A blue outline; the chosen one has a blue wash and a tick, whose room is kept so that no chip changes size. */
+@Composable
+private fun AiChip(icon: Int, title: String, selected: Boolean, onClick: () -> Unit) {
     val t = LocalKb.current
-    Glass(CircleShape, Modifier.height(k(34f)).press(onClick, label = "Add Tone")) {
-        Row(Modifier.padding(horizontal = k(11f)), verticalAlignment = Alignment.CenterVertically) {
-            Icon(R.drawable.kb_plus, k(16f), t.glassMutedIcon)
-            Spacer(Modifier.width(k(6f)))
-            Text("Add Tone", style = style(14f, FontWeight.Medium), color = t.glassText, maxLines = 1)
-        }
+    val wash = if (selected) Brush.linearGradient(listOf(t.chipWashStart, t.chipWashEnd)) else SolidColor(t.chipIdle)
+    Row(
+        Modifier.height(k(34f)).clip(cardShape).background(wash).border(1.dp, if (selected) t.chipStroke else t.chipStroke.copy(alpha = 0.2f), cardShape)
+            .press(onClick, label = title).padding(start = k(13f), end = k(9f)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, k(15f), if (selected) Color(0xFF60A5FA) else t.glassText.copy(alpha = 0.6f))
+        Text(title, style = panelStyle(13f, FontWeight.SemiBold), color = t.glassText.copy(alpha = 0.9f), maxLines = 1, modifier = Modifier.padding(horizontal = k(6.5f)))
+        Icon(R.drawable.kb_t_tick, k(15f), t.chipStroke, Modifier.alpha(if (selected) 1f else 0f))
     }
 }
 
 @Composable
 private fun OptionCard(number: Int, text: String, onApply: () -> Unit, onCopy: () -> Unit) {
     val t = LocalKb.current
-    Glass(cardShape, Modifier.fillMaxWidth().heightIn(min = k(54f))) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).press(onApply, label = "Option $number: $text").padding(start = k(14f), top = k(10f), bottom = k(8f), end = k(6f))) {
-                Text("Option $number", style = style(12f, FontWeight.Medium), color = t.glassSecondary)
-                Spacer(Modifier.height(k(2f)))
-                Text(text, style = style(15f), color = t.glassText, maxLines = 4, overflow = TextOverflow.Ellipsis)
-            }
-            Box(Modifier.size(k(40f)).press(onCopy, label = "Copy option $number"), contentAlignment = Alignment.Center) { Icon(R.drawable.kb_copy, k(18f), t.glassMutedIcon) }
+    AiCard {
+        Column(Modifier.fillMaxWidth().press(onApply, label = "Option $number: $text").padding(start = k(10.5f), top = k(9f), bottom = k(9f), end = k(38f))) {
+            Text("Option $number", style = panelStyle(12f), color = t.glassText.copy(alpha = 0.5f))
+            Spacer(Modifier.height(k(4f)))
+            Text(text, style = panelStyle(15.5f), color = t.glassText, maxLines = 4, overflow = TextOverflow.Ellipsis)
         }
+        Box(Modifier.align(Alignment.BottomEnd).size(k(38f)).press(onCopy, label = "Copy option $number"), contentAlignment = Alignment.Center) { Icon(R.drawable.kb_t_copy, k(24f), t.glassText.copy(alpha = 0.6f)) }
     }
 }
 
@@ -514,7 +562,7 @@ private fun TranslatePanel(s: TranslateSession, actions: ImeActions) {
                 Column(verticalArrangement = Arrangement.spacedBy(k(6f))) {
                     TranslateCard("Original", s.original)
                     val tr = s.translation
-                    if (tr != null) TranslateCard("Translated", tr) else Shimmer(68f)
+                    if (tr != null) TranslateCard("Translated", tr) else ShimmerCards(1, 68f)
                 }
                 Box(Modifier.align(Alignment.CenterEnd).padding(end = k(16f))) {
                     Glass(CircleShape, Modifier.size(k(32f)).alpha(if (s.translation == null) 0.5f else 1f).press({ s.swap() }, label = "Swap"), fill = t.menu) {
@@ -538,11 +586,11 @@ private fun TranslatePanel(s: TranslateSession, actions: ImeActions) {
 @Composable
 private fun TranslateCard(label: String, text: String) {
     val t = LocalKb.current
-    Glass(cardShape, Modifier.fillMaxWidth().heightIn(min = k(68f))) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = k(14f), vertical = k(12f))) {
-            Text(label, style = style(12f, FontWeight.Medium), color = t.glassSecondary)
-            Spacer(Modifier.height(k(8f)))
-            Text(text, style = style(15f), color = t.glassText, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = k(36f)))
+    AiCard(Modifier.heightIn(min = k(68f))) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = k(10.5f), vertical = k(9f))) {
+            Text(label, style = panelStyle(12f), color = t.glassText.copy(alpha = 0.5f))
+            Spacer(Modifier.height(k(4f)))
+            Text(text, style = panelStyle(15.5f), color = t.glassText, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = k(36f)))
         }
     }
 }

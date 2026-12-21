@@ -27,6 +27,16 @@ data class KbTheme(
     val glassSecondary get() = Color(hint)
     val glassMutedIcon get() = Color(hint)
     val toolbarIcon get() = if (isDark) Color.White else Color(0xFF333333)
+    // The first AI Keyboard's toolbar and Improve screen.
+    val toolFill get() = if (isDark) Color(key) else Color.White.copy(alpha = 0.5f)
+    val toolStroke get() = (if (isDark) Color.White else Color(0xFF1B1B1E)).copy(alpha = 0.15f)
+    val card get() = if (isDark) Color(key) else Color.White
+    val cardStroke get() = if (isDark) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.1f)
+    val waitingCard get() = if (isDark) Color(0xFF0D59F2).copy(alpha = 0.4f) else Color.White
+    val chipIdle get() = if (isDark) Color(0xFF141419).copy(alpha = 0.6f) else Color.Transparent
+    val chipStroke get() = Color(0xFF007FFF)
+    val chipWashStart get() = chipStroke.copy(alpha = if (isDark) 0.25f else 0.15f)
+    val chipWashEnd get() = chipStroke.copy(alpha = if (isDark) 0.05f else 0.02f)
     val divider get() = if (isDark) Color(0xFF46464C) else Color(0xFFC7C6CF)
     val actionC get() = Color(action)
     val onActionC get() = Color(onAction)

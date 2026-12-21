@@ -167,7 +167,7 @@ abstract class UiTest {
         val firstRow = key("q").visibleBounds
         val strip = (60 * context.resources.displayMetrics.density).toInt()
         val found = android.graphics.Rect()
-        for (y in maxOf(0, firstRow.top - strip) until firstRow.top step 3) for (x in 0 until shot.width step 3) {
+        for (y in maxOf(0, firstRow.top - strip) until firstRow.top step 3) for (x in shot.width * 3 / 5 until shot.width step 3) {
             val c = shot.getPixel(x, y)
             val blue = kotlin.math.abs(android.graphics.Color.red(c) - 0x0D) < 12 && kotlin.math.abs(android.graphics.Color.green(c) - 0x59) < 12 &&
                 kotlin.math.abs(android.graphics.Color.blue(c) - 0xF2) < 12
@@ -182,15 +182,12 @@ abstract class UiTest {
         if (has(shown, 6_000)) return
         screenshot("retry_$desc")
         val density = context.resources.displayMetrics.density
-        var blue = improveOnScreen() ?: throw AssertionError("No Improve button on screen")
+        val blue = improveOnScreen() ?: throw AssertionError("No Improve button on screen")
         if (desc == "Translate") {
-            if (blue.left > device.displayWidth / 2) {
-                // Suggestions are showing: the round button at the left brings the toolbar back.
-                device.click((22 * density).toInt(), blue.centerY())
-                Thread.sleep(1_500)
-                blue = improveOnScreen() ?: throw AssertionError("No toolbar on screen")
-            }
-            device.click((blue.right + 40 * density).toInt(), blue.centerY())
+            // First in the toolbar; while suggestions show, the button that brings the toolbar back is in the same place.
+            val x = (22 * density).toInt()
+            if (runCatching { key("Show toolbar") }.isSuccess) { device.click(x, blue.centerY()); Thread.sleep(1_500) }
+            device.click(x, blue.centerY())
         } else device.click(blue.centerX(), blue.centerY())
         assertTrue("$desc panel", has(shown, 8_000))
     }
