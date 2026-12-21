@@ -243,7 +243,7 @@ class AppFlowTest : UiTest() {
         Thread.sleep(1_000)
         assertTrue("Back closes only the languages", !has(By.text("Select language"), 500) && has(By.descStartsWith("Language "), 4_000))
         waitFor(By.descStartsWith("Language ")).click()
-        waitFor(By.desc("Choose French")).click()
+        waitFor(By.desc("Choose French (France)")).click()
         assertTrue("The chosen language shows", has(By.descStartsWith("Language French"), 4_000))
         assertTrue("The languages are gone", !has(By.text("Select language"), 500))
         key("Back").click()
