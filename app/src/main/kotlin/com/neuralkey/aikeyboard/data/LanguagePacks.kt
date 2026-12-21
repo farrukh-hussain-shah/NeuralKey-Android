@@ -2,6 +2,7 @@ package com.neuralkey.aikeyboard.data
 
 import android.content.Context
 import android.util.Log
+import com.neuralkey.aikeyboard.BuildConfig
 import com.neuralkey.core.keyboard.KeyboardLanguage
 import com.neuralkey.core.prediction.Lexicon
 import kotlinx.coroutines.Dispatchers
@@ -84,10 +85,12 @@ class LanguagePacks(private val context: Context, private val prefs: Prefs, priv
     }
 
     /** Loads a language's word lists (null when its pack is not downloaded yet). Call off the main thread. */
-    fun load(language: KeyboardLanguage): Lexicon? {
+    fun load(language: KeyboardLanguage, onWordsReady: (Lexicon) -> Unit = {}): Lexicon? {
         val locale = language.packLocale ?: return null
         val dir = File(root, locale)
         val words = File(dir, "unigram.txt").takeIf { it.exists() } ?: return null
+        val start = System.nanoTime()
+        fun log(what: String) { if (BuildConfig.DEBUG) Log.i(TAG, "$locale $what after ${(System.nanoTime() - start) / 1_000_000} ms") }
         return runCatching {
             Lexicon.load(
                 words.readText(),
@@ -95,7 +98,7 @@ class LanguagePacks(private val context: Context, private val prefs: Prefs, priv
                 File(dir, "trigram.txt").takeIf { it.exists() }?.readText().orEmpty(),
                 File(dir, "supplement.txt").takeIf { it.exists() }?.readText().orEmpty(),
                 language.code,
-            )
+            ) { log("words"); onWordsReady(it) }.also { log("everything") }
         }.onFailure { Log.w(TAG, "load $locale: ${it.javaClass.simpleName}") }.getOrNull()
     }
 

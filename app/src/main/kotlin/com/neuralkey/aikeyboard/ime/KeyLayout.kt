@@ -32,8 +32,10 @@ class KeyboardSizes(
     val bottom: Float,
     /** Empty space left and right of the keys. */
     val side: Float,
-    /** Letters and icons shrink less than the keys do. */
+    /** Small icons, hints and marks shrink less than the keys do. */
     val textScale: Float,
+    /** Letters, labels, shift and delete. */
+    val letterScale: Float,
     /** One design point of the panels (402 wide on a phone), in dp. */
     val panelScale: Float,
 ) {
@@ -47,7 +49,7 @@ class KeyboardSizes(
  * its gaps fixed and lets the row height follow the screen, so nothing grows out of proportion.
  */
 object KeyboardMetrics {
-    private const val MAX_PORTRAIT = 0.455f
+    private const val MAX_PORTRAIT = 0.5f
     private const val MAX_LANDSCAPE = 0.56f
 
     private fun along(x: Float, vararg points: Pair<Float, Float>): Float {
@@ -74,9 +76,11 @@ object KeyboardMetrics {
         val limit = h * if (landscape) MAX_LANDSCAPE else MAX_PORTRAIT
         val total = strip + 4 * row + bottom
         if (total > limit) { val f = limit / total; row *= f; gap *= f; strip *= f }
-        val text = Math.pow(((row - gap) / 47.06f).toDouble(), 0.41).toFloat()
+        val keyShare = ((row - gap) / 47.06f).toDouble()
+        val text = Math.pow(keyShare, 0.41).toFloat()
+        val letters = if (!landscape && keyShare < 1) Math.pow(keyShare, 1.1).toFloat() else text
         val side = if (tablet) 15f else if (landscape) 0f else 1.9f
-        return KeyboardSizes(density, strip * density, row * density, gap * density, bottom * density, side * density, text,
+        return KeyboardSizes(density, strip * density, row * density, gap * density, bottom * density, side * density, text, letters,
             minOf(w / 402f, (strip + 4 * row + bottom) / 274f, 1.25f))
     }
 

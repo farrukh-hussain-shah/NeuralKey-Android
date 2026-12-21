@@ -372,17 +372,23 @@ class NeuralKeyIme : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, 
         val dictionary = UserDictionary.fromJson(prefs.userDictionaryJson(language.code))
         controller.engine = TextPredictionEngine(null, dictionary, language.code)
         lexiconJob?.cancel()
+        // Completions start as soon as the words are read; next words and corrections follow.
+        val wordsReady: (com.neuralkey.core.prediction.Lexicon) -> Unit = { words ->
+            scope.launch(Dispatchers.Main) {
+                if (loadedLanguage == language && controller.engine.lexicon == null) { controller.engine.lexicon = words; controller.refresh() }
+            }
+        }
         lexiconJob = scope.launch {
-            val lexicon = withContext(Dispatchers.IO) { runCatching { graph.packs.load(language) }.getOrNull() }
+            val lexicon = withContext(Dispatchers.IO) { runCatching { graph.packs.load(language, wordsReady) }.getOrNull() }
             if (lexicon != null && loadedLanguage == language) {
-                controller.engine = TextPredictionEngine(lexicon, dictionary, language.code)
+                controller.engine.lexicon = lexicon
                 controller.refresh()
             } else if (lexicon == null && language.packLocale != null) {
                 // Not downloaded yet: fetch it, then load.
                 val outcome = runCatching { graph.packs.sync() }.getOrNull()
                 if (outcome != null && loadedLanguage == language) {
-                    val again = withContext(Dispatchers.IO) { runCatching { graph.packs.load(language) }.getOrNull() }
-                    if (again != null) { controller.engine = TextPredictionEngine(again, dictionary, language.code); controller.refresh() }
+                    val again = withContext(Dispatchers.IO) { runCatching { graph.packs.load(language, wordsReady) }.getOrNull() }
+                    if (again != null && loadedLanguage == language) { controller.engine.lexicon = again; controller.refresh() }
                 }
             }
         }

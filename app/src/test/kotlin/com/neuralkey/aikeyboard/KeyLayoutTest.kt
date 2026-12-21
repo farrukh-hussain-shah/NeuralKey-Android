@@ -126,7 +126,7 @@ class KeyLayoutTest {
     @Test fun keyboardNeverTakesTooMuchOfTheScreen() {
         for ((w, h, d) in listOf(Triple(480, 800, 1.5f), Triple(720, 1280, 2f), Triple(1080, 2400, 2.625f), Triple(1600, 2560, 2f), Triple(2400, 1080, 2.625f), Triple(1280, 720, 2f), Triple(2560, 1600, 2f))) {
             val share = KeyboardMetrics.sizes(w, h, d).total / h
-            assertTrue("${w}x$h: $share", share <= if (w > h) 0.561f else 0.456f)
+            assertTrue("${w}x$h: $share", share <= if (w > h) 0.561f else 0.501f)
         }
     }
 }

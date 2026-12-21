@@ -1,6 +1,7 @@
 package com.neuralkey.core
 
 import com.neuralkey.core.prediction.EditDistance
+import com.neuralkey.core.prediction.FrequencyListParser
 import com.neuralkey.core.prediction.LearningSource
 import com.neuralkey.core.prediction.Lexicon
 import com.neuralkey.core.prediction.Prediction
@@ -53,6 +54,22 @@ class PredictionTest {
         assertTrue(p.isNotEmpty())
         assertTrue(p.all { it.text.startsWith("hel") })
         assertEquals("help", p.first().text)
+    }
+
+    @Test fun readsUntidyLines() {
+        assertEquals(
+            listOf("a" to 96, "don't" to 5),
+            FrequencyListParser.words("a 96\r\n\n  don't \t 5  \nalone\ntoo many 3\nbad x").map { it.word to it.frequency },
+        )
+        val b = FrequencyListParser.bigrams("how  are 7\nhow are you 8\nnone here 0\nshort 1").map { Triple(it.previous, it.next, it.frequency) }
+        assertEquals(listOf(Triple("how", "are", 7), Triple("how", "are you", 8)), b)
+    }
+
+    @Test fun completesBeforeEverythingIsLoaded() {
+        var early: List<Prediction> = emptyList()
+        val full = Lexicon.load(words, bigrams, onWordsReady = { early = TextPredictionEngine(it).predictions(TextContext.of("hel"), 3) })
+        assertTrue(early.any { it.text == "help" })
+        assertTrue(TextPredictionEngine(full).predictions(TextContext.of("Wrld"), 3).any { it.text == "World" })
     }
 
     @Test fun corrections() {

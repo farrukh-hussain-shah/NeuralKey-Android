@@ -73,6 +73,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
     private var sizes = KeyboardMetrics.sizes(resources.displayMetrics)
     /** One dp of text and icons on this screen. */
     private var unit = density
+    private var letterUnit = density
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = KeyFonts.regular }
@@ -145,6 +146,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
     private fun place() {
         if (width == 0 || rows.isEmpty()) { placed = emptyList(); return }
         unit = density * sizes.textScale
+        letterUnit = density * sizes.letterScale
         val column = (width - 2 * sizes.side) / KeyLayout.COLUMNS
         val gapX = sizes.keyGap / 2
         val gapY = sizes.rowGap / 2
@@ -226,7 +228,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
         when (val a = k.action) {
             is KeyAction.Text -> {
                 val value = displayText(a.value, k)
-                textPaint.textSize = unit * when {
+                textPaint.textSize = letterUnit * when {
                     value.length > 2 -> 15f
                     p.row == SIDE_ROW -> 18f
                     k.style == KeyStyle.FUNCTION -> 22f
@@ -266,7 +268,7 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
                 smallPaint.color = theme.hint
                 drawCentered(canvas, ellipsize(spaceLabel, smallPaint, r.width() - 16f * unit), r.centerX(), r.centerY(), smallPaint)
             }
-            KeyAction.Backspace -> drawIcon(canvas, backspaceIcon, r, color, 26f)
+            KeyAction.Backspace -> drawIcon(canvas, backspaceIcon, r, color, 26f * letterUnit / unit)
             KeyAction.Shift -> drawShift(canvas, r, color)
             KeyAction.Return -> drawIcon(canvas, returnIcons[config?.returnKind ?: ReturnKind.RETURN], r, color, 24f)
             KeyAction.Emoji -> {
@@ -284,11 +286,11 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
                 val lines = k.label.orEmpty().split('\n')
                 smallPaint.color = color
                 if (lines.size == 2) {
-                    smallPaint.textSize = 15.5f * unit
-                    drawCentered(canvas, lines[0], r.centerX(), r.centerY() - 7f * unit, smallPaint)
-                    drawCentered(canvas, lines[1], r.centerX(), r.centerY() + 7f * unit, smallPaint)
+                    smallPaint.textSize = 15.5f * letterUnit
+                    drawCentered(canvas, lines[0], r.centerX(), r.centerY() - 7f * letterUnit, smallPaint)
+                    drawCentered(canvas, lines[1], r.centerX(), r.centerY() + 7f * letterUnit, smallPaint)
                 } else {
-                    smallPaint.textSize = unit * if (k.style == KeyStyle.LAYER || k.label == "!?#") 18.5f else 16.5f
+                    smallPaint.textSize = letterUnit * if (k.style == KeyStyle.LAYER || k.label == "!?#") 18.5f else 16.5f
                     drawCentered(canvas, k.label.orEmpty(), r.centerX(), r.centerY(), smallPaint)
                 }
             }
@@ -329,7 +331,8 @@ class KeysView(context: Context, private val popup: KeyPopupView) : View(context
     /** Gboard's arrow: outlined, filled for one capital, with a bar below for caps lock. */
     private fun drawShift(canvas: Canvas, r: RectF, color: Int) {
         val cx = r.centerX(); val cy = r.centerY()
-        val w = 10f * unit; val stem = 5f * unit; val top = cy - 9.5f * unit; val shoulder = cy + 0.8f * unit; val bottom = cy + 9.5f * unit
+        val u = letterUnit
+        val w = 10f * u; val stem = 5f * u; val top = cy - 9.5f * u; val shoulder = cy + 0.8f * u; val bottom = cy + 9.5f * u
         path.reset()
         path.moveTo(cx, top)
         path.lineTo(cx + w, shoulder); path.lineTo(cx + stem, shoulder)

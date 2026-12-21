@@ -42,13 +42,22 @@ data class Prediction(val text: String, val kind: Kind, val score: Int = 0) {
 enum class LearningSource { TYPED, SELECTED_SUGGESTION, KEPT_TYPED_WORD }
 
 /** Unicode code points of a string (the "letters" SymSpell and the edit distance work on). */
-fun String.codePointArray(): IntArray = codePoints().toArray()
+fun String.codePointArray(): IntArray {
+    val result = IntArray(codePointCount(0, length))
+    var at = 0
+    for (i in result.indices) {
+        result[i] = codePointAt(at)
+        at += Character.charCount(result[i])
+    }
+    return result
+}
 
 /** Whether this key starts with [prefix], code point by code point (Hindi vowel signs join letters). */
 fun String.hasLetterPrefix(prefix: String): Boolean = startsWith(prefix)
 
 object WordNormalizer {
-    fun key(word: String): String = word.lowercase().replace('’', '\'')
+    fun key(word: String): String =
+        if (word.all { it in 'a'..'z' || it == '\'' || it == ' ' }) word else word.lowercase().replace('’', '\'')
 
     fun isWordCharacter(c: Char): Boolean = Character.isLetter(c) || c == '\'' || c == '’' ||
         // Combining marks (Hindi vowel signs, Arabic harakat) are part of words.
@@ -78,13 +87,15 @@ object WordNormalizer {
     /** English packs are lowercase: "i" -> "I", days and months get their capital. */
     fun displayForm(word: String, language: String): String {
         if (language != "en") return word
-        return word.split(" ").joinToString(" ") { part ->
-            val key = key(part)
-            when {
-                key == "i" || key.startsWith("i'") -> "I" + part.drop(1)
-                key in englishCapitalized -> capitalizeFirst(part)
-                else -> part
-            }
+        return if (' ' in word) word.split(" ").joinToString(" ") { englishForm(it) } else englishForm(word)
+    }
+
+    private fun englishForm(part: String): String {
+        val key = key(part)
+        return when {
+            key == "i" || key.startsWith("i'") -> "I" + part.drop(1)
+            key in englishCapitalized -> capitalizeFirst(part)
+            else -> part
         }
     }
 

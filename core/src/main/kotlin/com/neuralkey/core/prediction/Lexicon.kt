@@ -22,14 +22,12 @@ class SymSpellIndex(
     init {
         var buffer = LongArray(maxOf(16, words.size * 24))
         var count = 0
-        val deletes = HashSet<Int>()
+        val deletes = HashList()
         for ((index, word) in this.words.withIndex()) {
-            deletes.clear()
+            deletes.size = 0
             collectDeletes(word.copyOf(minOf(word.size, prefixLength)), deletes)
-            for (hash in deletes) {
-                if (count == buffer.size) buffer = buffer.copyOf(buffer.size * 2)
-                buffer[count++] = pack(hash, index)
-            }
+            if (count + deletes.size > buffer.size) buffer = buffer.copyOf(maxOf(buffer.size * 2, count + deletes.size))
+            for (i in 0 until deletes.size) buffer[count++] = pack(deletes.items[i], index)
         }
         entries = buffer.copyOf(count)
     }
@@ -81,7 +79,19 @@ class SymSpellIndex(
         }
     }
 
-    private fun collectDeletes(word: IntArray, hashes: HashSet<Int>) {
+    /** The different hashes of one word: a few dozen at most, so a plain scan beats a hash set. */
+    private class HashList {
+        var items = IntArray(64)
+        var size = 0
+        fun add(hash: Int): Boolean {
+            for (i in 0 until size) if (items[i] == hash) return false
+            if (size == items.size) items = items.copyOf(size * 2)
+            items[size++] = hash
+            return true
+        }
+    }
+
+    private fun collectDeletes(word: IntArray, hashes: HashList) {
         hashes.add(hash(word))
         var level = listOf(word)
         repeat(maxEditDistance) {
@@ -140,9 +150,18 @@ object FrequencyListParser {
         val trigrams: List<TrigramEntry> = emptyList(),
     )
 
-    private val whitespace = Regex("[ \t]+")
-
-    private fun fields(line: String): List<String> = line.trim().split(whitespace).filter { it.isNotEmpty() }
+    /** The words of a line. Written by hand: a regular expression per line takes seconds on a phone. */
+    private fun fields(line: String): List<String> {
+        val result = ArrayList<String>(4)
+        var i = 0
+        while (i < line.length) {
+            while (i < line.length && line[i] <= ' ') i++
+            val start = i
+            while (i < line.length && line[i] > ' ') i++
+            if (i > start) result.add(line.substring(start, i))
+        }
+        return result
+    }
 
     fun words(text: String): List<WordEntry> = text.lineSequence().mapNotNull { line ->
         val f = fields(line)
@@ -198,27 +217,27 @@ class FrequencyScale(frequencies: List<Int>) {
 
 /**
  * The vocabulary of one language, indexed for corrections (SymSpell), completions (by prefix)
- * and next words (trigrams, then bigrams). Immutable once built; build it off the main thread.
+ * and next words (trigrams, then bigrams). Build it off the main thread with [load]. The words
+ * come first, so completions work at once; next words and corrections are filled in after them.
  */
-class Lexicon(
+class Lexicon private constructor(
     entries: List<FrequencyListParser.WordEntry>,
-    bigrams: List<FrequencyListParser.BigramEntry>,
-    trigrams: List<FrequencyListParser.TrigramEntry> = emptyList(),
-    language: String = "en",
-    supplement: FrequencyListParser.Supplement = FrequencyListParser.Supplement(),
+    private val language: String,
+    private val supplement: FrequencyListParser.Supplement,
 ) {
     data class Word(val key: String, val display: String, val frequency: Int)
     data class Continuation(val key: String, val display: String, val frequency: Int)
 
     private val words: List<Word>
     private val indexByKey: HashMap<String, Int>
-    private val spelling: SymSpellIndex
-    private val continuationsByKey: Map<String, List<Continuation>>
-    private val continuationsByPair: Map<String, List<Continuation>>
+    @Volatile private var spelling: SymSpellIndex? = null
+    @Volatile private var continuationsByKey: Map<String, List<Continuation>> = emptyMap()
+    @Volatile private var continuationsByPair: Map<String, List<Continuation>> = emptyMap()
 
     init {
         val scale = FrequencyScale(entries.map { it.frequency })
-        val byKey = HashMap<String, Word>()
+        // Keeps the file's order, which is alphabetical already, so the sort below has little to do.
+        val byKey = LinkedHashMap<String, Word>(entries.size * 2)
         for (w in mergeCaseVariants(entries)) {
             byKey[w.key] = Word(w.key, WordNormalizer.displayForm(w.display, language), scale.scaled(w.frequency))
         }
@@ -239,7 +258,11 @@ class Lexicon(
         }
         words = byKey.values.sortedBy { it.key }
         indexByKey = HashMap<String, Int>(words.size * 2).apply { words.forEachIndexed { i, w -> putIfAbsent(w.key, i) } }
-        spelling = SymSpellIndex(words.map { it.key })
+    }
+
+    private fun addCorrections() { spelling = SymSpellIndex(words.map { it.key }) }
+
+    private fun addNextWords(bigrams: List<FrequencyListParser.BigramEntry>, trigrams: List<FrequencyListParser.TrigramEntry>) {
         val bigramScale = FrequencyScale(bigrams.map { it.frequency })
         continuationsByKey = group(
             bigrams.map { Triple(WordNormalizer.key(it.previous), it.next, bigramScale.scaled(it.frequency)) } +
@@ -274,7 +297,7 @@ class Lexicon(
     }
 
     fun corrections(key: String, maxDistance: Int): List<Pair<Word, Int>> =
-        spelling.lookup(key, maxDistance).map { words[it.wordIndex] to it.distance }
+        spelling?.lookup(key, maxDistance).orEmpty().map { words[it.wordIndex] to it.distance }
 
     fun continuations(previousKey: String): List<Continuation> = continuationsByKey[previousKey].orEmpty()
 
@@ -296,16 +319,17 @@ class Lexicon(
             trigramsText: String = "",
             supplementText: String = "",
             language: String = "en",
-        ): Lexicon = Lexicon(
-            FrequencyListParser.words(wordsText),
-            FrequencyListParser.bigrams(bigramsText),
-            FrequencyListParser.trigrams(trigramsText),
-            language,
-            FrequencyListParser.supplement(supplementText),
-        )
+            onWordsReady: (Lexicon) -> Unit = {},
+        ): Lexicon {
+            val lexicon = Lexicon(FrequencyListParser.words(wordsText), language, FrequencyListParser.supplement(supplementText))
+            onWordsReady(lexicon)
+            lexicon.addNextWords(FrequencyListParser.bigrams(bigramsText), FrequencyListParser.trigrams(trigramsText))
+            lexicon.addCorrections()
+            return lexicon
+        }
 
         private fun mergeCaseVariants(entries: List<FrequencyListParser.WordEntry>): Collection<Word> {
-            val merged = HashMap<String, Word>()
+            val merged = LinkedHashMap<String, Word>(entries.size * 2)
             for (e in entries) {
                 val key = WordNormalizer.key(e.word)
                 val existing = merged[key]

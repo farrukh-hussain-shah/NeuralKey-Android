@@ -102,7 +102,7 @@ class ScreenSizesTest : UiTest() {
         val bottom = keyRects.values.maxOf { it.bottom }
         val share = (bottom - top) * 100 / h
         android.util.Log.i("NKSIZE", "api${Build.VERSION.SDK_INT} ${s.name} $what: keyboard $share% of ${w}x$h, key ${keyRects.values.minOf { it.width() }}x${keyRects.values.minOf { it.height() }}")
-        assertTrue("${s.name} $what: the keyboard takes $share% of the screen", share <= if (s.landscape) 58 else 46)
+        assertTrue("${s.name} $what: the keyboard takes $share% of the screen", share <= if (s.landscape) 58 else 51)
         assertTrue("${s.name} $what: the keyboard sits at the bottom", bottom > h * (if (s.landscape) 0.75 else 0.82))
     }
 }
