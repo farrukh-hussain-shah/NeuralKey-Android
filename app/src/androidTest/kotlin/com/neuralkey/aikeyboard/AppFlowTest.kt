@@ -12,14 +12,23 @@ import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.NativeAd
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The iOS ScreenCaptureTests, on Android: each test walks a flow of the app or the keyboard,
@@ -113,6 +122,49 @@ class AppFlowTest : UiTest() {
         // From the very edge: with gesture navigation the system would take it for Back.
         device.swipe(w - 3, y, w / 3, y, 25)
         waitFor(By.text("Support & Legal"))
+    }
+
+    @Test fun test06SideMenuWhileTyping() {
+        goHome()
+        openKeyboard()
+        val w = device.displayWidth; val y = device.displayHeight / 4
+        for (i in 1..8) {
+            device.swipe(w * 9 / 10, y, w / 5, y, 6)
+            assertTrue("Quick slide $i opens the menu", has(By.text("Support & Legal"), 6_000))
+            if (i == 1) assertTrue("The keyboard makes room", !has(By.desc("space"), 1_000))
+            device.swipe(w / 5, y, w * 9 / 10, y, 6)
+            assertTrue("Quick slide $i closes the menu", has(By.text("TEST YOUR KEYBOARD"), 6_000))
+        }
+    }
+
+    /** The ad card with Google's public sample ad. Without an answer from Google there is nothing to check. */
+    @Test fun test07HomeAdCard() {
+        goHome()
+        var ad: NativeAd? = null
+        for (attempt in 1..4) {
+            val answered = CountDownLatch(1)
+            instrumentation.runOnMainSync {
+                AdLoader.Builder(context, "ca-app-pub-3940256099942544/2247696110")
+                    .forNativeAd { ad = it; answered.countDown() }
+                    .withAdListener(object : AdListener() {
+                        override fun onAdFailedToLoad(e: LoadAdError) { android.util.Log.i("NKTEST", "sample ad: $e"); answered.countDown() }
+                    })
+                    .build().loadAd(AdRequest.Builder().build())
+            }
+            answered.await(30, TimeUnit.SECONDS)
+            if (ad != null) break
+            Thread.sleep(3_000)
+        }
+        assumeTrue("Google sent no sample ad", ad != null)
+        val ads = (context.applicationContext as App).graph.ads
+        @Suppress("UNCHECKED_CAST")
+        val shown = ads.javaClass.getDeclaredField("_native").apply { isAccessible = true }.get(ads) as MutableStateFlow<NativeAd?>
+        instrumentation.runOnMainSync { shown.value = ad }
+        waitFor(By.textContains(ad!!.headline!!.take(20)))
+        Thread.sleep(1_500)
+        screenshot("07_home_ad")
+        assertTrue("The setup card stays in view", has(By.text("Switch Keyboard")))
+        instrumentation.runOnMainSync { shown.value = null; ad!!.destroy() }
     }
 
     @Test fun test06InAppKeyboard() {
